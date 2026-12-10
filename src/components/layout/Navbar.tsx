@@ -1,7 +1,8 @@
 import { NavLink } from 'react-router-dom';
-import { Apple, Leaf, MessageCircle, Package, ScanLine } from 'lucide-react';
+import { Apple, CalendarDays, Leaf, MessageCircle, Package, ScanLine } from 'lucide-react';
 
 const links = [
+  { name: 'Weekly shop', short: 'Plan', path: '/weekly-shop', icon: CalendarDays },
   { name: 'Check a label', short: 'Check label', path: '/scan', icon: ScanLine },
   { name: 'Compare produce', short: 'Produce', path: '/produce', icon: Apple },
   { name: 'Products', short: 'Products', path: '/products', icon: Package },
@@ -16,7 +17,7 @@ export function Navbar() {
           <span className="grid size-10 place-items-center rounded-2xl bg-emerald-950 text-white"><Leaf className="size-5" aria-hidden="true" /></span>
           <span>NutriGuard<span className="ml-1 text-rose-700">AI</span></span>
         </NavLink>
-        <nav aria-label="Main navigation" className="grid w-full grid-cols-4 gap-1 border-t border-slate-100 pt-2 md:flex md:w-auto md:border-0 md:pt-0">
+        <nav aria-label="Main navigation" className="grid w-full grid-cols-5 gap-1 border-t border-slate-100 pt-2 md:flex md:w-auto md:border-0 md:pt-0">
           {links.map(({ name, short, path, icon: Icon }) => (
             <NavLink key={path} to={path} aria-label={name} className={({ isActive }) =>
               `flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] font-semibold focus-visible:outline-2 sm:gap-2 sm:px-3 sm:text-sm ${isActive ? 'bg-emerald-950 text-white' : 'text-emerald-950 hover:bg-emerald-50'}`}>

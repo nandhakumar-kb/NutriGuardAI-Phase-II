@@ -30,6 +30,7 @@ const Produce = lazyWithRetry(() => import('@/features/produce/Produce').then(mo
 const Scan = lazyWithRetry(() => import('@/features/scan/Scan').then(module => ({ default: module.Scan })));
 const About = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.About })));
 const HowItWorks = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.HowItWorks })));
+const WeeklyShop = lazyWithRetry(() => import('@/features/shop/WeeklyShop').then(module => ({ default: module.WeeklyShop })));
 const Assistant = lazyWithRetry(() => import('@/pages/Assistant').then(module => ({ default: module.Assistant })));
 const FAQs = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.FAQs })));
 
@@ -51,6 +52,7 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/faqs" element={<FAQs />} />
+              <Route path="/weekly-shop" element={<WeeklyShop />} />
               <Route path="/assistant" element={<Assistant />} />
               <Route path="*" element={<div className="mx-auto px-6 py-16 text-center"><h1 className="text-3xl font-bold text-emerald-950">Page not found</h1><Link to="/" className="mt-4 inline-block font-semibold text-emerald-900 underline">Return to home</Link></div>} />
             </Routes>

@@ -18,8 +18,8 @@ export function Landing() {
           <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-emerald-950 sm:text-6xl">Check the label. <span className="text-rose-800">Compare like for like.</span></h1>
           <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700 sm:text-lg">Two snacks can look similar until you notice their labels use different serving sizes. Verify the label first, then compare the same weight.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/scan" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-900 px-5 font-bold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2">Check a label <ArrowRight className="size-4" aria-hidden="true" /></Link>
-            <Link to="/produce" className="inline-flex min-h-12 items-center rounded-xl border border-emerald-900 px-5 font-bold text-emerald-950 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2">Compare produce</Link>
+            <Link to="/weekly-shop" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-900 px-5 font-bold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2">Plan a weekly shop <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link to="/scan" className="inline-flex min-h-12 items-center rounded-xl border border-emerald-900 px-5 font-bold text-emerald-950 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2">Check a label</Link>
           </div>
         </div>
         <div className="rounded-[2rem] border border-emerald-200 bg-emerald-950 p-5 text-emerald-50 sm:p-7">
