@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, CalendarDays, ClipboardList, ShoppingBasket } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import { basketTotal, checkedNumber, foods, mealNames, packCost, planWeek, weekdays, weeklyBasket, type FoodKey, type Quote, type Quotes } from './weeklyShopModel';
+import { basketTotal, checkedNumber, foods, mealNames, packCost, planWeek, weekdays, weeklyBasket, type FoodKey, type MealPreference, type Quote, type Quotes } from './weeklyShopModel';
 
 const money = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:2 });
 const field = 'min-h-11 w-full min-w-0 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-800';
@@ -11,16 +11,16 @@ const qty = (value: number, key: FoodKey) => foods[key].unit === 'pcs' ? `${valu
 
 export function WeeklyShop() {
   const [people, setPeople] = useState(1);
-  const [withEggs, setWithEggs] = useState(false);
+  const [preference, setPreference] = useState<MealPreference>('veg');
   const [budget, setBudget] = useState('');
-  const [day, setDay] = useState(0);
+  const [day, setDay] = useState(() => (new Date().getDay() + 6) % 7);
   const [store, setStore] = useState<0 | 1>(0);
   const [storeNames, setStoreNames] = useState(['Store A', 'Store B']);
   const [quotes, setQuotes] = useState<[Quotes, Quotes]>([{}, {}]);
   const [fees, setFees] = useState(['', '']);
   const [pantry, setPantry] = useState<FoodKey[]>([]);
   const [copied, setCopied] = useState('');
-  const plan = useMemo(() => planWeek(withEggs), [withEggs]);
+  const plan = useMemo(() => planWeek(preference), [preference]);
   const basket = useMemo(() => weeklyBasket(plan, people), [plan, people]);
   const shopping = basket.filter(({ key }) => !pantry.includes(key));
   const totals = [basketTotal(shopping, quotes[0], fees[0]), basketTotal(shopping, quotes[1], fees[1])];
@@ -47,7 +47,7 @@ export function WeeklyShop() {
     <div className="mx-auto grid max-w-6xl gap-5 px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
       <header className="rounded-[2rem] bg-emerald-950 p-5 text-white sm:p-8">
         <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-200">NutriGuardAI · Weekly shop</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">One plan. One grocery list.</h1>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">What should I cook today?</h1>
         <p className="mt-3 max-w-2xl leading-relaxed text-emerald-50">Pick a household size and meal preference, use what you have, then compare the cost of buying the rest.</p>
       </header>
       <section aria-labelledby="shop-setting" className={panel}>
@@ -57,8 +57,8 @@ export function WeeklyShop() {
             <select className={field} value={people} onChange={e=>setPeople(Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}</option>)}</select>
           </label>
           <label className="grid gap-1 text-sm font-semibold">Meal preference
-            <select className={field} value={withEggs ? 'eggs' : 'veg'} onChange={e=>setWithEggs(e.target.value==='eggs')}>
-              <option value="veg">Vegetarian, no eggs</option><option value="eggs">Vegetarian meals + eggs</option>
+            <select className={field} value={preference} onChange={e=>setPreference(e.target.value as MealPreference)}>
+              <option value="veg">Vegetarian, no eggs</option><option value="eggs">Vegetarian meals + eggs</option><option value="vegan">Vegan meal ideas</option>
             </select>
           </label>
           <label className="grid gap-1 text-sm font-semibold">Weekly basket budget (₹, optional)
@@ -69,7 +69,7 @@ export function WeeklyShop() {
       </section>
       <section aria-labelledby="meal-plan" className={panel}>
         <h2 id="meal-plan" className="flex items-center gap-2 text-xl font-bold text-emerald-950"><CalendarDays className="size-5" aria-hidden="true" /> 2. See your meal ideas</h2>
-        <p className="mt-2 text-sm text-slate-700">Four ideas per day, with ingredients reused across meals. This template includes wheat and dairy. It does not screen for allergies or medical conditions.</p>
+        <p className="mt-2 text-sm text-slate-700">Four ideas per day, with ingredients reused across meals. {preference === 'vegan' ? 'This template uses wheat and soy. Check packaged ingredients and skip dairy-based toppings.' : 'This template includes wheat and dairy.'} It does not screen for allergies or medical conditions.</p>
         <label className="mt-3 grid max-w-56 gap-1 text-sm font-semibold">Day
           <select className={field} value={day} onChange={e=>setDay(Number(e.target.value))}>{weekdays.map((label,i)=><option key={label} value={i}>{label}</option>)}</select>
         </label>

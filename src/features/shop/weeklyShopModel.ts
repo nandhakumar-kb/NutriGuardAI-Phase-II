@@ -5,6 +5,7 @@ export const foods = {
   moong: { name: 'Moong dal', unit: 'g', group: 'Pulses & eggs' },
   chana: { name: 'Chickpeas', unit: 'g', group: 'Pulses & eggs' },
   egg: { name: 'Eggs', unit: 'pcs', group: 'Pulses & eggs' },
+  soyYogurt: { name: 'Plain unsweetened soy yogurt', unit: 'g', group: 'Plant-based alternative' },
   curd: { name: 'Plain curd', unit: 'g', group: 'Dairy' },
   banana: { name: 'Bananas', unit: 'g', group: 'Fruit' },
   guava: { name: 'Guavas', unit: 'g', group: 'Fruit' },
@@ -37,8 +38,11 @@ const snackD = meal('Cucumber and curd dip', { cucumber: 125, curd: 130 });
 export const mealNames = ['Breakfast', 'Lunch', 'Snack', 'Dinner'] as const;
 export const weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 
-export function planWeek(withEggs: boolean): readonly (readonly Meal[])[] {
-  return [
+export type MealPreference = 'veg' | 'eggs' | 'vegan';
+
+export function planWeek(preference: MealPreference): readonly (readonly Meal[])[] {
+  const withEggs = preference === 'eggs';
+  const plan = [
     [oats, chanaRice, snackA, greensRoti],
     [chilla, khichdi, snackC, chanaRoti],
     [withEggs ? eggRoti : chilla, dalRice, snackB, khichdi],
@@ -47,6 +51,14 @@ export function planWeek(withEggs: boolean): readonly (readonly Meal[])[] {
     [chilla, chanaRice, snackB, dalRice],
     [withEggs ? eggRoti : curdBowl, khichdi, snackC, chanaRoti],
   ];
+  if (preference !== 'vegan') return plan;
+  return plan.map(day => day.map(item => {
+    const { curd, ...ingredients } = item.ingredients;
+    return curd === undefined ? item : {
+      title: item.title.replace(/curd/g, 'soy yogurt'),
+      ingredients: { ...ingredients, soyYogurt: curd },
+    };
+  }));
 }
 
 export function weeklyBasket(plan: readonly (readonly Meal[])[], people: number): { key: FoodKey; amount: number }[] {
