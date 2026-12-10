@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { ScanLine, Home, Package, Info, Settings, HelpCircle } from 'lucide-react';
+import { ScanLine, Home, Package, Info, Settings, HelpCircle, Apple } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -13,6 +13,7 @@ export function Navbar() {
   const links = [
     { name: 'Home', path: '/', icon: Home },
     { name: 'Products', path: '/products', icon: Package },
+    { name: 'Fresh Produce', path: '/produce', icon: Apple },
     { name: 'Scan', path: '/scan', icon: ScanLine },
     { name: 'About Us', path: '/about', icon: Info },
     { name: 'How It Works', path: '/how-it-works', icon: Settings },
@@ -41,7 +42,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex gap-8 h-full items-center">
+        <nav className="hidden lg:flex gap-4 xl:gap-8 h-full items-center">
           {links.map((link) => {
             const isActive = location.pathname === link.path;
             return (
@@ -63,7 +64,10 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link to="/produce" className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 lg:hidden">
+            <Apple className="size-4" aria-hidden="true" /> Produce
+          </Link>
           <Link
             to="/scan"
             className="hidden md:inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-green-400 to-green-700 px-5 py-2.5 text-[14px] font-bold text-white shadow-sm hover:opacity-90 transition-all"

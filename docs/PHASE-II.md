@@ -21,3 +21,5 @@ A shopper should be able to see what the label says, fix a wrong reading, and kn
 ## Developer setup
 
 Use Node 24 and run `npm ci`, then `npm run dev`; run `npm test` and `npm run build` before merging. The catalogue and manual entry are intended to run without API keys. Do not copy production `.env`, upload credentials, or deploy the legacy browser-side Gemini integration with a real key. Use test fixtures or manual entry for the review until the server integration is ready.
+
+See [Fresh Produce Fit and the prior-art comparison](PRODUCE-AND-NOVELTY.md) for the implemented produce pilot.

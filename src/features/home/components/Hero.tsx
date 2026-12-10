@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ScanLine, Box } from 'lucide-react';
+import { ScanLine, Box, Apple } from 'lucide-react';
 
 export function Hero() {
   return (
@@ -34,7 +34,7 @@ export function Hero() {
               Review the ingredients and nutrition values before you score. Add a label photo, type the values, or explore the product catalogue.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center lg:justify-start mb-8">
               <Link
                 to="/scan"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-emerald-700 to-emerald-800 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
@@ -48,6 +48,9 @@ export function Hero() {
               >
                 <Box className="h-5 w-5 text-gray-400 group-hover:text-primary transition-colors" />
                 Explore Products
+              </Link>
+              <Link to="/produce" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2">
+                <Apple className="size-5" aria-hidden="true" /> Compare fresh produce
               </Link>
             </div>
           </div>

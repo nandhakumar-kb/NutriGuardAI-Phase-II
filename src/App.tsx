@@ -26,6 +26,7 @@ function lazyWithRetry(componentImport: () => Promise<any>) {
 // Lazy load pages for performance
 const Landing = lazyWithRetry(() => import('@/features/home/Landing').then(module => ({ default: module.Landing })));
 const Products = lazyWithRetry(() => import('@/features/products/Products').then(module => ({ default: module.Products })));
+const Produce = lazyWithRetry(() => import('@/features/produce/Produce').then(module => ({ default: module.Produce })));
 const Scan = lazyWithRetry(() => import('@/features/scan/Scan').then(module => ({ default: module.Scan })));
 const About = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.About })));
 const HowItWorks = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.HowItWorks })));
@@ -42,6 +43,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/produce" element={<Produce />} />
               <Route path="/scan" element={<Scan />} />
               <Route path="/product/:id" element={<Scan />} />
               <Route path="/about" element={<About />} />
