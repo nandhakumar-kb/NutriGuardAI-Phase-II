@@ -1,182 +1,56 @@
-import { Users, Leaf, ShieldCheck, Search, Activity, Target, ScanLine, FileText, Cpu, Lightbulb } from 'lucide-react';
-import { Hero, FeatureCard, StatsBar } from './components';
-import { Link } from 'react-router-dom';
+import { Apple, ArrowRight, CheckCircle2, MessageCircle, ScanLine, ShieldCheck } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+
+const actions = [
+  { icon: ScanLine, title: 'Check a package label', description: 'Read the ingredients and nutrition panel, verify the values, and see what contributes to the score.', to:'/scan', label:'Check a label' },
+  { icon: Apple, title: 'Compare fruit and vegetables', description: 'Pick two foods and the same portion weight. See which has more fibre or vitamin C, with sources.', to:'/produce', label:'Compare produce' },
+  { icon: MessageCircle, title: 'Ask the label assistant', description: 'Get plain-language explanations of serving sizes, sugars and what a missing value means.', to:'/assistant', label:'Open Assistant' },
+];
 
 export function Landing() {
-  const features = [
-    {
-      icon: Users,
-      title: 'Age-Aware Scores',
-      description: 'Personalized scores for 4 age groups.',
-      color: 'bg-green-100 text-green-600'
-    },
-    {
-      icon: Leaf,
-      title: 'Ingredient Insights',
-      description: 'Deep analysis of every ingredient.',
-      color: 'bg-purple-100 text-purple-600'
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Explainable AI',
-      description: 'Transparent score calculation you can trust.',
-      color: 'bg-blue-100 text-blue-600'
-    },
-    {
-      icon: Target,
-      title: 'Better Alternatives',
-      description: 'Discover healthier options instantly.',
-      color: 'bg-orange-100 text-orange-600'
-    },
-    {
-      icon: Activity,
-      title: 'Manufacturer Tips',
-      description: 'Actionable suggestions to improve products.',
-      color: 'bg-teal-100 text-teal-600'
-    },
-    {
-      icon: Search,
-      title: 'Indian First',
-      description: 'Built on Indian diet guidelines & FSSAI.',
-      color: 'bg-pink-100 text-pink-600'
-    }
-  ];
-
-  const steps = [
-    { title: 'Scan', desc: 'Upload or capture product image', icon: ScanLine, color: 'text-green-600', bg: 'bg-green-100', border: 'border-green-200' },
-    { title: 'Review', desc: 'Check the numbers and ingredients', icon: FileText, color: 'text-purple-600', bg: 'bg-purple-100', border: 'border-purple-200' },
-    { title: 'Score', desc: 'Age-aware NutriGuard Score calculated', icon: Cpu, color: 'text-blue-600', bg: 'bg-blue-100', border: 'border-blue-200' },
-    { title: 'Insights', desc: 'Get detailed analysis & recommendations', icon: Lightbulb, color: 'text-orange-500', bg: 'bg-orange-100', border: 'border-orange-200' },
-    { title: 'Better Choices', desc: 'Choose healthier, live better', icon: ShieldCheck, color: 'text-green-600', bg: 'bg-green-100', border: 'border-green-600' }
-  ];
-
-  const newLocal = "bg-linear-to-r from-green-50 to-green-100/50 rounded-[40px] overflow-hidden relative shadow-sm border border-green-100";
-  const newLocal_1 = "hidden lg:block absolute top-10 right-[-40%] w-[80%] border-t-2 border-dashed border-gray-200 -z-10";
   return (
-    <div className="flex-1 bg-gray-50 flex flex-col">
-      <Helmet>
-        <title>NutriGuard-AI | Age-Aware Food Scoring</title>
-        <meta name="description" content="NutriGuard-AI is an advanced nutritional scoring engine that provides personalized, age-aware insights for Indian packaged foods using AI." />
-      </Helmet>
-      
-      <Hero />
-      <StatsBar />
-      
-      {/* Features Grid */}
-      <section className="py-10 mt-4">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {features.map((feature, idx) => (
-              <FeatureCard key={idx} {...feature} />
-            ))}
+    <div className="bg-[#f8fbf8]">
+      <Helmet><title>NutriGuardAI Phase II | Check and compare food labels</title><meta name="description" content="Check a package label, compare equal portions, and understand the numbers before choosing." /></Helmet>
+      <section className="mx-auto grid max-w-6xl items-center gap-7 px-4 pb-9 pt-8 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[1.18fr_0.82fr] lg:gap-14">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">NutriGuardAI · Phase II</p>
+          <h1 className="mt-3 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-emerald-950 sm:text-6xl">Check the label. <span className="text-rose-800">Compare like for like.</span></h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-700 sm:text-lg">Two snacks can look similar until you notice their labels use different serving sizes. Verify the label first, then compare the same weight.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/scan" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-emerald-900 px-5 font-bold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2">Check a label <ArrowRight className="size-4" aria-hidden="true" /></Link>
+            <Link to="/produce" className="inline-flex min-h-12 items-center rounded-xl border border-emerald-900 px-5 font-bold text-emerald-950 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2">Compare produce</Link>
           </div>
         </div>
-      </section>
-      
-      {/* How it Works */}
-      <section className="py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center gap-4 mb-10">
-             <Leaf className="w-5 h-5 text-green-500 transform -scale-x-100" />
-             <h2 className="text-3xl font-bold tracking-tight text-gray-900">
-               How NutriGuard <span className="text-primary">AI</span> Works
-             </h2>
-             <Leaf className="w-5 h-5 text-green-500" />
-          </div>
-
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-4 relative max-w-5xl mx-auto">
-            {steps.map((step, idx) => (
-              <div key={idx} className="flex-1 flex flex-col items-center relative z-10 w-full">
-                <div className={`w-20 h-20 rounded-full flex flex-col items-center justify-center mb-4 border-2 shadow-sm bg-white ${step.border}`}>
-                   <step.icon className={`w-8 h-8 mb-1 ${step.color}`} strokeWidth={1.5} />
-                   
-                </div>
-                <h3 className={`font-bold text-[15px] mb-1 ${step.color}`}>{step.title}</h3>
-                <p className="text-[12px] text-gray-500 max-w-35 leading-tight">{step.desc}</p>
-                
-                {/* Arrow connecting to next step */}
-                {idx < steps.length - 1 && (
-                  <div className={newLocal_1}>
-                     <div className="absolute -right-2 -top-1.25 w-2 h-2 border-t-2 border-r-2 border-gray-300 transform rotate-45"></div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Bottom CTA Banner */}
-      <section className="py-10 pb-16">
-         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className={newLocal}>
-               <div className="absolute top-0 right-0 w-full h-full opacity-10 bg-[radial-gradient(ellipse_at_top_right,var(--tw-gradient-stops))]"></div>
-               
-               <div className="grid lg:grid-cols-2 items-stretch h-full">
-                 {/* Left side text */}
-                 <div className="p-12 lg:p-16 relative z-10 flex flex-col justify-center">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-20 h-24 bg-green-500 rounded-b-[40px] rounded-t-lg flex items-center justify-center shadow-lg relative overflow-hidden">
-                         <div className="absolute top-0 w-full h-2 bg-green-600"></div>
-                         <Leaf className="w-10 h-10 text-white" />
-                      </div>
-                    </div>
-                    <h2 className="text-4xl font-extrabold text-gray-900 mb-4 leading-tight">
-                      Small Choices Today,<br/>
-                      <span className="text-primary">Better Health Tomorrow</span>
-                    </h2>
-                    <p className="text-gray-600 mb-8 max-w-md">
-                      Review a readable package label, or start with a product in the catalogue.
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-4 mb-10">
-                       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 bg-white/60 px-3 py-1 rounded-full"><span className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-[10px]">✓</span> WHO</span>
-                       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 bg-white/60 px-3 py-1 rounded-full"><span className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-[10px]">✓</span> ICMR-NIN</span>
-                       <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 bg-white/60 px-3 py-1 rounded-full"><span className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-[10px]">✓</span> FSSAI</span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-4">
-                      <Link to="/scan" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-500/30 hover:bg-primary/90 transition-all">
-                        <ScanLine className="w-5 h-5" /> Check a label
-                      </Link>
-                      <Link to="/products" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-gray-700 hover:bg-emerald-50 transition-all shadow-sm">Browse products</Link>
-                    </div>
-                 </div>
-
-                 {/* Right side family image */}
-                 <div className="relative h-full min-h-100 hidden lg:block overflow-hidden">
-                    <div className="absolute inset-0 z-10 flex items-center justify-center">
-                       <img src="happy family.png" alt="Happy Family" className="w-full h-full object-cover object-center" />
-                    </div>
-                 </div>
-               </div>
+        <div className="rounded-[2rem] border border-emerald-200 bg-emerald-950 p-5 text-emerald-50 sm:p-7">
+          <div className="flex items-center gap-3"><ShieldCheck className="size-7 text-emerald-200" aria-hidden="true" /><h2 className="text-xl font-bold">What changes after verification?</h2></div>
+          <dl className="mt-4 grid gap-3">
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-4">
+              <dt className="flex items-center gap-2 font-bold"><CheckCircle2 className="size-4 text-emerald-200" aria-hidden="true" /> Complete, checked label</dt>
+              <dd className="mt-1 pl-6 text-sm text-emerald-50">The score shows its inputs and calculation.</dd>
             </div>
-         </div>
-      </section>
-
-      {/* Trust Footer */}
-      <div className="border-t border-gray-100 bg-white py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                 <div className="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center border border-green-100">
-                    <ScanLine className="w-6 h-6 text-green-600" />
-                 </div>
-                 <div>
-                    <h4 className="font-bold text-gray-900 text-sm">Built on Trusted Nutrition Science</h4>
-                    <p className="text-xs text-gray-500">The score was evaluated on structured product data. It is not medical advice or a certification.</p>
-                 </div>
-              </div>
-              <div className="flex items-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all">
-                 <div className="text-sm font-bold flex items-center gap-2"><div className="w-6 h-6 rounded-full border-2 border-current"></div> WHO</div>
-                 <div className="text-sm font-bold flex items-center gap-2"><div className="w-6 h-6 rounded-full border-2 border-current"></div> ICMR</div>
-                 <div className="text-sm font-bold flex items-center gap-2"><div className="w-6 h-6 rounded-full border-2 border-current"></div> NIN</div>
-                 <div className="text-sm font-bold flex items-center gap-2"><div className="w-6 h-6 rounded-full border-2 border-current"></div> FSSAI</div>
-              </div>
-           </div>
+            <div className="rounded-2xl bg-rose-50 p-4 text-rose-950">
+              <dt className="font-bold">Missing or cropped information</dt>
+              <dd className="mt-1 text-sm">No score until the required details are checked.</dd>
+            </div>
+          </dl>
         </div>
-      </div>
+      </section>
+      <section className="border-t border-emerald-100 bg-white" aria-labelledby="choose-a-task">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <h2 id="choose-a-task" className="text-2xl font-bold tracking-tight text-emerald-950">What do you want to do?</h2>
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            {actions.map(({ icon: Icon, title, description, to, label }) => (
+              <article key={to} className="flex h-full flex-col rounded-2xl border border-emerald-100 bg-emerald-50/45 p-5">
+                <span className="grid size-10 place-items-center rounded-xl bg-emerald-100 text-emerald-900"><Icon className="size-5" aria-hidden="true" /></span>
+                <h3 className="mt-3 text-lg font-bold text-emerald-950">{title}</h3><p className="mb-3 mt-2 flex-1 text-sm leading-relaxed text-slate-700">{description}</p>
+                <Link to={to} className="inline-flex min-h-10 items-center gap-1.5 font-bold text-emerald-900 underline-offset-4 hover:underline focus-visible:outline-2">{label} <ArrowRight className="size-4" aria-hidden="true" /></Link>
+              </article>
+            ))}
+          </div>
+          <p className="mt-5 text-sm text-slate-700">Already know the product? <Link to="/products" className="font-semibold text-emerald-900 underline">Browse the packaged-food catalogue.</Link></p>
+        </div>
+      </section>
     </div>
   );
 }

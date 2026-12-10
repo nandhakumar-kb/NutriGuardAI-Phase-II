@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import { Navbar, Footer } from '@/components';
 
@@ -30,15 +30,17 @@ const Produce = lazyWithRetry(() => import('@/features/produce/Produce').then(mo
 const Scan = lazyWithRetry(() => import('@/features/scan/Scan').then(module => ({ default: module.Scan })));
 const About = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.About })));
 const HowItWorks = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.HowItWorks })));
+const Assistant = lazyWithRetry(() => import('@/pages/Assistant').then(module => ({ default: module.Assistant })));
 const FAQs = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.FAQs })));
 
 function App() {
   return (
     <Router>
       <div className="min-h-screen flex flex-col font-sans">
+        <a href="#main-content" className="sr-only z-[60] rounded-lg bg-emerald-950 p-3 text-white focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to content</a>
         <Navbar />
 
-        <main className="flex-1 flex flex-col">
+        <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col">
           <Suspense fallback={<div className="flex-1 flex items-center justify-center min-h-[50vh]"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>}>
             <Routes>
               <Route path="/" element={<Landing />} />
@@ -49,6 +51,8 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/faqs" element={<FAQs />} />
+              <Route path="/assistant" element={<Assistant />} />
+              <Route path="*" element={<div className="mx-auto px-6 py-16 text-center"><h1 className="text-3xl font-bold text-emerald-950">Page not found</h1><Link to="/" className="mt-4 inline-block font-semibold text-emerald-900 underline">Return to home</Link></div>} />
             </Routes>
           </Suspense>
         </main>

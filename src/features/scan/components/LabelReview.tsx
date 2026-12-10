@@ -100,7 +100,7 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
         </div>
 
         {draft.basis === 'unsupported' && (
-          <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+          <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-rose-950">
             No score for this column. If the label also lists values per 100 g, use that column. We don’t treat millilitres as grams.
           </p>
         )}
@@ -134,7 +134,7 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
           </select>
         </label>
         {draft.ingredientCoverage === 'incomplete' && (
-          <p className="mt-2 text-sm text-amber-950">No score or comparison yet. Use a clearer photo or enter the full list from the package.</p>
+          <p className="mt-2 text-sm text-rose-950">No score or comparison yet. Use a clearer photo or enter the full list from the package.</p>
         )}
 
         <details className="mt-5 rounded-xl border border-slate-200 p-4">
@@ -166,7 +166,7 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
         </div>
         <div aria-live="polite">
           {missing && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+            <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-950">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <p><strong>Score unavailable:</strong> check {issues.join(', ')}.</p>
             </div>

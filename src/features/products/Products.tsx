@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { SearchBar, ProductCard } from './components';
-import { Package, LayoutGrid, BarChart2, Shield } from 'lucide-react';
+import { LayoutGrid } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import productsData from '@/data/products.json';
 import { calculateNutriGuardScore } from '@/utils';
 
@@ -43,42 +45,13 @@ export function Products() {
   ];
 
   return (
-    <div className="bg-[#fcfcfc] min-h-screen pb-24">
-
-      {/* Header section */}
-      <div className="bg-white border-b border-gray-100">
-        <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-8 py-8">
-
-          {/* Top Row: Title & Stats */}
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-8 lg:gap-6 mb-8">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-[32px] font-bold text-gray-900 leading-tight">All Products</h1>
-                <span className="bg-green-50 text-green-700 text-xs font-bold px-3 py-1.5 rounded-full border border-green-100">{productsData.length} Products</span>
-              </div>
-              <p className="text-[15px] text-gray-600">Explore and analyze packaged foods with age-aware NutriGuard scores.</p>
-            </div>
-
-            <div className="flex items-center gap-3 w-full lg:w-auto overflow-x-auto pb-2 lg:pb-0 hide-scrollbar">
-              <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border border-gray-100 shadow-sm shrink-0">
-                <div className="p-2.5 bg-green-50 text-green-600 rounded-xl"><Package className="w-6 h-6" strokeWidth={1.5} /></div>
-                <div><p className="font-bold text-gray-900 text-[17px] leading-tight">{productsData.length}</p><p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Products</p></div>
-              </div>
-              <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border border-gray-100 shadow-sm shrink-0">
-                <div className="p-2.5 bg-blue-50 text-blue-500 rounded-xl"><LayoutGrid className="w-6 h-6" strokeWidth={1.5} /></div>
-                <div><p className="font-bold text-gray-900 text-[17px] leading-tight">{uniqueCategories.length}</p><p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Categories</p></div>
-              </div>
-              <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border border-gray-100 shadow-sm shrink-0">
-                <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl"><BarChart2 className="w-6 h-6" strokeWidth={1.5} /></div>
-                <div><p className="font-bold text-gray-900 text-[17px] leading-tight">100%</p><p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">Deterministic Scores</p></div>
-              </div>
-              <div className="flex items-center gap-3 bg-white px-5 py-3 rounded-2xl border border-gray-100 shadow-sm shrink-0">
-                <div className="p-2.5 bg-orange-50 text-orange-500 rounded-xl"><Shield className="w-6 h-6" strokeWidth={1.5} /></div>
-                <div><p className="font-bold text-gray-900 text-[17px] leading-tight">100%</p><p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wide">India Focused</p></div>
-              </div>
-            </div>
-          </div>
-
+    <div className="min-h-screen bg-emerald-50/35 pb-14">
+      <Helmet><title>Packaged food catalogue | NutriGuardAI</title></Helmet>
+      <div className="border-b border-emerald-100 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">NutriGuardAI · Phase II</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl">Packaged food catalogue</h1>
+          <p className="mb-5 mt-3 max-w-2xl leading-relaxed text-slate-700">Search the reference catalogue. For a product in your hand, <Link to="/scan" className="font-semibold text-rose-800 underline underline-offset-4">check its current label</Link>, since ingredients can change.</p>
           {/* Middle Row: Search & Filters */}
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-8">
             <div className="w-full md:max-w-md relative">
@@ -124,16 +97,17 @@ export function Products() {
       </div>
 
       {/* Grid section */}
-      <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8">
+        <p role="status" className="mb-4 text-sm font-semibold text-emerald-950">{sortedProducts.length} of {productsData.length} products</p>
         {sortedProducts.length === 0 ? (
-          <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center" role="status">
+          <section className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
             <h2 className="font-semibold text-gray-900">No products match your search</h2>
             <button type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }} className="mt-3 min-h-11 rounded-lg px-4 font-semibold text-emerald-800 underline focus-visible:outline-2">
               Clear search and filters
             </button>
           </section>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 mb-12">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mb-12">
             {sortedProducts.map(product => (
               <ProductCard key={product.id} {...product} />
             ))}

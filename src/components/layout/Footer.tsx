@@ -1,16 +1,15 @@
+import { Link } from 'react-router-dom';
+
 export function Footer() {
   return (
-    <footer className="w-full border-t bg-gray-50/50 py-8">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-500">
-            © 2026 NutriGuard AI. Educational tool only, not medical advice.
-          </p>
-          <div className="flex gap-4 text-xs text-gray-500">
-            <a href="#" className="hover:text-primary">Privacy Policy</a>
-            <a href="#" className="hover:text-primary">Terms of Service</a>
-          </div>
-        </div>
+    <footer className="border-t border-emerald-100 bg-emerald-950 text-emerald-50">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-3 px-4 py-7 sm:px-6">
+        <div><p className="font-heading font-bold">NutriGuardAI · Phase II</p><p className="mt-1 text-sm text-emerald-100">Educational tool. Not medical advice.</p></div>
+        <nav aria-label="About and help" className="flex flex-wrap gap-x-5 gap-y-2 text-sm underline-offset-4">
+          <Link className="hover:underline focus-visible:outline-2" to="/how-it-works">Method & sources</Link>
+          <Link className="hover:underline focus-visible:outline-2" to="/faqs">Help & privacy</Link>
+          <Link className="hover:underline focus-visible:outline-2" to="/about">About</Link>
+        </nav>
       </div>
     </footer>
   );
