@@ -1,3 +1,4 @@
+import { LabelHelp } from './LabelHelp';
 import { useState } from 'react';
 import { formatComparisonGrams, labelComparisonFields, readComparisonPortion, type LabelComparisonSnapshot } from '../labelReview';
 
@@ -51,5 +52,6 @@ export function PackagedComparison({ slots, savedSlot, onRemove }: {
       </table>
       <p className="mt-3 text-xs text-slate-700">Blank values aren’t zero. Millilitres aren’t converted to grams. This compares label numbers, not which food is right for you.</p>
     </>}
+    <LabelHelp slots={slots} grams={grams} />
   </section>;
 }

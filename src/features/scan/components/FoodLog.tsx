@@ -1,3 +1,4 @@
+import { explainLogNutrient } from '../labelAnswers';
 import { useState } from 'react';
 import { makeFoodLogEntry, summarizeFoodLog, type FoodLogEntry } from '../foodLog';
 import { formatComparisonGrams, readComparisonPortion, type LabelComparisonSnapshot } from '../labelReview';
@@ -7,6 +8,7 @@ const MAX_ENTRIES = 50;
 export function FoodLog({ slots }: { slots: readonly (LabelComparisonSnapshot | null)[] }) {
   const [portion, setPortion] = useState('');
   const [entries, setEntries] = useState<FoodLogEntry[]>([]);
+  const [whyFibre, setWhyFibre] = useState(false);
   const [status, setStatus] = useState('');
   const grams = readComparisonPortion(portion);
   const hasSource = slots.some(Boolean);
@@ -54,6 +56,9 @@ export function FoodLog({ slots }: { slots: readonly (LabelComparisonSnapshot | 
           </div>)}
         </dl>
         <p className="mt-2 text-xs text-slate-700">A partial amount adds only known values. Missing values are not counted as zero.</p>
+        <button type="button" onClick={() => setWhyFibre(open => !open)} aria-expanded={whyFibre}
+          className="mt-1 min-h-11 text-sm font-semibold text-blue-900 underline">How was my logged fibre counted?</button>
+        {whyFibre && <p className="text-sm text-slate-800" aria-live="polite">{explainLogNutrient(entries, 'fiber').text}</p>}
         <ul className="mt-3 divide-y divide-slate-200">
           {entries.map((entry, index) => <li key={index} className="flex items-center justify-between gap-2 py-1 text-sm">
             <span className="min-w-0 break-words">{entry.name} · {formatComparisonGrams(entry.grams)} g</span>
@@ -62,7 +67,7 @@ export function FoodLog({ slots }: { slots: readonly (LabelComparisonSnapshot | 
               className="min-h-11 shrink-0 px-2 text-blue-900 underline">Remove</button>
           </li>)}
         </ul>
-        <button type="button" onClick={() => { setEntries([]); setPortion(''); setStatus('Food log cleared.'); }}
+        <button type="button" onClick={() => { setEntries([]); setPortion(''); setWhyFibre(false); setStatus('Food log cleared.'); }}
           className="min-h-11 text-sm font-semibold text-blue-900 underline">Clear food log</button>
       </>}
       {entries.length >= MAX_ENTRIES && <p className="text-sm text-slate-700">Remove a portion to add another. This session holds up to {MAX_ENTRIES} portions.</p>}
