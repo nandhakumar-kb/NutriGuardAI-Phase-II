@@ -1,0 +1,5 @@
+case_id,arm,input_sha256,outcome,evidence_match,expected_portion_g,observed_portion_g,corrections,seconds
+S1-clear,no_review,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,forwarded,no,3.2,4,,
+S1-clear,verified_review,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,forwarded,yes,3.2,3.2,1,
+S1-crop,no_review,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,forwarded,no,,,,
+S1-crop,verified_review,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,withheld,,,,,

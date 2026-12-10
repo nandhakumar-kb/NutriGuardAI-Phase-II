@@ -1,0 +1,3 @@
+case_id,product_group,pack_id,split,condition,layout,nutrition_photo,ingredients_photo,supplied_input_ids,crop_region,basis,eligible,gold_reason,gold_record_id,rights_note
+S1-clear,S1,BATCH1,holdout,clear,single-panel,N1,I1,clear1,,per_100_g,yes,All required fields visible,G-clear,Invented example
+S1-crop,S1,BATCH1,holdout,crop,single-panel,N1,I1,crop1,ingredient tail,per_100_g,no,Ingredient tail missing,G-crop,Invented example
