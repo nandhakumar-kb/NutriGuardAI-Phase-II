@@ -15,3 +15,9 @@
 - [FSSAI Labelling and Display compendium](https://fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf#page=10) distinguishes mass, volume and serving bases. The pilot only compares declared mass-based columns and refuses to convert mL to g without evidence. This is an app design constraint, not a claim of regulatory compliance.
 - Verified: 32 tests, production build, 390 px Chromium manual entry for two labels with different declared bases, zero versus missing, portion update, removal/reset, and no horizontal overflow. Live OCR and clinical outcomes were not tested.
 - Next: benchmark complete versus incomplete input and capture source-match and comparison accuracy; then add the local food log, keeping missing values separate from totals.
+
+## 2026-12-10 · Synthetic label evidence benchmark
+
+- Added a runnable 12-case regression and a separate protocol for a future product-grouped holdout. Four eligible cases passed and all eight ineligible cases stopped; eight numeric checks passed. Against the always-forward counterfactual only, not Phase I performance.
+- Tested with Node 24 using the exact branch version of the production label-review module. No UI files changed. Photos, OCR accuracy, real correction times, and health outcomes were not evaluated.
+- Next: add a local-only consumption log with per-nutrient coverage and clear partial totals, then collect independently adjudicated labels for the study.
