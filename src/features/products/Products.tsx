@@ -1,66 +1,28 @@
-import { useState, useEffect } from 'react';
-import { SearchBar, ProductCard, ProductSkeleton } from './components';
+import { useState, useMemo } from 'react';
+import { SearchBar, ProductCard } from './components';
 import { Package, LayoutGrid, BarChart2, Shield } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '@/services/supabaseClient';
-import productsJsonFallback from '@/data/products.json';
+import productsData from '@/data/products.json';
 import { calculateNutriGuardScore } from '@/utils';
 
 export function Products() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortOption, setSortOption] = useState('Most Popular');
-  const [productsData, setProductsData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function fetchProducts() {
-      if (!isSupabaseConfigured) {
-        setProductsData(productsJsonFallback);
-        setLoading(false);
-        return;
-      }
-      
-      const { data, error } = await supabase.from('products').select('*');
-      if (error) {
-        console.warn("Could not fetch from Supabase (maybe keys are missing). Falling back to local JSON.");
-        setProductsData(productsJsonFallback);
-      } else if (data) {
-        setProductsData(data);
-      }
-      setLoading(false);
-    }
-    fetchProducts();
-  }, []);
-
-  const processedProducts = productsData.map(p => {
-    const scoreData = calculateNutriGuardScore(p);
-    return { ...p, score: scoreData.overall, grade: scoreData.grade };
-  });
-
-  const filteredProducts = processedProducts.filter(product => {
-    const matchesCategory = activeCategory === 'All' || product.category === activeCategory;
-    const searchLower = searchQuery.toLowerCase();
-    const matchesSearch = 
-      product.name.toLowerCase().includes(searchLower) ||
-      product.brand.toLowerCase().includes(searchLower) ||
-      (product.ingredients && product.ingredients.join(' ').toLowerCase().includes(searchLower)) ||
-      (product.additives && product.additives.join(' ').toLowerCase().includes(searchLower));
-    return matchesCategory && matchesSearch;
-  });
-
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortOption === 'Highest Score') {
-      return (b.score || 0) - (a.score || 0);
-    } else if (sortOption === 'Lowest Score') {
-      return (a.score || 0) - (b.score || 0);
-    }
-    // Alphabetical (default)
-    if (a.category < b.category) return -1;
-    if (a.category > b.category) return 1;
-    if (a.name < b.name) return -1;
-    if (a.name > b.name) return 1;
-    return 0;
-  });
+  const [sortOption, setSortOption] = useState('Alphabetical');
+  // Use the same snapshot as the product detail page so every card can open.
+  const processedProducts = useMemo(() => productsData.map(product => {
+    const score = calculateNutriGuardScore(product);
+    return { ...product, score: score.overall, grade: score.grade };
+  }), []);
+  const search = searchQuery.trim().toLowerCase();
+  const sortedProducts = useMemo(() => processedProducts.filter(product => {
+    if (activeCategory !== 'All' && product.category !== activeCategory) return false;
+    const text = [product.name, product.brand, ...product.ingredients, ...product.additives];
+    return text.some(value => String(value).toLowerCase().includes(search));
+  }).sort((first, second) => {
+    if (sortOption === 'Highest Score') return second.score - first.score;
+    if (sortOption === 'Lowest Score') return first.score - second.score;
+    return first.name.localeCompare(second.name);
+  }), [activeCategory, processedProducts, search, sortOption]);
 
   const uniqueCategories = Array.from(new Set(productsData.map(p => p.category))).filter(Boolean);
 
@@ -128,6 +90,7 @@ export function Products() {
                 <span className="text-sm font-medium text-gray-500">Sort:</span>
                 <select
                   className="bg-transparent text-sm font-semibold text-gray-900 outline-none cursor-pointer"
+                  aria-label="Sort products"
                   value={sortOption}
                   onChange={(e) => setSortOption(e.target.value)}
                 >
@@ -144,6 +107,7 @@ export function Products() {
             {categories.map(cat => (
               <button
                 key={cat.name}
+                aria-pressed={activeCategory === cat.name}
                 onClick={() => setActiveCategory(cat.name)}
                 className={`flex items-center gap-2 whitespace-nowrap px-5 py-2.5 rounded-full text-[14px] font-semibold transition-all shrink-0 ${activeCategory === cat.name
                   ? 'bg-primary text-white shadow-md shadow-green-500/20 border border-primary'
@@ -161,12 +125,13 @@ export function Products() {
 
       {/* Grid section */}
       <div className="mx-auto max-w-360 px-4 sm:px-6 lg:px-8 py-8">
-        {loading ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 mb-12">
-            {[...Array(10)].map((_, i) => (
-              <ProductSkeleton key={i} />
-            ))}
-          </div>
+        {sortedProducts.length === 0 ? (
+          <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center" role="status">
+            <h2 className="font-semibold text-gray-900">No products match your search</h2>
+            <button type="button" onClick={() => { setSearchQuery(''); setActiveCategory('All'); }} className="mt-3 min-h-11 rounded-lg px-4 font-semibold text-emerald-800 underline focus-visible:outline-2">
+              Clear search and filters
+            </button>
+          </section>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6 mb-12">
             {sortedProducts.map(product => (

@@ -5,16 +5,16 @@ export function StatsBar() {
     {
       icon: <Package className="w-8 h-8 text-green-500" strokeWidth={1.5} />,
       iconBg: 'bg-green-50',
-      value: '150+',
+      value: '100',
       label: 'Products',
-      sublabel: 'Analyzed'
+      sublabel: 'In the demo catalogue'
     },
     {
       icon: <BarChart2 className="w-8 h-8 text-purple-500" strokeWidth={1.5} />,
       iconBg: 'bg-purple-50',
-      value: '95%',
-      label: 'Explainable',
-      sublabel: 'Results'
+      value: '4',
+      label: 'Score components',
+      sublabel: 'With a breakdown'
     },
     {
       icon: <Users className="w-8 h-8 text-blue-500" strokeWidth={1.5} />,
@@ -26,9 +26,9 @@ export function StatsBar() {
     {
       icon: <Shield className="w-8 h-8 text-orange-500" strokeWidth={1.5} />,
       iconBg: 'bg-orange-50',
-      value: '100%',
-      label: 'Privacy',
-      sublabel: 'Focused'
+      value: 'Manual',
+      label: 'Label entry',
+      sublabel: 'No AI key required'
     },
     {
       icon: (
@@ -48,9 +48,9 @@ export function StatsBar() {
   return (
     <div className="relative -mt-10 z-30 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="bg-white rounded-4xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.1)] border border-gray-100 p-8 py-10">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8 divide-x divide-gray-100">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 lg:gap-8">
           {stats.map((stat, idx) => (
-            <div key={idx} className={`flex items-center gap-4 ${idx !== 0 ? 'pl-8' : ''}`}>
+            <div key={idx} className={`flex items-center gap-4 flex-wrap sm:flex-nowrap`}>
               <div className={`w-16 h-16 rounded-full flex items-center justify-center shrink-0 ${stat.iconBg}`}>
                 {stat.icon}
               </div>

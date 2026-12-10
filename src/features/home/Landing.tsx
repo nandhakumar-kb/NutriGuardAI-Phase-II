@@ -45,7 +45,7 @@ export function Landing() {
 
   const steps = [
     { title: 'Scan', desc: 'Upload or capture product image', icon: ScanLine, color: 'text-green-600', bg: 'bg-green-100', border: 'border-green-200' },
-    { title: 'Analyze', desc: 'AI reads nutrition & ingredients', icon: FileText, color: 'text-purple-600', bg: 'bg-purple-100', border: 'border-purple-200' },
+    { title: 'Review', desc: 'Check the numbers and ingredients', icon: FileText, color: 'text-purple-600', bg: 'bg-purple-100', border: 'border-purple-200' },
     { title: 'Score', desc: 'Age-aware NutriGuard Score calculated', icon: Cpu, color: 'text-blue-600', bg: 'bg-blue-100', border: 'border-blue-200' },
     { title: 'Insights', desc: 'Get detailed analysis & recommendations', icon: Lightbulb, color: 'text-orange-500', bg: 'bg-orange-100', border: 'border-orange-200' },
     { title: 'Better Choices', desc: 'Choose healthier, live better', icon: ShieldCheck, color: 'text-green-600', bg: 'bg-green-100', border: 'border-green-600' }
@@ -127,7 +127,7 @@ export function Landing() {
                       <span className="text-primary">Better Health Tomorrow</span>
                     </h2>
                     <p className="text-gray-600 mb-8 max-w-md">
-                      Scan any packaged food and get instant, age-aware insights you can trust.
+                      Review a readable package label, or start with a product in the catalogue.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-4 mb-10">
@@ -136,13 +136,11 @@ export function Landing() {
                        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700 bg-white/60 px-3 py-1 rounded-full"><span className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-[10px]">✓</span> FSSAI</span>
                     </div>
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex flex-wrap items-center gap-4">
                       <Link to="/scan" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-500/30 hover:bg-primary/90 transition-all">
-                        <ScanLine className="w-5 h-5" /> Start Scanning Now
+                        <ScanLine className="w-5 h-5" /> Check a label
                       </Link>
-                      <button className="inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-8 py-3.5 text-sm font-semibold text-gray-700 hover:bg-white transition-all shadow-sm">
-                        <span className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs">▶</span> Watch Demo
-                      </button>
+                      <Link to="/products" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-gray-700 hover:bg-emerald-50 transition-all shadow-sm">Browse products</Link>
                     </div>
                  </div>
 
@@ -167,7 +165,7 @@ export function Landing() {
                  </div>
                  <div>
                     <h4 className="font-bold text-gray-900 text-sm">Built on Trusted Nutrition Science</h4>
-                    <p className="text-xs text-gray-500">Our scoring is based on WHO, ICMR-NIN & FSSAI guidelines and validated for Indian diets.</p>
+                    <p className="text-xs text-gray-500">The score was evaluated on structured product data. It is not medical advice or a certification.</p>
                  </div>
               </div>
               <div className="flex items-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all">

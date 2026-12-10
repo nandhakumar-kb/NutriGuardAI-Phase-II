@@ -1,5 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { retrieveCitations, type Citation } from './citationRetrieval';
+import { explanationContextKey } from './explanationContext';
 import type { NutrientKey } from '@/utils/normalizeNutrient';
 
 // Initialize the API securely for local dev using the env var we added
@@ -106,33 +107,68 @@ export interface RagExplanation {
   grounded: boolean;          // false if we had to fall back to ungrounded generation
 }
 
-// Simple in-memory cache to prevent redundant API calls for the same explanation
-const explanationCache: Record<string, RagExplanation> = {};
+// Limit memory growth and coalesce overlapping requests for the same context.
+const explanationCache = new Map<string, RagExplanation>();
+const inFlightExplanations = new Map<string, Promise<RagExplanation>>();
+const maxCachedExplanations = 128;
 
-/**
- * Uses Gemini API directly in the client to generate the RAG explanation for local testing.
- */
-export async function generateRagExplanation(nutrientKey: NutrientKey, ageGroup: string, category: string): Promise<RagExplanation> {
-  const cacheKey = `${nutrientKey}-${ageGroup}`;
-  if (explanationCache[cacheKey]) {
-    return explanationCache[cacheKey];
+function rememberExplanation(key: string, explanation: RagExplanation) {
+  if (explanationCache.size >= maxCachedExplanations) {
+    const oldestKey = explanationCache.keys().next().value;
+    if (oldestKey !== undefined) explanationCache.delete(oldestKey);
+  }
+  explanationCache.set(key, explanation);
+}
+
+/** Reuse work only when the nutrient, age group, and category all match. */
+export async function generateRagExplanation(
+  nutrientKey: NutrientKey,
+  ageGroup: string,
+  category: string,
+): Promise<RagExplanation> {
+  const cacheKey = explanationContextKey(nutrientKey, ageGroup, category);
+  const cached = explanationCache.get(cacheKey);
+  if (cached) {
+    explanationCache.delete(cacheKey);
+    explanationCache.set(cacheKey, cached);
+    return cached;
   }
 
-  const citations = retrieveCitations(nutrientKey, ageGroup, category);
+  const pending = inFlightExplanations.get(cacheKey);
+  if (pending) return pending;
+
+  const request = fetchRagExplanation(nutrientKey, ageGroup, category, cacheKey);
+  inFlightExplanations.set(cacheKey, request);
+  try {
+    return await request;
+  } finally {
+    inFlightExplanations.delete(cacheKey);
+  }
+}
+
+async function fetchRagExplanation(
+  nutrientKey: NutrientKey,
+  ageGroup: string,
+  category: string,
+  cacheKey: string,
+): Promise<RagExplanation> {
+  const citations = retrieveCitations(nutrientKey, ageGroup, category || 'all');
 
   if (citations.length === 0) {
-    // No source found — do NOT fall back to letting the model generate from
-    // its own training knowledge. That's exactly the ungrounded-chatbot
-    // failure mode the paper positions this system against. Return a plain,
-    // honest response instead, and log it so gaps in citations.json surface.
-    console.warn(`No citation found for nutrient="${nutrientKey}" ageGroup="${ageGroup}" — citations.json needs an entry for this pair.`);
     const fallback: RagExplanation = {
       text: `${nutrientKey} is a factor in this product's score for this age group. A specific supporting guideline citation isn't available yet for this combination.`,
       citations: [],
       grounded: false,
     };
-    explanationCache[cacheKey] = fallback;
+    rememberExplanation(cacheKey, fallback);
     return fallback;
+  }
+
+  // Keep cited explanations useful even when running the app without an API key.
+  const sourceFallback: RagExplanation = { text: citations[0].passage, citations, grounded: true };
+  if (!import.meta.env.VITE_GEMINI_API_KEY) {
+    rememberExplanation(cacheKey, sourceFallback);
+    return sourceFallback;
   }
 
   let attempt = 0;
@@ -176,7 +212,8 @@ export async function generateRagExplanation(nutrientKey: NutrientKey, ageGroup:
         citations,
         grounded: true,
       };
-      explanationCache[cacheKey] = explanation;
+      if (!explanation.text) return sourceFallback;
+      rememberExplanation(cacheKey, explanation);
       return explanation;
     } catch (error: any) {
       if (error.message && error.message.includes('429') && attempt < maxRetries) {
@@ -186,13 +223,9 @@ export async function generateRagExplanation(nutrientKey: NutrientKey, ageGroup:
         continue;
       }
       console.error("RAG generation failed:", error);
-      const fallbackText = citations.length > 0 
-        ? citations[0].passage 
-        : "General health recommendation: Balance macro and micro nutrient intake.";
-      return { text: fallbackText, citations: citations, grounded: citations.length > 0 };
+      return sourceFallback;
     }
   }
-  
-  // TypeScript safety (should never reach here due to return/throw in while loop)
-  return { text: "Error", citations: [], grounded: false };
+
+  return sourceFallback;
 }

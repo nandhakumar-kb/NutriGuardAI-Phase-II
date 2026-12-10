@@ -22,25 +22,25 @@ export function Hero() {
             
             {/* Badge */}
             <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-white border border-gray-100 shadow-sm text-sm font-medium text-gray-700 mb-6">
-              <span className="text-base leading-none">🇮🇳</span> India's First Age-Aware Food Assessment AI
+              <span className="text-base leading-none">🇮🇳</span> Built for Indian packaged foods
             </div>
 
             <h1 className="text-5xl tracking-tight font-normal text-gray-900 sm:text-6xl md:text-[64px] leading-[1.1] mb-4">
-              Scan Smarter.<br/>
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-green-400 to-green-700">Eat Better.</span>
+              Know what’s on<br/>
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-green-400 to-green-700">the label.</span>
             </h1>
             
             <p className="text-lg text-gray-600 mb-6 max-w-lg mx-auto lg:mx-0">
-              NutriGuard AI analyzes packaged foods using advanced AI, age-aware scoring & Indian nutrition science to help you choose what's best for every age.
+              Review the ingredients and nutrition values before you score. Add a label photo, type the values, or explore the product catalogue.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
               <Link
                 to="/scan"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-green-400 to-green-700 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-emerald-700 to-emerald-800 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
               >
                 <ScanLine className="h-5 w-5" />
-                Scan a Product Now
+                Check a food label
               </Link>
               <Link
                 to="/products"

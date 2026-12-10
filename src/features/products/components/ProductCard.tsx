@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { getImageUrl } from '../../../services/supabaseClient';
 
 interface ProductCardProps {
   id: number;
@@ -44,7 +43,7 @@ export function ProductCard(props: ProductCardProps) {
 
       {/* Product Image */}
       <div className="w-full h-36 sm:h-56 overflow-hidden bg-white border-b border-gray-100 flex items-center justify-center p-3 sm:p-4">
-        <img src={getImageUrl(image)} alt={name} className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 mix-blend-multiply" />
+        <img src={`/${encodeURIComponent(image)}`} alt={name} loading="lazy" decoding="async" className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 mix-blend-multiply" />
       </div>
 
       <div className="px-3 sm:px-5 pb-3 sm:pb-5 pt-3 sm:pt-4">

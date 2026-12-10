@@ -1,11 +1,14 @@
 # NutriGuard 🛡️
 
+> **Phase II working copy.** See [the build plan and Review I checklist](docs/PHASE-II.md). The manual demo and bundled catalogue can run without a key. The legacy browser-side AI adapter is not suitable for publishing with a real API key; server-side extraction is a separate milestone.
+
+
 NutriGuard is an advanced, transparent nutritional scoring engine and analysis tool designed to evaluate Indian retail packaged foods. Moving beyond simple traffic-light systems, NutriGuard dynamically calculates a 0–100 score (Grades A to E) based on a rigorous 4-pillar algorithmic framework that adapts to different age groups. It empowers users to make healthier dietary choices by scanning product labels, understanding complex nutritional data through AI-driven explanations, and exploring counterfactual scenarios.
 
 ## 🌟 Core Features
 
-- **AI-Powered OCR Label Scanning:** Upload a photo of a food label, and our integrated Gemini 1.5 Flash Vision model instantly extracts all nutritional information, ingredients, and product details.
-- **AI RAG Explanation Engine:** Leverages Gemini 1.5 Flash to generate real-time, plain-language explanations for specific nutritional concerns (e.g., high sodium) based strictly on embedded WHO and ICMR-NIN dietary guidelines.
+- **AI-Powered OCR Label Scanning:** Upload a photo of a food label, and our integrated Gemini integration can propose values from a label photo. Review and correct the draft before scoring; do not assume every field was read.
+- **AI RAG Explanation Engine:** Can use Gemini to generate real-time, plain-language explanations for specific nutritional concerns (e.g., high sodium) based strictly on embedded WHO and ICMR-NIN dietary guidelines.
 - **Dynamic Scoring Engine:** Calculates nutritional scores on-the-fly without relying on hardcoded values.
 - **Age-Banded Evaluation:** Generates unique nutritional grades based on reference intakes for Child, Teen, Adult, and Elderly profiles (using ICMR-NIN 2020 thresholds).
 - **NOVA Classification Penalty:** Strictly integrates the NOVA framework to mathematically penalize ultra-processed foods (NOVA 4).
@@ -27,11 +30,11 @@ The score is calculated via the Master Formula:
 
 ### AI Integrations
 - **Label Scanning:** The app uses `@google/generative-ai` to pass uploaded images to Gemini. Gemini performs multimodal OCR to extract structured JSON data about the product's macros, ingredients, and serving size.
-- **Medical Explainability:** When evaluating a product, the app identifies the "Dominant Nutrient" (the worst offender). It then uses a Retrieval-Augmented Generation (RAG) approach, passing the specific nutrient and age group along with our local `citations.json` database to Gemini. Gemini strictly cites these authoritative medical guidelines to explain *why* the nutrient is harmful.
+- **Medical Explainability:** When evaluating a product, the app identifies the "Dominant Nutrient" (the worst offender). It then uses a Retrieval-Augmented Generation (RAG) approach, passing the specific nutrient and age group along with our local `citations.json` database to Gemini. The app selects relevant guideline citations and falls back to a general explanation when an AI answer is unavailable. This is educational, not medical advice.
 
 ## 🚀 Tech Stack
 
-- **Frontend:** React 18, Vite
+- **Frontend:** React 19, Vite
 - **Routing:** React Router DOM (v7)
 - **State Management:** Zustand
 - **AI Integration:** Google Gemini API (via Client-side `@google/generative-ai` SDK)

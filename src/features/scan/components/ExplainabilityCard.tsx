@@ -1,9 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Sparkles, Target, AlertTriangle, Scale, Quote, Shield, RefreshCw, ShieldCheck } from 'lucide-react';
 
 import productsData from '@/data/products.json'; // We'll keep this as a fallback if DB fails, or fetch inside
 import { getManufacturerCounterfactual, getConsumerAlternative, getClassificationSensitivity } from '@/utils/counterfactual';
 import { generateRagExplanation, type RagExplanation } from '@/services/geminiService';
+import { explanationContextKey, observeExplanation } from '@/services/explanationContext';
+import type { NutrientKey } from '@/utils/normalizeNutrient';
 
 interface ExplainabilityCardProps {
   product: any;
@@ -18,42 +20,35 @@ export function ExplainabilityCard({ product, breakdown, ageGroup }: Explainabil
   const score = breakdown.ageWise[ageGroup].score;
   const flags = breakdown.flags || [];
 
-  const [aiExplanation, setAiExplanation] = useState<RagExplanation | null>(null);
-  const [loadingAi, setLoadingAi] = useState<boolean>(true);
+  const nutrientKey: NutrientKey | undefined = domNutrient?.key;
+  const category = typeof product.category === 'string' ? product.category : '';
+  const currentKey = nutrientKey ? explanationContextKey(nutrientKey, ageGroup, category) : null;
+  const [settled, setSettled] = useState<{ key: string; value: RagExplanation } | null>(null);
+  // Filter on render so old evidence is never displayed while the next effect starts.
+  const aiExplanation = currentKey && settled?.key === currentKey ? settled.value : null;
+  const loadingAi = currentKey !== null && aiExplanation === null;
 
   useEffect(() => {
-    if (domNutrient) {
-      setLoadingAi(true);
-      generateRagExplanation(domNutrient.key as any, ageGroup, product.category)
-        .then((res: RagExplanation) => {
-          setAiExplanation(res);
-          setLoadingAi(false);
-        })
-        .catch((err: Error) => {
-          console.error(err);
-          setAiExplanation({ text: "General health recommendation: Balance macro and micro nutrient intake.", citations: [], grounded: false });
-          setLoadingAi(false);
-        });
-    }
-  }, [domNutrient, ageGroup]);
+    if (!nutrientKey || currentKey === null) return;
+    return observeExplanation(
+      generateRagExplanation(nutrientKey, ageGroup, category),
+      value => setSettled({ key: currentKey, value }),
+      () => setSettled({
+        key: currentKey,
+        value: { text: 'The explanation could not be loaded.', citations: [], grounded: false },
+      }),
+    );
+  }, [nutrientKey, ageGroup, category, currentKey]);
 
-  // 2. Fetch Counterfactuals
-  const mfrCounterfactual = getManufacturerCounterfactual(product, ageGroup);
-  
-  const [consumerAlternative, setConsumerAlternative] = useState<any>(null);
-  
-  useEffect(() => {
-    async function fetchAlternative() {
-      // In a real app, query supabase for alternative: same category, better score
-      // For now, fallback to static JSON or specific DB query if needed
-      const alts = getConsumerAlternative(product, ageGroup, productsData);
-      setConsumerAlternative(alts.length > 0 ? alts[0] : null);
-    }
-    fetchAlternative();
-  }, [product, ageGroup]);
-
-  // 3. Compute Classification Sensitivity
-  const sensitivity = getClassificationSensitivity(product, ageGroup);
+  const mfrCounterfactual = useMemo(
+    () => getManufacturerCounterfactual(product, ageGroup), [product, ageGroup],
+  );
+  const consumerAlternative = useMemo(
+    () => getConsumerAlternative(product, ageGroup, productsData)[0] ?? null, [product, ageGroup],
+  );
+  const sensitivity = useMemo(
+    () => getClassificationSensitivity(product, ageGroup), [product, ageGroup],
+  );
 
   if (!domNutrient) return null;
 
@@ -79,7 +74,7 @@ export function ExplainabilityCard({ product, breakdown, ageGroup }: Explainabil
               ? 'bg-purple-50 text-purple-700 border-purple-100'
               : 'bg-gray-50 text-gray-500 border-gray-100'
           }`}>
-            <ShieldCheck className="w-4 h-4" /> {aiExplanation?.grounded ? 'Evidence Based' : 'AI-Generated'}
+            <ShieldCheck className="w-4 h-4" /> {loadingAi ? 'Checking evidence' : aiExplanation?.grounded ? 'Source linked' : 'No citation'}
           </div>
        
         </div>
@@ -175,7 +170,7 @@ export function ExplainabilityCard({ product, breakdown, ageGroup }: Explainabil
                        '{aiExplanation?.text}'
                      </p>
                   )}
-                  {aiExplanation?.citations && aiExplanation.citations.length > 0 ? (
+                  {!loadingAi && (aiExplanation && aiExplanation.citations.length > 0 ? (
                     <div className="text-xs text-blue-400 space-y-0.5">
                       {aiExplanation.citations.map(c => (
                         <p key={c.id}>
@@ -185,8 +180,8 @@ export function ExplainabilityCard({ product, breakdown, ageGroup }: Explainabil
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-gray-400">Not yet linked to a specific cited passage.</p>
-                  )}
+                    <p className="text-xs text-gray-500">Not linked to a specific cited passage.</p>
+                  ))}
                </div>
             </div>
             {/* Consumer Alternative */}

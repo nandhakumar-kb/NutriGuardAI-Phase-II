@@ -1,132 +1,184 @@
-import { useState, useCallback } from 'react';
-import { useDropzone } from 'react-dropzone';
-import { UploadCloud, CheckCircle2, Loader2, AlertTriangle } from 'lucide-react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { useDropzone, type FileRejection } from 'react-dropzone';
+import { Camera, ChevronRight, CircleAlert, LoaderCircle, PencilLine, UploadCloud } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-import productsData from '@/data/products.json';
-import { analyzeProductImage } from '@/services/geminiService';
 import { useAppStore } from '@/store/useAppStore';
+import { createLabelDraft, createVerifiedLabelProduct, type LabelDraft } from '../labelReview';
+import { LabelReview } from './LabelReview';
 
-export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: number | 'custom') => void }) {
-  const [isUploading, setIsUploading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null); // preview of uploaded image
-  const { setDynamicProduct } = useAppStore();
+// Keep the short list of label choices available before catalogue/results load.
+const labelCategories = [
+  'Biscuits', 'Chips & Snacks', 'Chocolates', 'Cream Biscuits', 'Dairy Drinks', 'Drinks',
+  'Health Drinks', 'Ice Cream', 'Milk', 'Milkshakes', 'Muesli & Cereals', 'Protein Bars', 'Seeds', 'Other',
+];
+const maxPhotoBytes = 5 * 1024 * 1024;
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    if (acceptedFiles.length === 0) return;
-    
-    setError(null);
-    setIsUploading(true);
-    
-    // Create a preview URL for the uploaded image
-    const uploadedFile = acceptedFiles[0];
-    const preview = URL.createObjectURL(uploadedFile);
-    setPreviewUrl(preview);
+function PhotoPreview({ file }: { file: File }) {
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null);
 
-    // Attempt to match the uploaded file name to a product in the database
-    let fileName = uploadedFile.name.toLowerCase();
-    
-    // If the user uploads a back-of-pack label (e.g., '5 star label.png'), 
-    // strip the ' label' part so it correctly matches the front-of-pack image name ('5 star.png')
-    fileName = fileName.replace(' label.', '.');
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setPreview({ file, url });
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
-    const matchedProduct = (productsData as any[]).find(p => 
-      p.image && p.image.toLowerCase() === fileName
-    );
-    
-    if (matchedProduct) {
-      // Attach the preview image URL to the dynamic product (if needed)
-      setDynamicProduct({ ...matchedProduct, imageUrl: previewUrl });
-      setTimeout(() => {
-        setIsUploading(false);
-        setSuccess(true);
-        setTimeout(() => {
-          onUploadSuccess(matchedProduct.id);
-        }, 500);
-      }, 500);
-    } else {
-      analyzeProductImage(acceptedFiles[0]).then((ocrData) => {
-        ocrData.id = 'custom';
-        // Attach preview image URL to the custom product data
-        setDynamicProduct({ ...ocrData, imageUrl: preview });
-        setIsUploading(false);
-        setSuccess(true);
-        setTimeout(() => {
-          onUploadSuccess('custom');
-        }, 500);
-      }).catch((e) => {
-        console.error("OCR failed", e);
-        setError("AI Analysis Failed: Ensure the backend is reachable and Gemini API Key is configured on the server.");
-        setIsUploading(false);
-      });
-    }
-  }, [onUploadSuccess, setDynamicProduct]);
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ 
-    onDrop, 
-    accept: { 'image/*': [] },
-    maxFiles: 1 
-  });
+  if (!preview || preview.file !== file) return null;
 
   return (
-    <div 
-      {...getRootProps()} 
-      className={`border-2 border-dashed rounded-3xl p-12 text-center cursor-pointer transition-all ${
-        isDragActive ? 'border-primary bg-green-50' : 
-        error ? 'border-red-300 bg-red-50/30' :
-        'border-gray-300 hover:border-primary hover:bg-gray-50'
-      } ${success ? 'border-green-500 bg-green-50' : error ? '' : 'bg-white'}`}
+    <a
+      href={preview.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="mt-4 block rounded-2xl border border-slate-200 bg-slate-50 p-2 text-center text-sm font-semibold text-emerald-800 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700"
     >
-      <input {...getInputProps()} />
-      <div className="flex flex-col items-center justify-center space-y-4">
-        {isUploading ? (
-          <>
-            <div className="p-4 bg-primary/10 rounded-full">
-              <Loader2 className="w-10 h-10 text-primary animate-spin" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">Analyzing Product...</h3>
-            <p className="text-sm text-gray-500">Extracting nutrition facts and ingredients</p>
-          </>
-        ) : previewUrl && !error ? (
-          <>
-            <img src={previewUrl} alt="Uploaded product" className="mx-auto max-h-48 object-contain mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900">Image Ready</h3>
-          </>
-        ) : error ? (
-          <>
-            <div className="p-4 bg-red-100 rounded-full">
-              <AlertTriangle className="w-10 h-10 text-red-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">Analysis Failed</h3>
-            <p className="text-sm text-red-500">{error}</p>
-            <button 
-              onClick={(e) => { e.stopPropagation(); setError(null); }}
-              className="mt-4 px-4 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-semibold hover:bg-red-100 transition-colors"
+      <img src={preview.url} alt="Your uploaded package label" className="mx-auto max-h-80 w-full rounded-xl object-contain" />
+      <span className="mt-2 block">Open full-size photo</span>
+    </a>
+  );
+}
+
+export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'custom') => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [draft, setDraft] = useState<LabelDraft | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [triedPhoto, setTriedPhoto] = useState(false);
+  const [notice, setNotice] = useState('');
+  const requestVersion = useRef(0);
+  const setDynamicProduct = useAppStore((state) => state.setDynamicProduct);
+
+  useEffect(() => () => { requestVersion.current += 1; }, []);
+
+  const onDrop = useCallback((accepted: File[], rejected: FileRejection[]) => {
+    if (rejected.length) {
+      setNotice('Choose one JPG, PNG or WebP photo under 5 MB.');
+      return;
+    }
+    if (!accepted[0]) return;
+    requestVersion.current += 1;
+    setBusy(false);
+    setTriedPhoto(false);
+    setNotice('');
+    setFile(accepted[0]);
+    setDraft(createLabelDraft('photo'));
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'] },
+    multiple: false,
+    maxSize: maxPhotoBytes,
+  });
+
+  function startManual() {
+    requestVersion.current += 1;
+    setFile(null);
+    setBusy(false);
+    setTriedPhoto(false);
+    setNotice('');
+    setDraft(createLabelDraft('manual'));
+  }
+
+  function changeDraft(next: LabelDraft) {
+    if (!busy) setDraft(next);
+  }
+
+  async function suggestFromPhoto() {
+    if (!file || busy || triedPhoto) return;
+    const version = ++requestVersion.current;
+    setBusy(true);
+    setTriedPhoto(true);
+    setNotice('');
+    try {
+      const { analyzeProductImage } = await import('@/services/geminiService');
+      const data: unknown = await analyzeProductImage(file);
+      if (requestVersion.current !== version) return;
+      const suggestion = createLabelDraft('photo', data);
+      setDraft(suggestion);
+      setNotice(Object.values(suggestion.nutrients).some(Boolean)
+        ? 'Suggestions are ready. Check every field and unit against the photo before scoring.'
+        : 'No nutrition values could be read. Replace the photo or type the exact values you can see.');
+    } catch {
+      if (requestVersion.current === version) setNotice('Couldn’t read this label with AI. You can type the values or choose a clearer photo.');
+    } finally {
+      if (requestVersion.current === version) setBusy(false);
+    }
+  }
+
+  function verify() {
+    if (!draft || busy) return;
+    const product = createVerifiedLabelProduct(draft);
+    if (!product) return;
+    setDynamicProduct(product);
+    onUploadSuccess('custom');
+  }
+
+  const hasCurrentEdits = Boolean(draft && (
+    draft.confirmed || draft.name || draft.category || draft.basis || draft.ingredients ||
+    draft.allergens || draft.additives || Object.values(draft.nutrients).some(Boolean)
+  ));
+
+  return (
+    <div className={draft ? 'grid items-start gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'mx-auto max-w-2xl'}>
+      <section className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="label-source-heading">
+        <div className="flex items-start gap-3">
+          <span className="rounded-xl bg-emerald-50 p-2.5 text-emerald-800"><Camera className="size-5" aria-hidden="true" /></span>
+          <div>
+            <h2 id="label-source-heading" className="text-xl font-bold tracking-tight text-slate-900">1. Add a package label</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">Take a clear photo of the nutrition panel and ingredient list together, or type what’s on the package.</p>
+          </div>
+        </div>
+        <div
+          {...getRootProps({ role: 'button', 'aria-label': file ? 'Replace label photo' : 'Choose label photo' })}
+          className={`mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700 ${isDragActive ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 bg-slate-50 hover:border-emerald-600'}`}
+        >
+          <input {...getInputProps()} />
+          <UploadCloud className="size-7 text-emerald-700" aria-hidden="true" />
+          <span className="text-sm font-bold text-slate-900">{file ? 'Replace label photo' : 'Choose or drop a label photo'}</span>
+          <span className="text-xs font-medium text-slate-600">JPG, PNG or WebP · Up to 5 MB</span>
+        </div>
+
+        {file && <PhotoPreview file={file} />}
+        {file && import.meta.env.VITE_GEMINI_API_KEY && (
+          <div className="mt-3">
+            <button
+              type="button"
+              disabled={busy || triedPhoto || hasCurrentEdits}
+              onClick={suggestFromPhoto}
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-100 px-3 text-sm font-semibold text-emerald-950 hover:bg-emerald-200 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600"
             >
-              Try Again
+              {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+              {busy ? 'Reading the label…' : triedPhoto ? 'AI attempt complete' : 'Suggest values with AI'}
             </button>
-          </>
-        ) : success ? (
-          <>
-            <div className="p-4 bg-green-100 rounded-full">
-              <CheckCircle2 className="w-10 h-10 text-green-600" />
-            </div>
-            <h3 className="text-xl font-semibold text-gray-900">Analysis Complete</h3>
-          </>
-        ) : (
-          <>
-            <div className="p-4 bg-gray-100 rounded-full group-hover:bg-green-100 transition-colors">
-              <UploadCloud className="w-10 h-10 text-gray-400 group-hover:text-primary transition-colors" />
-            </div>
-            <div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-1">Upload Product Image</h3>
-              <p className="text-sm text-gray-500">Drag and drop, or click to browse</p>
-            </div>
-            <p className="text-xs text-gray-400">Supports JPG, PNG, WEBP (Max 5MB)</p>
-          </>
+            {!triedPhoto && <p className="mt-2 text-xs text-slate-600">{hasCurrentEdits ? 'Suggestions are disabled after you start editing this review.' : 'Optional: this sends the photo to Google Gemini. You can enter values yourself instead.'}</p>}
+          </div>
         )}
-      </div>
+        {file && !import.meta.env.VITE_GEMINI_API_KEY && <p className="mt-3 text-sm text-slate-600">AI reading is not configured. Use the photo to enter the values yourself.</p>}
+
+        <div aria-live="polite">
+          {notice && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <p>{notice}</p>
+            </div>
+          )}
+        </div>
+
+        {draft?.source !== 'manual' && (
+          <button type="button" onClick={startManual} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700">
+            <PencilLine className="size-4" aria-hidden="true" /> Enter from package by hand
+          </button>
+        )}
+        {draft?.source === 'manual' && <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">Manual entry selected. Keep the package beside you while you fill in the form.</p>}
+        <Link to="/products" className="mt-4 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-emerald-800 underline-offset-4 hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700">
+          Browse existing catalogue instead <ChevronRight className="size-4" aria-hidden="true" />
+        </Link>
+      </section>
+      {draft && (
+        <fieldset disabled={busy} aria-busy={busy} className="min-w-0">
+          <LabelReview draft={draft} categories={labelCategories} onChange={changeDraft} onVerify={verify} />
+        </fieldset>
+      )}
     </div>
   );
 }

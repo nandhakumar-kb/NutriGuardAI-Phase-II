@@ -1,5 +1,6 @@
 import { Factory, FlaskConical, Flame, Leaf } from 'lucide-react';
 import { getNutrient } from '@/utils/normalizeNutrient';
+import { estimateNovaGroup } from '@/utils/scoring/novaClassifier';
 
 interface ScoreBreakdownProps {
   product: any;
@@ -7,17 +8,14 @@ interface ScoreBreakdownProps {
   ageGroup: 'child' | 'teen' | 'adult' | 'elderly'; // NEW — no more silent child/adult mix-up
 }
 
-// Mirrors scoreCalculator.ts's novaScale exactly. Kept in one place per file
-// would be even better (import it from scoreCalculator.ts if it's exported),
-// but duplicated-and-commented is safer than silently drifting out of sync.
-const novaScale: Record<number, number> = { 1: 1.00, 2: 0.90, 3: 0.70, 4: 0.50 };
-
 export function ScoreBreakdown({ product, scoreData, ageGroup }: ScoreBreakdownProps) {
   const ageScore = scoreData.ageWise[ageGroup];
   const comp = ageScore.components;
   const isProv = comp.A === null;
 
-  const scale = novaScale[product.nova] ?? 0.50;
+  const scale = ageScore.scale;
+  const nova = estimateNovaGroup(product);
+  const isEstimatedNova = product.nova === undefined;
   const wN = 0.35, wI = 0.20, wP = 0.15, wA = isProv ? 0 : 0.30;
 
   // These now match scoreCalculator.ts's actual formula:
@@ -29,8 +27,7 @@ export function ScoreBreakdown({ product, scoreData, ageGroup }: ScoreBreakdownP
   const valP = (comp.P * wP * scale).toFixed(1);
   const valA = isProv ? '0.0' : (comp.A! * wA * scale).toFixed(1);
 
-  const sumBeforeCliff = parseFloat(valN) + parseFloat(valI) + parseFloat(valP) + parseFloat(valA);
-  const cliffPenalty = Math.max(0, Math.round((sumBeforeCliff - ageScore.score) * 10) / 10);
+  const cliffPenalty = ageScore.cliffPenalty;
 
   const getPill = (valStr: string, maxStr: string) => {
     const score = parseFloat(valStr);
@@ -63,19 +60,19 @@ export function ScoreBreakdown({ product, scoreData, ageGroup }: ScoreBreakdownP
     {
       id: 'Processing', title: 'Processing Pillar', weight: `${(wP * 100).toFixed(0)}%`,
       score: valP, max: (wP * scale * 100).toFixed(1), icon: Factory, color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-100',
-      desc: product.nova > 3 ? 'Ultra-processed level.' : 'Moderate processing level.'
+      desc: nova === 4 ? 'Ultra-processed level.' : 'Below the ultra-processed level.'
     },
     {
       id: 'Additives', title: 'Additives Pillar', weight: `${(wA * 100).toFixed(0)}%`,
       score: valA, max: (wA * scale * 100).toFixed(1), icon: FlaskConical, color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-100',
-      desc: comp.A && comp.A > 80 ? 'No harmful additives.' : 'Contains permissible additives in moderate amounts.'
+      desc: comp.A != null && comp.A > 80 ? 'Low additive penalty from the declared inputs.' : 'Additive contribution based on the declared inputs.'
     }
   ];
 
   return (
-    <div className="bg-white border border-gray-100 rounded-3xl p-8 shadow-sm">
+    <div className="bg-white border border-gray-100 rounded-3xl p-4 shadow-sm sm:p-8">
 
-      <div className="flex items-center justify-between mb-8 pb-6 border-b border-gray-50">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-6 border-b border-gray-50 sm:mb-8">
         <div>
           <h3 className="font-bold text-gray-900 text-xl">Detailed Score Breakdown</h3>
           <p className="text-sm text-gray-500 mt-1">How this product's NutriGuard Score is calculated ({ageGroup})</p>
@@ -137,17 +134,17 @@ export function ScoreBreakdown({ product, scoreData, ageGroup }: ScoreBreakdownP
       </div>
 
       <div className="flex flex-col md:flex-row gap-6">
-         <div className="flex-1 bg-purple-50/50 border border-purple-100 rounded-xl p-5 flex items-center gap-5">
+         <div className="min-w-0 flex-1 bg-purple-50/50 border border-purple-100 rounded-xl p-4 flex flex-wrap items-center gap-3 sm:p-5">
             <div className="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
                <span className="text-[10px] font-bold text-purple-700 tracking-widest">NOVA</span>
             </div>
-            <div className="flex-1">
+            <div className="min-w-0 basis-[calc(100%-3.5rem)] grow">
                <h4 className="font-bold text-purple-900 text-sm">Structural NOVA Penalty</h4>
                <p className="text-xs text-purple-700/70 mt-1">Applied to Ingredients, Processing, and Additives (not Nutrition, which is separately capped at 50 instead).</p>
             </div>
             <div className="bg-white/60 px-4 py-2 rounded-lg border border-purple-50 flex flex-col items-center">
-               <span className="text-[10px] text-purple-500 font-medium mb-0.5">Processing Level</span>
-               <span className="font-bold text-purple-900 text-sm">{product.nova === 1 ? 'Unprocessed' : product.nova === 2 ? 'Culinary Ing.' : product.nova === 3 ? 'Processed' : 'Ultra Processed'}</span>
+               <span className="text-[10px] text-purple-700 font-medium mb-0.5">{isEstimatedNova ? 'Estimated processing level' : 'Processing level'}</span>
+               <span className="font-bold text-purple-900 text-sm">{nova === 1 ? 'Unprocessed' : nova === 2 ? 'Culinary ingredient' : nova === 3 ? 'Processed' : 'Ultra-processed'}</span>
             </div>
             <div className="bg-purple-100/50 px-4 py-2 rounded-lg border border-purple-100 flex flex-col items-center">
                <span className="text-[10px] text-purple-600 font-medium mb-0.5">Penalty Applied</span>
