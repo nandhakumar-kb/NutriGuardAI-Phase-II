@@ -8,12 +8,12 @@ From the repository root with Node 24:
 
 No dependency installation, network call, API key, or package photos are required. Each authored synthetic case tests the production scoring-input and comparison gates. Incorrect acceptance, refusal, or expected calculation exits non-zero.
 
-| Gate | Eligible accepted (of 4) | Ineligible accepted (of 8) |
+| Gate | Eligible accepted (of 5) | Ineligible accepted (of 12) |
 | --- | ---: | ---: |
-| Always-forward counterfactual | 4 | 8 |
-| Phase II review gate | 4 | 0 |
+| Always-forward counterfactual | 5 | 12 |
+| Phase II review gate | 5 | 0 |
 
-Eight reference amounts matched their normalization checks. The 12 cases include cropped rows simulated as missing fields, unconfirmed input, unsupported volume basis, missing serving mass, an out-of-range value, a qualified sugar declaration, optional missing fibre, and true declared zero. These are deliberately selected development cases, not a representative estimate, a completed study, clinical evidence, or a test of a Phase I executable. Always-forward simply models removal of the eligibility gate. It does not run a score formula or show what Phase I actually did.
+Nine reference amounts matched their normalization checks. The 17 cases include cropped rows simulated as missing fields, nonempty but explicitly incomplete ingredients, unset ingredient coverage, contradictory sugars and a small rounding difference, unconfirmed input, unsupported volume basis, missing serving mass, an out-of-range value, a qualified sugar declaration, optional missing fibre, and true declared zero. These are deliberately selected development cases, not a representative estimate, a completed study, clinical evidence, or a test of a Phase I executable. Always-forward simply models removal of the eligibility gate. It does not run a score formula or show what Phase I actually did.
 
 ## Proposed independent evaluation (not run)
 

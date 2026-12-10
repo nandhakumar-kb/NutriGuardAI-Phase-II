@@ -21,3 +21,10 @@
 - Added a runnable 12-case regression and a separate protocol for a future product-grouped holdout. Four eligible cases passed and all eight ineligible cases stopped; eight numeric checks passed. Against the always-forward counterfactual only, not Phase I performance.
 - Tested with Node 24 using the exact branch version of the production label-review module. No UI files changed. Photos, OCR accuracy, real correction times, and health outcomes were not evaluated.
 - Next: add a local-only consumption log with per-nutrient coverage and clear partial totals, then collect independently adjudicated labels for the study.
+
+## 2026-12-10 · Review explicitly incomplete or conflicting label evidence
+
+- The Scan form requires a separate choice that the full ingredient list is readable and entered. Partial or unconfirmed coverage blocks both scoring and comparison even when the text box is nonempty. Editing ingredients clears this choice and verification. This relies on the user's review; it does not detect cropping from the image.
+- Amounts from the same declared column are checked for total sugars above carbohydrates or added sugars above total sugars. The 0.5 g margin is a conservative review heuristic for small differences, not a regulatory or clinical standard. Missing optional values stay unknown. Positive comparison values below 0.01 g are shown as less than 0.01 g instead of zero.
+- Verified: 33 unit tests, production build, comparison formatting, and 17 deterministic synthetic cases (5 eligible accepted, 12 ineligible stopped, 9 numeric checks). Chromium at 390 px verified the manual Scan workflow: blocked partial ingredients and contradictory sugars, reset on edit, successful save after corrections, no horizontal overflow. Live OCR, independent holdout photos and clinical outcomes were not tested.
+- Next: add a local-only food log with coverage beside any partial totals, then test with independently checked labels before making paper claims.

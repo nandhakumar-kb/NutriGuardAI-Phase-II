@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { ArrowRight, BadgeCheck, ClipboardList, TriangleAlert } from 'lucide-react';
 import {
   labelFields, validateLabelDraft,
-  type LabelBasis, type LabelDraft, type LabelNutrient,
+  type IngredientCoverage, type LabelBasis, type LabelDraft, type LabelNutrient,
 } from '../labelReview';
 
 interface LabelReviewProps {
@@ -18,7 +18,7 @@ const inputClass = 'mt-2 w-full min-h-11 rounded-xl border border-slate-300 bg-w
 
 export function LabelReview({ draft, categories, onChange, onVerify, onSaveComparison, comparisonFull }: LabelReviewProps) {
   const id = useId();
-  const { issues, invalidNutrients } = validateLabelDraft(draft);
+  const { issues, invalidNutrients, nutrientConflicts } = validateLabelDraft(draft);
   const missing = issues.length > 0;
   function update<K extends keyof LabelDraft>(key: K, value: LabelDraft[K]) {
     onChange({ ...draft, [key]: value, confirmed: false });
@@ -28,6 +28,7 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
   }
   function nutrientField({ key, label, unit, required }: (typeof labelFields)[number]) {
     const invalid = invalidNutrients.has(key) && !!draft.nutrients[key].trim();
+    const conflict = nutrientConflicts.get(key);
     return (
       <label key={key} htmlFor={`${id}-${key}`} className="block text-sm font-medium text-slate-700">
         {label} <span className="font-normal text-slate-600">({unit})</span>
@@ -37,10 +38,12 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
           className={`${inputClass} ${invalid ? 'border-red-600' : ''}`}
           value={draft.nutrients[key]}
           placeholder={required ? 'Required' : 'Not declared'}
-          aria-invalid={invalid}
+          aria-invalid={invalid || !!conflict}
+          aria-describedby={conflict ? `${id}-${key}-conflict` : undefined}
           autoComplete="off"
           onChange={(event) => updateNutrient(key, event.target.value)}
         />
+        {conflict && <span id={`${id}-${key}-conflict`} className="mt-1 block text-xs text-red-700">{conflict}.</span>}
         {invalid && <span className="mt-1 block text-xs text-red-700">Enter an exact amount in {unit}.</span>}
       </label>
     );
@@ -115,12 +118,24 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
           <textarea
             className={inputClass}
             value={draft.ingredients}
-            onChange={(e) => update('ingredients', e.target.value)}
+            onChange={(e) => onChange({ ...draft, ingredients: e.target.value, ingredientCoverage: '', confirmed: false })}
             placeholder="Copy ingredients in the order printed on the pack"
             rows={4}
             maxLength={8000}
           />
         </label>
+
+        <label className="mt-4 block text-sm font-semibold text-slate-800">
+          Can you read the entire ingredient list?
+          <select className={inputClass} value={draft.ingredientCoverage} onChange={(e) => update('ingredientCoverage', e.target.value as IngredientCoverage)}>
+            <option value="">Choose after checking the label</option>
+            <option value="complete">Yes, the whole list is readable and entered above</option>
+            <option value="incomplete">No, part or all of the list is missing or unreadable</option>
+          </select>
+        </label>
+        {draft.ingredientCoverage === 'incomplete' && (
+          <p className="mt-2 text-sm text-amber-950">No score or comparison yet. Use a clearer photo or enter the full list from the package.</p>
+        )}
 
         <details className="mt-5 rounded-xl border border-slate-200 p-4">
           <summary className="min-h-7 cursor-pointer text-sm font-semibold text-slate-800">Additional label details</summary>

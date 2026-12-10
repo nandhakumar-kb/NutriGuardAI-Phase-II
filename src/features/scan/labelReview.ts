@@ -18,10 +18,12 @@ export const labelFields = fields;
 export type LabelNutrient = (typeof fields)[number]['key'];
 export type LabelBasis = '' | '100g' | 'serving' | 'unsupported';
 export type DraftOrigin = 'photo' | 'manual';
+export type IngredientCoverage = '' | 'complete' | 'incomplete';
 export interface LabelDraft {
   name: string;
   category: string;
   ingredients: string;
+  ingredientCoverage: IngredientCoverage;
   allergens: string;
   additives: string;
   basis: LabelBasis;
@@ -66,6 +68,7 @@ export function createLabelDraft(source: DraftOrigin, payload?: unknown): LabelD
     // are intentionally empty until the user selects them.
     category: '',
     ingredients: asText(record.ingredients),
+    ingredientCoverage: '',
     allergens: asText(record.allergens, ', '),
     additives: asText(record.additives, ', '),
     basis: '',
@@ -99,13 +102,14 @@ function splitIngredients(text: string): string[] {
 export function validateLabelDraft(draft: LabelDraft) {
   const issues = new Set<string>();
   const invalidNutrients = new Set<LabelNutrient>();
+  const nutrientConflicts = new Map<LabelNutrient, string>();
   const servingMass = parseDecimal(draft.servingGrams);
   const factor = draft.basis === '100g' ? 1
     : draft.basis === 'serving' && servingMass && servingMass > 0 ? 100 / servingMass : undefined;
 
   if (!draft.name.trim()) issues.add('product name');
   if (!draft.category.trim()) issues.add('category');
-  if (!splitIngredients(draft.ingredients).length || /^(unknown|not (visible|listed|available)|n\/?a|none|-+)$/i.test(draft.ingredients.trim())) issues.add('complete ingredient list');
+  if (draft.ingredientCoverage !== 'complete' || !splitIngredients(draft.ingredients).length || /^(unknown|not (visible|listed|available)|n\/?a|none|-+)$/i.test(draft.ingredients.trim())) issues.add('complete ingredient list');
   if (factor === undefined || !Number.isFinite(factor)) {
     issues.add(draft.basis === 'serving' ? 'serving weight in grams' : 'supported label basis');
   } else if (draft.servingGrams.trim() && (!servingMass || servingMass <= 0)) {
@@ -133,7 +137,22 @@ export function validateLabelDraft(draft: LabelDraft) {
       }
     }
   }
-  return { issues: [...issues], invalidNutrients, servingMass, nutrition };
+  // Compare amounts as declared on the same column, before portion scaling.
+  // Allow up to 0.5 g for small rounding differences; this is an app review
+  // threshold, not a limit for regulatory compliance. Omitted values stay unknown.
+  for (const [part, whole, partName, wholeName] of [
+    ['totalSugars', 'carbohydrates', 'Total sugars', 'carbohydrates'],
+    ['addedSugars', 'totalSugars', 'Added sugars', 'total sugars'],
+  ] as const) {
+    const a = parseDecimal(draft.nutrients[part]);
+    const b = parseDecimal(draft.nutrients[whole]);
+    if (a !== undefined && b !== undefined && a > b + 0.5) {
+      const message = `${partName} are higher than ${wholeName}; check that both values come from the same label column`;
+      issues.add(message);
+      nutrientConflicts.set(part, message);
+    }
+  }
+  return { issues: [...issues], invalidNutrients, nutrientConflicts, servingMass, nutrition };
 }
 
 export function createVerifiedLabelProduct(draft: LabelDraft) {
@@ -181,4 +200,10 @@ export type LabelComparisonSnapshot = NonNullable<ReturnType<typeof createLabelC
 export function readComparisonPortion(raw: string) {
   const grams = parseDecimal(raw);
   return grams !== undefined && grams >= 1 && grams <= 1000 ? grams : null;
+}
+
+const gramFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
+
+export function formatComparisonGrams(grams: number) {
+  return grams > 0 && grams < 0.01 ? '<0.01' : gramFormat.format(grams);
 }

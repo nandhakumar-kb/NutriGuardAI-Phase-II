@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { labelComparisonFields, readComparisonPortion, type LabelComparisonSnapshot } from '../labelReview';
+import { formatComparisonGrams, labelComparisonFields, readComparisonPortion, type LabelComparisonSnapshot } from '../labelReview';
 
 const format = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
@@ -42,9 +42,9 @@ export function PackagedComparison({ slots, savedSlot, onRemove }: {
             const row = slot?.rows[n];
             return <td key={i} className="px-1 py-2 align-top">{!row || row.per100g === null || row.declared === null || !slot
               ? 'Not available' : <>
-                <span className="block font-bold">{format.format(row.per100g)} g / 100 g</span>
-                {grams !== null && <span className="block">{format.format(row.per100g * grams / 100)} g / {format.format(grams)} g</span>}
-                <span className="mt-1 block text-slate-600">Label: {format.format(row.declared)} g / {format.format(slot.originalGrams)} g</span>
+                <span className="block font-bold">{formatComparisonGrams(row.per100g)} g / 100 g</span>
+                {grams !== null && <span className="block">{formatComparisonGrams(row.per100g * grams / 100)} g / {format.format(grams)} g</span>}
+                <span className="mt-1 block text-slate-600">Label: {formatComparisonGrams(row.declared)} g / {format.format(slot.originalGrams)} g</span>
               </>}</td>;
           })}
         </tr>)}</tbody>

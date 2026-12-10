@@ -18,7 +18,7 @@ describe('Phase II label review', () => {
   });
   it('normalizes a verified mass-based serving, retains a declared zero, and leaves classification to the existing scorer', () => {
     const draft = createLabelDraft('photo', fixture);
-    const product = createVerifiedLabelProduct({ ...draft, category: 'Biscuits', basis: 'serving', servingGrams: '25', confirmed: true });
+    const product = createVerifiedLabelProduct({ ...draft, category: 'Biscuits', basis: 'serving', servingGrams: '25', confirmed: true, ingredientCoverage: 'complete' as const });
     expect(product?.nutrition).toEqual({ calories: 400, protein: 8, totalSugars: 12, saturatedFat: 4, transFat: 0, sodium: 80 });
     expect(product?.ingredients).toEqual(['Whole oats', 'Cocoa (A, B)']);
     expect(product).not.toHaveProperty('nova');
@@ -27,7 +27,7 @@ describe('Phase II label review', () => {
   it('blocks missing mandatory ingredients or sugar rather than substituting zero', () => {
     const draft = createLabelDraft('photo', { ...fixture, ingredients: [], nutrition: { ...fixture.nutrition, totalSugar: null } });
     expect(draft.nutrients.totalSugars).toBe('');
-    const review = { ...draft, category: 'Biscuits', basis: '100g' as const, confirmed: true };
+    const review = { ...draft, category: 'Biscuits', basis: '100g' as const, confirmed: true, ingredientCoverage: 'complete' as const };
     expect(validateLabelDraft(review).issues).toEqual(expect.arrayContaining(['complete ingredient list', 'Total sugars']));
     expect(createVerifiedLabelProduct(review)).toBeNull();
   });
