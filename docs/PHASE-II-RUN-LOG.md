@@ -28,3 +28,10 @@
 - Amounts from the same declared column are checked for total sugars above carbohydrates or added sugars above total sugars. The 0.5 g margin is a conservative review heuristic for small differences, not a regulatory or clinical standard. Missing optional values stay unknown. Positive comparison values below 0.01 g are shown as less than 0.01 g instead of zero.
 - Verified: 33 unit tests, production build, comparison formatting, and 17 deterministic synthetic cases (5 eligible accepted, 12 ineligible stopped, 9 numeric checks). Chromium at 390 px verified the manual Scan workflow: blocked partial ingredients and contradictory sugars, reset on edit, successful save after corrections, no horizontal overflow. Live OCR, independent holdout photos and clinical outcomes were not tested.
 - Next: add a local-only food log with coverage beside any partial totals, then test with independently checked labels before making paper claims.
+
+## 2026-12-10 · Session-only food log for checked packages
+
+- In Scan, save a checked mass-based package label, enter grams eaten, and choose which label to log. No log entries go to a server or browser storage. Removing a comparison slot does not alter portions already logged; each saved portion can be removed, or the full log can be cleared.
+- The summary shows grams of carbohydrate, total sugars and fibre known from the logged portions, with a coverage count for each. It says “partial” when only some portions have data and “not available” when none do. This is not a daily total, target, or medical recommendation.
+- Verified: 37 unit tests and production build. Chromium at 390 px in Scan verified two checked labels, portion calculations, partial/missing summaries, deletion, clear, invalid amounts, and reload reset. No deployment. The log covers checked packages only; produce logging and longer-term persistence are not implemented.
+- Next: add a source-linked explanation assistant, beginning with how to read equal-portion comparisons, missing values and carbohydrate versus sugars, while avoiding medical advice. Real label evaluation is still pending.

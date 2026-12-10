@@ -9,6 +9,7 @@ A shopper should be able to see what the label says, fix a wrong reading, and kn
 - Open **Scan** on a phone. Use a clear label photo with an arbitrary filename, or enter values manually if photo extraction is unavailable. Review the draft before calculating a score.
 - Show the same product with a cropped or unreadable label next. Leave the missing values blank. Show why the app will not issue a grade yet rather than guessing or silently using catalog data.
 - Open the bundled **Products** catalogue with no integration keys and select two different products. Check that their detail pages open and that sugar citations stay category-appropriate when navigating between a drink and a biscuit in either order.
+- In **Scan** save two checked labels, then log a portion from each. Enter optional fibre for only one label and show that the food log marks the known fibre amount as partial and reports 1 of 2 portions with data. Reload to confirm the log is session-only.
 - The published Phase I evaluation uses structured product records; it does not establish OCR accuracy, clinical validity, food safety, or dietary suitability for a particular person.
 
 ## Next milestones

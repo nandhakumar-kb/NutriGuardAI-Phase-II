@@ -7,6 +7,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { createLabelComparisonSnapshot, createLabelDraft, createVerifiedLabelProduct, type LabelComparisonSnapshot, type LabelDraft } from '../labelReview';
 import { LabelReview } from './LabelReview';
 import { PackagedComparison } from './PackagedComparison';
+import { FoodLog } from './FoodLog';
 
 // Keep the short list of label choices available before catalogue/results load.
 const labelCategories = [
@@ -201,6 +202,7 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
       )}
     </div>
     <PackagedComparison slots={comparison} savedSlot={savedSlot} onRemove={removeComparison} />
+    <FoodLog slots={comparison} />
     </>
   );
 }

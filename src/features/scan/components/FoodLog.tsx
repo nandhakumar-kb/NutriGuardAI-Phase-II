@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { makeFoodLogEntry, summarizeFoodLog, type FoodLogEntry } from '../foodLog';
+import { formatComparisonGrams, readComparisonPortion, type LabelComparisonSnapshot } from '../labelReview';
+
+const MAX_ENTRIES = 50;
+
+export function FoodLog({ slots }: { slots: readonly (LabelComparisonSnapshot | null)[] }) {
+  const [portion, setPortion] = useState('');
+  const [entries, setEntries] = useState<FoodLogEntry[]>([]);
+  const [status, setStatus] = useState('');
+  const grams = readComparisonPortion(portion);
+  const hasSource = slots.some(Boolean);
+  if (!hasSource && entries.length === 0) return null;
+
+  function add(label: LabelComparisonSnapshot) {
+    const entry = makeFoodLogEntry(label, portion);
+    if (!entry || entries.length >= MAX_ENTRIES) return;
+    setEntries(previous => previous.length < MAX_ENTRIES ? [...previous, entry] : previous);
+    setPortion('');
+    setStatus(`Added ${entry.name}, ${formatComparisonGrams(entry.grams)} g.`);
+  }
+
+  return (
+    <section aria-labelledby="food-log-heading" className="mt-5 rounded-3xl border border-blue-200 bg-white p-4 sm:p-6">
+      <h2 id="food-log-heading" className="text-xl font-bold text-slate-950">Food log</h2>
+      <p className="mt-2 text-sm text-slate-700">
+        Log portions from your checked package labels. This stays on this page and clears when you leave or reload. It does not set nutrition targets.
+      </p>
+      {hasSource && (
+        <div className="mt-4">
+          <label className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-800">
+            Amount eaten (g)
+            <input value={portion} onChange={event => setPortion(event.target.value)} type="text" inputMode="decimal"
+              className="min-h-11 w-24 rounded-lg border border-slate-300 px-2" />
+          </label>
+          <p className="mt-1 text-xs text-slate-600">Enter 1 to 1,000 g, then choose the label you ate from.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {slots.map((slot, index) => slot && <button type="button" key={index} onClick={() => add(slot)}
+              disabled={grams === null || entries.length >= MAX_ENTRIES}
+              className="min-h-11 max-w-full break-words rounded-xl border border-blue-800 px-3 text-sm font-semibold text-blue-900 disabled:border-slate-300 disabled:text-slate-600">
+              Log label {index + 1}: {slot.name}
+            </button>)}
+          </div>
+        </div>
+      )}
+      <p role="status" className="mt-2 text-sm text-slate-700">{status}</p>
+      {entries.length > 0 && <>
+        <h3 className="mt-3 font-semibold text-slate-900">Amounts from logged portions</h3>
+        <dl className="mt-2 grid gap-2 sm:grid-cols-3">
+          {summarizeFoodLog(entries).map(row => <div key={row.key} className="rounded-xl bg-slate-50 p-3 text-sm">
+            <dt className="font-semibold text-slate-900">{row.label}</dt>
+            <dd className="mt-1 text-slate-900">{row.total === null ? 'Not available' : `${formatComparisonGrams(row.total)} g${row.partial ? ' (partial)' : ''}`}</dd>
+            <dd className="mt-1 text-xs text-slate-600">{row.knownCount} of {row.entryCount} portions with data</dd>
+          </div>)}
+        </dl>
+        <p className="mt-2 text-xs text-slate-700">A partial amount adds only known values. Missing values are not counted as zero.</p>
+        <ul className="mt-3 divide-y divide-slate-200">
+          {entries.map((entry, index) => <li key={index} className="flex items-center justify-between gap-2 py-1 text-sm">
+            <span className="min-w-0 break-words">{entry.name} · {formatComparisonGrams(entry.grams)} g</span>
+            <button type="button" aria-label={`Remove portion ${index + 1}: ${entry.name}`}
+              onClick={() => { setEntries(previous => previous.filter((_, i) => index !== i)); setStatus('Portion removed.'); }}
+              className="min-h-11 shrink-0 px-2 text-blue-900 underline">Remove</button>
+          </li>)}
+        </ul>
+        <button type="button" onClick={() => { setEntries([]); setPortion(''); setStatus('Food log cleared.'); }}
+          className="min-h-11 text-sm font-semibold text-blue-900 underline">Clear food log</button>
+      </>}
+      {entries.length >= MAX_ENTRIES && <p className="text-sm text-slate-700">Remove a portion to add another. This session holds up to {MAX_ENTRIES} portions.</p>}
+    </section>
+  );
+}
