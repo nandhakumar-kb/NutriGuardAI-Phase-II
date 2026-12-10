@@ -4,8 +4,9 @@ import { Camera, ChevronRight, CircleAlert, LoaderCircle, PencilLine, UploadClou
 import { Link } from 'react-router-dom';
 
 import { useAppStore } from '@/store/useAppStore';
-import { createLabelDraft, createVerifiedLabelProduct, type LabelDraft } from '../labelReview';
+import { createLabelComparisonSnapshot, createLabelDraft, createVerifiedLabelProduct, type LabelComparisonSnapshot, type LabelDraft } from '../labelReview';
 import { LabelReview } from './LabelReview';
+import { PackagedComparison } from './PackagedComparison';
 
 // Keep the short list of label choices available before catalogue/results load.
 const labelCategories = [
@@ -39,6 +40,8 @@ function PhotoPreview({ file }: { file: File }) {
 }
 
 export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'custom') => void }) {
+  const [comparison, setComparison] = useState<[LabelComparisonSnapshot | null, LabelComparisonSnapshot | null]>([null, null]);
+  const [savedSlot, setSavedSlot] = useState<number | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [draft, setDraft] = useState<LabelDraft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -113,12 +116,28 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
     onUploadSuccess('custom');
   }
 
+  function saveComparison() {
+    if (!draft || busy) return;
+    const item = createLabelComparisonSnapshot(draft);
+    const index = comparison.findIndex(slot => slot === null);
+    if (!item || index < 0) return;
+    setComparison(index === 0 ? [item, comparison[1]] : [comparison[0], item]);
+    setSavedSlot(index);
+    startManual();
+  }
+
+  function removeComparison(index: number) {
+    setComparison(index === 0 ? [null, comparison[1]] : [comparison[0], null]);
+    setSavedSlot(null);
+  }
+
   const hasCurrentEdits = Boolean(draft && (
     draft.confirmed || draft.name || draft.category || draft.basis || draft.ingredients ||
     draft.allergens || draft.additives || Object.values(draft.nutrients).some(Boolean)
   ));
 
   return (
+    <>
     <div className={draft ? 'grid items-start gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]' : 'mx-auto max-w-2xl'}>
       <section className="rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="label-source-heading">
         <div className="flex items-start gap-3">
@@ -176,9 +195,12 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
       </section>
       {draft && (
         <fieldset disabled={busy} aria-busy={busy} className="min-w-0">
-          <LabelReview draft={draft} categories={labelCategories} onChange={changeDraft} onVerify={verify} />
+          <LabelReview draft={draft} categories={labelCategories} onChange={changeDraft} onVerify={verify}
+            onSaveComparison={saveComparison} comparisonFull={comparison.every(Boolean)} />
         </fieldset>
       )}
     </div>
+    <PackagedComparison slots={comparison} savedSlot={savedSlot} onRemove={removeComparison} />
+    </>
   );
 }

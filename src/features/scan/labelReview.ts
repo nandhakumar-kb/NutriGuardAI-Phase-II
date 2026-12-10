@@ -153,3 +153,32 @@ export function createVerifiedLabelProduct(draft: LabelDraft) {
     labelReview: { source: draft.source, basis: draft.basis },
   };
 }
+
+export const labelComparisonFields = [
+  { key: 'carbohydrates', label: 'Carbohydrates' },
+  { key: 'totalSugars', label: 'Total sugars' },
+  { key: 'fiber', label: 'Fibre' },
+] as const;
+
+export function createLabelComparisonSnapshot(draft: LabelDraft) {
+  const product = createVerifiedLabelProduct(draft);
+  if (!product || (draft.basis !== '100g' && draft.basis !== 'serving')) return null;
+  return {
+    name: product.name,
+    source: draft.source,
+    basis: draft.basis,
+    originalGrams: draft.basis === '100g' ? 100 : Number(draft.servingGrams),
+    rows: labelComparisonFields.map(({ key, label }) => ({
+      key, label,
+      declared: parseDecimal(draft.nutrients[key]) ?? null,
+      per100g: product.nutrition[key] ?? null,
+    })),
+  };
+}
+
+export type LabelComparisonSnapshot = NonNullable<ReturnType<typeof createLabelComparisonSnapshot>>;
+
+export function readComparisonPortion(raw: string) {
+  const grams = parseDecimal(raw);
+  return grams !== undefined && grams >= 1 && grams <= 1000 ? grams : null;
+}

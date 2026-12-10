@@ -7,3 +7,11 @@
 - Prior art: an [Indian randomized field experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC9370292/) compared front-of-pack designs and measured identification of nutrients of concern and purchase intentions. A [separate randomized study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5764801/) included a quiz comparing two foods. For our paper use objective comparisons and unsupported claims as the endpoints; do not infer intake or health impact.
 - Verified: 29 unit tests, production build, Chromium at 390 px (comparison, source link, portion update, missing evidence, invalid input, no overflow). No deployment.
 - Next: add packaged-label comparison to the review workflow with explicit source and conversion trace; avoid comparing mass and volume without a documented conversion. Prepare complete and cropped benchmark cases with manually adjudicated ground truth before chatbot work.
+
+## 2026-12-10 · Compare two checked package labels
+
+- In Scan, verify a label and save it for comparison, then enter the second label. Shows the originally declared value, per 100 g, and a user-selected equal portion for total sugars, carbohydrate and fibre. Leaves unreported optional values blank in the data and displays “Not available”. Comparison slots are page memory only.
+- Uses the existing verified-label gate and normalizer; not an OCR benchmark or independent verification. It does not retain or link the uploaded photo from a saved slot. Original units and amounts are retained as a numeric trace, not an image region.
+- [FSSAI Labelling and Display compendium](https://fssai.gov.in/docs/food-law/regulations/Comp_Labelling_Display_Version_IX_04_12_2026.pdf#page=10) distinguishes mass, volume and serving bases. The pilot only compares declared mass-based columns and refuses to convert mL to g without evidence. This is an app design constraint, not a claim of regulatory compliance.
+- Verified: 32 tests, production build, 390 px Chromium manual entry for two labels with different declared bases, zero versus missing, portion update, removal/reset, and no horizontal overflow. Live OCR and clinical outcomes were not tested.
+- Next: benchmark complete versus incomplete input and capture source-match and comparison accuracy; then add the local food log, keeping missing values separate from totals.

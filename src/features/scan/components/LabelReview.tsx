@@ -10,11 +10,13 @@ interface LabelReviewProps {
   categories: readonly string[];
   onChange: (draft: LabelDraft) => void;
   onVerify: () => void;
+  onSaveComparison: () => void;
+  comparisonFull: boolean;
 }
 
 const inputClass = 'mt-2 w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700';
 
-export function LabelReview({ draft, categories, onChange, onVerify }: LabelReviewProps) {
+export function LabelReview({ draft, categories, onChange, onVerify, onSaveComparison, comparisonFull }: LabelReviewProps) {
   const id = useId();
   const { issues, invalidNutrients } = validateLabelDraft(draft);
   const missing = issues.length > 0;
@@ -172,6 +174,13 @@ export function LabelReview({ draft, categories, onChange, onVerify }: LabelRevi
         >
           Show NutriGuard score <ArrowRight className="size-4" aria-hidden="true" />
         </button>
+        <button
+          type="button"
+          onClick={onSaveComparison}
+          disabled={missing || !draft.confirmed || comparisonFull}
+          className="mt-2 min-h-11 rounded-xl border border-emerald-800 px-3 text-sm font-semibold text-emerald-900 disabled:border-slate-300 disabled:text-slate-600"
+        >Save checked label for comparison</button>
+        {comparisonFull && <p className="mt-2 text-xs text-slate-700">Both slots are filled. Remove a label below to compare another.</p>}
       </section>
     </form>
   );
