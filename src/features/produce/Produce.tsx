@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Apple, ArrowUpRight, Carrot, Scale, SlidersHorizontal } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { produceFoods } from './foodData';
+import { NutrientComparison } from './NutrientComparison';
 import { foodSource, getPortionAmount, getProduceFit, goals, type ProduceFood, type ProduceGoal, type ProduceKind } from './produceScore';
 
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
@@ -13,6 +14,8 @@ export function Produce() {
   const [first, setFirst] = useState(169118);
   const [second, setSecond] = useState(169097);
   const active = goals[goal];
+  const selectedFoods = produceFoods.filter(food => food.id === first || food.id === second)
+    .sort((a, b) => Number(b.id === first) - Number(a.id === first));
   const rows = useMemo(() => produceFoods.filter(food => kind === 'All' || food.kind === kind)
     .map(food => ({ food, fit: getProduceFit(food, goal) }))
     .sort((left, right) => (right.fit?.amount ?? -1) - (left.fit?.amount ?? -1)), [goal, kind]);
@@ -76,6 +79,8 @@ export function Produce() {
             <p className="mt-3 text-xs text-slate-600">Portion changes the amounts here. Catalogue scores always use 100 g.</p>
           </section>
         </section>
+
+        <NutrientComparison foods={selectedFoods} portionGrams={Number(portion)} />
 
         <section className="mt-8" aria-labelledby="produce-heading">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

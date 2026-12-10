@@ -27,7 +27,10 @@ export const produceFoods: readonly ProduceFood[] = [
     "kind": "Fruit",
     "basis": "raw-100g",
     "fibre": 2.4,
-    "vitaminC": 53.2
+    "vitaminC": 53.2,
+    "carbohydrates": 11.75,
+    "totalSugars": 9.35,
+    "comparisonSource": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=599"
   },
   {
     "id": 173044,
@@ -54,7 +57,10 @@ export const produceFoods: readonly ProduceFood[] = [
     "kind": "Fruit",
     "basis": "raw-100g",
     "fibre": 3.1,
-    "vitaminC": 4.3
+    "vitaminC": 4.3,
+    "carbohydrates": 15.23,
+    "totalSugars": 9.75,
+    "comparisonSource": "https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=707"
   },
   {
     "id": 170393,

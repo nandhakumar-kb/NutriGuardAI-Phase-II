@@ -1,0 +1,9 @@
+# Phase II run log
+
+## 2026-12-10 · Equal-portion produce comparison
+
+- Fresh Produce Fit compares raw pear and orange for carbohydrates, total sugars and fibre. Same-weight and per-100 g figures are presented together with source links. Missing verified values display as unavailable. No change to ranking or packaged-label scoring.
+- Orange and pear carbohydrate and sugar values were checked against USDA SR28 [oranges](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=599) and [pears](https://www.ars.usda.gov/ARSUserFiles/80400535/Data/SR/SR28/reports/sr28fg09.pdf#page=707). The existing fibre coverage stays at 11 foods. These are general composition data, not measured local varieties or health targets.
+- Prior art: an [Indian randomized field experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC9370292/) compared front-of-pack designs and measured identification of nutrients of concern and purchase intentions. A [separate randomized study](https://pmc.ncbi.nlm.nih.gov/articles/PMC5764801/) included a quiz comparing two foods. For our paper use objective comparisons and unsupported claims as the endpoints; do not infer intake or health impact.
+- Verified: 29 unit tests, production build, Chromium at 390 px (comparison, source link, portion update, missing evidence, invalid input, no overflow). No deployment.
+- Next: add packaged-label comparison to the review workflow with explicit source and conversion trace; avoid comparing mass and volume without a documented conversion. Prepare complete and cropped benchmark cases with manually adjudicated ground truth before chatbot work.
