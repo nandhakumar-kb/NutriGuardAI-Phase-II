@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 import './phaseTwo.css';
 
 const actions = [
-  { to:'/produce', icon:Apple, title:'Produce scores', description:'Compare fruits & vegetables' },
+  { to:'/produce', icon:Apple, title:'Explore foods', description:'Fresh produce & packaged food' },
   { to:'/weekly-shop', icon:CalendarDays, title:'Weekly plan', description:'Pick meals and preferences' },
-  { to:'/weekly-shop#basket-prices', icon:ShoppingBasket, title:'Shopping list', description:'Buy what’s missing' },
+  { to:'/weekly-shop#shop-buy', icon:ShoppingBasket, title:'Shopping list', description:'Buy what’s missing' },
   { to:'/assistant', icon:MessageCircle, title:'Food assistant', description:'Ask about a food or label' },
 ];
 const meals = [
@@ -20,7 +20,7 @@ export function Landing() {
     <Helmet>
       <title>NutriGuardAI Phase II | Plan smarter. Shop better.</title>
       <meta name="description" content="Plan meals, use your pantry, compare food labels and check your grocery budget." />
-      <meta name="nutriguard-release" content="phase-ii-clean-design-v1" />
+      <meta name="nutriguard-release" content="phase-ii-unified-v2" />
     </Helmet>
     <div className="mx-auto max-w-[1260px] px-4 pb-12 sm:px-8">
       <section className="phase-hero">

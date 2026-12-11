@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useAppStore } from '@/store/useAppStore';
+import { FoodNavigation } from '@/features/produce/FoodNavigation';
 import { UploadBox } from './components/UploadBox';
 
 const ScanResults = lazy(() => import('./ScanResults').then(({ ScanResults }) => ({ default: ScanResults })));
@@ -28,6 +29,7 @@ export function Scan() {
         <title>Review a Label - NutriGuardAI</title>
       </Helmet>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <FoodNavigation />
         <header className="mb-6 rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:mb-8 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-800">NutriGuardAI · Phase II</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Check a label</h1>

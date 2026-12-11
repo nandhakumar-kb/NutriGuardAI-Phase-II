@@ -4,6 +4,7 @@ import { LayoutGrid } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import productsData from '@/data/products.json';
+import { FoodNavigation } from '@/features/produce/FoodNavigation';
 import { calculateNutriGuardScore } from '@/utils';
 
 export function Products() {
@@ -49,6 +50,7 @@ export function Products() {
       <Helmet><title>Packaged food catalogue | NutriGuardAI</title></Helmet>
       <div className="border-b border-emerald-100 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+          <FoodNavigation />
           <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">NutriGuardAI · Phase II</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl">Packaged food catalogue</h1>
           <p className="mb-5 mt-3 max-w-2xl leading-relaxed text-slate-700">Search the reference catalogue. For a product in your hand, <Link to="/scan" className="font-semibold text-rose-800 underline underline-offset-4">check its current label</Link>, since ingredients can change.</p>

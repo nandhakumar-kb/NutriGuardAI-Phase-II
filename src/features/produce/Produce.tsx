@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Leaf, Search } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { FoodNavigation } from './FoodNavigation';
 import { produceFoods } from './foodData';
 import { NutrientComparison } from './NutrientComparison';
 import { ProduceArt } from './ProduceArt';
@@ -57,6 +58,11 @@ export function Produce() {
     );
   }
 
+  function portionSummary(food: ProduceFood) {
+    const amount = amountFor(food);
+    return amount === null ? null : `${number.format(amount)} ${active.unit} in ${number.format(Number(portion))} g`;
+  }
+
   function compareThis(id: number) {
     setSecond(id);
     compareHeading.current?.focus();
@@ -66,6 +72,7 @@ export function Produce() {
     <div className="min-h-screen bg-white pb-14">
       <Helmet><title>Compare Fresh Produce | NutriGuardAI</title></Helmet>
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
+        <FoodNavigation />
         <header className="relative grid items-center gap-2 overflow-hidden rounded-2xl border border-rose-100 border-l-4 border-l-rose-700 bg-linear-to-r from-rose-50 to-white px-5 py-4 text-slate-950 sm:px-7 md:grid-cols-[1.4fr_1fr]">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.15em] text-rose-800"><Leaf className="size-3.5" aria-hidden="true" /> FRESH PRODUCE</p>
@@ -104,13 +111,14 @@ export function Produce() {
                 <li key={food.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-green-950/15 bg-white shadow-sm">
                   <div className={'relative grid h-28 place-items-center overflow-hidden sm:h-32 ' + (food.kind === 'Fruit' ? 'bg-red-50' : 'bg-green-50')}>
                     {photos[food.id] ? <img src={'/phase-ii/'+photos[food.id]+'.jpg'} alt="" loading="lazy" width="512" height="512" className="size-full object-cover"/> : <ProduceArt id={food.id} className="size-24 sm:size-28" />}
-                    {fit && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-100">{fit.score}/100</span>}
+                    {fit && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-100">{active.label} {fit.score}/100</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-3 sm:p-4">
                     <span className={'self-start rounded-full px-2 py-0.5 text-xs font-bold ' + category[food.kind]}>{food.kind}</span>
                     <h3 className="mt-1 font-bold text-green-950">{food.name}</h3>
                     {fit ? <p className="mt-1 text-sm text-slate-700"><strong className="text-green-950">{number.format(fit.amount)} {active.unit}</strong> {active.label.toLowerCase()} / 100 g</p>
                       : <p className="mt-1 text-sm text-slate-700">Source value unavailable</p>}
+                    {portionValid && Number(portion) !== 100 && portionSummary(food) && <p className="mt-1 text-xs font-semibold text-green-900">{portionSummary(food)}</p>}
                     <div className="mt-auto grid gap-1 pt-3">
                       {food.id === first || food.id === second ? <span className="inline-flex min-h-11 items-center rounded-xl bg-green-50 px-2 text-xs font-semibold text-green-900">In comparison</span> :
                         <button type="button" onClick={() => compareThis(food.id)} aria-label={`Compare ${food.name} as second food`} className={focus + ' inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-green-900/30 px-2 text-xs font-bold text-green-950 hover:bg-green-50'}>Compare <ArrowDown className="size-3 rotate-180" aria-hidden="true" /></button>}

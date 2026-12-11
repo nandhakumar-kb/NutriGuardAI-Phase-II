@@ -1,10 +1,12 @@
 import { ArrowRight, ExternalLink, MessageCircle, RotateCcw, ScanLine } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import {
   answerAssistantQuestion, assistantSuggestions, type AssistantAnswer, type AssistantResponse,
 } from '@/features/assistant/answerQuestion';
+
+import { ChefExpression, chefStateForAnswer } from '@/features/assistant/ChefExpression';
 
 const maxLength = 240;
 type Turn = { id: number; question: string; answer: AssistantAnswer };
@@ -14,9 +16,26 @@ export function Assistant() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [produceContext, setProduceContext] = useState<AssistantResponse['produceContext']>(null);
 
+  const [working, setWorking] = useState(false);
+  const raf = useRef<number | undefined>(undefined);
+  useEffect(() => () => { if (raf.current !== undefined) cancelAnimationFrame(raf.current); }, []);
+  const lastAnswer = turns.at(-1)?.answer;
+  const state = working ? 'working' : question.trim() ? 'listening' : lastAnswer ? chefStateForAnswer(lastAnswer) : 'ready';
+
   function send(raw: string) {
     const query = raw.trim().slice(0, maxLength);
-    if (!query) return;
+    if (!query || raf.current !== undefined) return;
+    setWorking(true);
+    raf.current = requestAnimationFrame(() => {
+      raf.current = requestAnimationFrame(() => {
+        raf.current = undefined;
+        setWorking(false);
+        respond(query);
+      });
+    });
+  }
+
+  function respond(query: string) {
     const response = answerAssistantQuestion(query, produceContext);
     setProduceContext(response.produceContext);
     setTurns(current => [...current.slice(-7), {
@@ -39,7 +58,7 @@ export function Assistant() {
             <MessageCircle className="size-4" aria-hidden="true" /> FOOD ASSISTANT
           </p>
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Ask Chef Leaf</h1>
-          <p className="mt-1 text-sm text-slate-700">Labels · Produce · Shopping</p></div><img src="/phase-ii/chef-leaf.webp" width="110" height="120" className="w-full" alt="Chef Leaf, the NutriGuard food-guide mascot"/>
+          <p className="mt-1 text-sm text-slate-700">Labels · Produce · Shopping</p></div><ChefExpression state={state} />
         </header>
 
         <section className="mt-5 min-w-0 rounded-3xl border border-emerald-200 bg-white p-4 sm:p-6" aria-labelledby="food-chat">
@@ -47,7 +66,7 @@ export function Assistant() {
             <h2 id="food-chat" className="text-xl font-bold text-emerald-950">Food chat</h2>
             {turns.length > 0 && <button
               type="button"
-              onClick={() => { setTurns([]); setQuestion(''); setProduceContext(null); }}
+              disabled={working} onClick={() => { setTurns([]); setQuestion(''); setProduceContext(null); }}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-800"
             >
               <RotateCcw className="size-4" aria-hidden="true" /> Clear chat
@@ -92,10 +111,11 @@ export function Assistant() {
                 maxLength={maxLength}
                 placeholder="e.g. How much fibre is in 80 g of pear?"
                 autoComplete="off"
+                readOnly={working}
                 className="min-h-12 min-w-0 flex-1 rounded-xl border border-slate-400 px-3 text-base text-slate-900 placeholder:text-slate-600 focus:outline-2 focus:outline-emerald-800"
                 aria-describedby="food-question-privacy"
               />
-              <button type="submit" disabled={!question.trim()} className="min-h-12 rounded-xl bg-emerald-800 px-6 text-sm font-bold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:bg-slate-200 disabled:text-slate-700">
+              <button type="submit" disabled={working || !question.trim()} className="min-h-12 rounded-xl bg-emerald-800 px-6 text-sm font-bold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 disabled:bg-slate-200 disabled:text-slate-700">
                 Ask
               </button>
             </div>
@@ -106,7 +126,7 @@ export function Assistant() {
             <p className="text-sm font-semibold text-emerald-950">Try a question</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {assistantSuggestions.map(suggestion => <button
-                type="button" key={suggestion} onClick={() => send(suggestion)}
+                type="button" disabled={working} key={suggestion} onClick={() => send(suggestion)}
                 className="min-h-11 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-left text-sm font-semibold text-emerald-950 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-emerald-800"
               >{suggestion}</button>)}
             </div>
