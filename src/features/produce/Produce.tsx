@@ -5,7 +5,7 @@ import { FoodNavigation } from './FoodNavigation';
 import { produceFoods } from './foodData';
 import { NutrientComparison } from './NutrientComparison';
 import { ProduceArt } from './ProduceArt';
-import { foodSource, getPortionAmount, getProduceFit, goals, type ProduceFood, type ProduceGoal, type ProduceKind } from './produceScore';
+import { foodSource, getComparisonAmounts, getPortionAmount, getProduceFit, goals, type ProduceFood, type ProduceGoal, type ProduceKind } from './produceScore';
 
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800';
@@ -13,8 +13,20 @@ const controls = 'min-h-11 min-w-0 rounded-xl border border-green-950/20 bg-whit
 const fruitPhotos: Record<number, string> = {
   171688: 'apple', 173944: 'banana', 169097: 'orange', 173044: 'guava', 169910: 'mango', 169118: 'pear',
 };
+const vegetablePhotos: Record<number, string> = {
+  170393: 'carrot', 170379: 'broccoli', 168462: 'spinach', 170457: 'tomato', 168409: 'cucumber',
+};
 function photoFor(id:number) {
-  return fruitPhotos[id] ? `/phase-ii/fruits/${fruitPhotos[id]}.webp` : id===170457 ? '/phase-ii/tomato.jpg' : undefined;
+  return fruitPhotos[id] ? `/phase-ii/fruits/${fruitPhotos[id]}.webp`
+    : vegetablePhotos[id] ? `/phase-ii/vegetables/${vegetablePhotos[id]}.webp` : undefined;
+}
+function nutritionFor(food:ProduceFood) {
+  return [
+    {label:'Fibre', unit:'g', value:getProduceFit(food,'fibre')?.amount},
+    {label:'Vitamin C', unit:'mg', value:getProduceFit(food,'vitaminC')?.amount},
+    {label:'Sugars', unit:'g', value:getComparisonAmounts(food,'totalSugars',100).per100g},
+    {label:'Carbs', unit:'g', value:getComparisonAmounts(food,'carbohydrates',100).per100g},
+  ];
 }
 const category = { Fruit: 'bg-red-50 text-red-800', Vegetable: 'bg-green-50 text-green-800' };
 
@@ -113,21 +125,35 @@ export function Produce() {
           {rows.length === 0 ? <p className="rounded-2xl border border-green-950/15 bg-white p-5 text-sm text-slate-700">No foods match. Try a different name or select All.</p> :
             <ul className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {rows.map(({ food, fit }) => (
-                <li key={food.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-green-950/15 bg-white shadow-sm">
-                  <div className={'relative grid place-items-center overflow-hidden ' + (food.kind === 'Fruit' ? 'h-36 sm:h-44 bg-red-50' : 'h-28 sm:h-32 bg-green-50')}>
-                    {photoFor(food.id) ? <img src={photoFor(food.id)} alt="" loading="lazy" width="510" height="510" className="size-full object-cover"/> : <ProduceArt id={food.id} className="size-24 sm:size-28" />}
-                    {fit && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-100">{active.label} {fit.score}/100</span>}
+                <li key={food.id} className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+                  <div className="relative flex h-36 w-full items-center justify-center overflow-hidden border-b border-gray-100 bg-white sm:h-56">
+                    {photoFor(food.id) ? <img src={photoFor(food.id)} alt="" loading="lazy" decoding="async" width="510" height="510" className="size-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"/> : <ProduceArt id={food.id} className="size-24 sm:size-28" />}
                   </div>
-                  <div className="flex flex-1 flex-col p-3 sm:p-4">
-                    <span className={'self-start rounded-full px-2 py-0.5 text-xs font-bold ' + category[food.kind]}>{food.kind}</span>
-                    <h3 className="mt-1 font-bold text-green-950">{food.name}</h3>
-                    {fit ? <p className="mt-1 text-sm text-slate-700"><strong className="text-green-950">{number.format(fit.amount)} {active.unit}</strong> {active.label.toLowerCase()} / 100 g</p>
-                      : <p className="mt-1 text-sm text-slate-700">Source value unavailable</p>}
-                    {portionValid && Number(portion) !== 100 && portionSummary(food) && <p className="mt-1 text-xs font-semibold text-green-900">{portionSummary(food)}</p>}
-                    <div className="mt-auto grid gap-1 pt-3">
+                  <div className="flex flex-1 flex-col px-3 pt-3 pb-3 sm:px-5 sm:pt-4 sm:pb-5">
+                    <div className="mb-3 flex min-h-17 flex-col items-start sm:mb-4">
+                      <h3 className="text-sm font-semibold leading-snug text-gray-900 group-hover:text-emerald-800">{food.name}</h3>
+                      <p className="mt-0.5 text-xs text-slate-600">Raw · USDA FoodData Central</p>
+                      <span className={'mt-2 inline-block rounded border border-gray-200 px-1.5 py-0.5 text-[10px] font-semibold ' + category[food.kind]}>{food.kind}</span>
+                    </div>
+                    <div className="mb-3 flex flex-wrap items-end justify-between gap-1 border-b border-gray-100 pb-3">
+                      <div>
+                        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-600">{active.label} score</p>
+                        {fit ? <p className="text-2xl font-bold leading-none text-gray-900" aria-label={`${active.label} ${fit.score} out of 100`}>{fit.score}<span className="ml-1 text-xs font-medium text-slate-600">/ 100</span></p> : <p className="font-semibold text-slate-600">Not available</p>}
+                      </div>
+                      <span className="rounded bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-900">One nutrient only</span>
+                    </div>
+                    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Per 100 g</p>
+                    <dl className="mb-3 grid grid-cols-2 gap-1 rounded-lg border border-gray-100 bg-slate-50 p-1.5 min-[500px]:grid-cols-4">
+                      {nutritionFor(food).map(({label,unit,value})=><div className="min-w-0 text-center" key={label}>
+                        <dt className="text-[10px] font-medium text-slate-600">{label}</dt>
+                        <dd className="text-xs font-semibold leading-tight text-slate-900">{value==null ? <span className="text-[10px] font-normal text-slate-600">Not listed</span> : `${number.format(value)} ${unit}`}</dd>
+                      </div>)}
+                    </dl>
+                    {portionValid && Number(portion) !== 100 && portionSummary(food) && <p className="mb-2 text-xs font-semibold text-green-900">{portionSummary(food)}</p>}
+                    <div className="mt-auto flex flex-wrap items-center gap-1.5">
                       {food.id === first || food.id === second ? <span className="inline-flex min-h-11 items-center rounded-xl bg-green-50 px-2 text-xs font-semibold text-green-900">In comparison</span> :
                         <button type="button" onClick={() => compareThis(food.id)} aria-label={`Compare ${food.name} as second food`} className={focus + ' inline-flex min-h-11 items-center justify-center gap-1 rounded-xl border border-green-900/30 px-2 text-xs font-bold text-green-950 hover:bg-green-50'}>Compare <ArrowDown className="size-3 rotate-180" aria-hidden="true" /></button>}
-                      <a href={foodSource(food.id)} target="_blank" rel="noreferrer" aria-label={`USDA source for ${food.name}`} className={focus + ' inline-flex min-h-10 items-center gap-1 px-1 text-xs font-semibold text-green-900 underline underline-offset-2'}>USDA source <ArrowUpRight className="size-3.5" aria-hidden="true" /></a>
+                      <a href={foodSource(food.id)} target="_blank" rel="noreferrer" aria-label={`USDA source for ${food.name}`} className={focus + ' inline-flex min-h-11 items-center gap-1 px-1 text-xs font-semibold text-green-900 underline underline-offset-2'}>USDA source <ArrowUpRight className="size-3.5" aria-hidden="true" /></a>
                     </div>
                   </div>
                 </li>
