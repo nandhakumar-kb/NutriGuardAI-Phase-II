@@ -28,6 +28,7 @@ const Landing = lazyWithRetry(() => import('@/features/home/Landing').then(modul
 const Products = lazyWithRetry(() => import('@/features/products/Products').then(module => ({ default: module.Products })));
 const Produce = lazyWithRetry(() => import('@/features/produce/Produce').then(module => ({ default: module.Produce })));
 const Scan = lazyWithRetry(() => import('@/features/scan/Scan').then(module => ({ default: module.Scan })));
+const Demo = lazyWithRetry(() => import('@/features/demo/Demo').then(module => ({ default: module.Demo })));
 const About = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.About })));
 const HowItWorks = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.HowItWorks })));
 const WeeklyShop = lazyWithRetry(() => import('@/features/shop/WeeklyShop').then(module => ({ default: module.WeeklyShop })));
@@ -47,6 +48,7 @@ function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/products" element={<Products />} />
               <Route path="/produce" element={<Produce />} />
+              <Route path="/demo" element={<Demo />} />
               <Route path="/scan" element={<Scan />} />
               <Route path="/product/:id" element={<Scan />} />
               <Route path="/about" element={<About />} />

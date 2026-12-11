@@ -4,23 +4,25 @@ import { formatComparisonGrams, labelComparisonFields, readComparisonPortion, ty
 
 const format = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
-export function PackagedComparison({ slots, savedSlot, onRemove }: {
+export function PackagedComparison({ slots, savedSlot, onRemove, sampleMode = false, defaultPortion = '100' }: {
   slots: [LabelComparisonSnapshot | null, LabelComparisonSnapshot | null];
   savedSlot: number | null;
+  sampleMode?: boolean;
+  defaultPortion?: string;
   onRemove: (index: number) => void;
 }) {
-  const [portion, setPortion] = useState('100');
+  const [portion, setPortion] = useState(defaultPortion);
   const grams = readComparisonPortion(portion);
   const ready = slots.every(Boolean);
   return <section aria-labelledby="package-compare-heading" className="mt-5 rounded-3xl border border-emerald-200 bg-white p-4 sm:p-6">
     <h2 id="package-compare-heading" className="text-xl font-bold text-slate-950">Compare two package labels</h2>
-    <p className="mt-2 text-sm text-slate-700">Check one package, save it below the review form, then enter the second. The comparison stays on this page and clears when you leave or reload.</p>
+    <p className="mt-2 text-sm text-slate-700">{sampleMode ? 'Save complete samples A and B above. Compare at the same weight; your practice data clears when you leave or reload.' : 'Check one package, save it below the review form, then enter the second. The comparison stays on this page and clears when you leave or reload.'}</p>
     <p className="mt-2 text-sm text-slate-700" aria-live="polite">{savedSlot !== null ? `Label ${savedSlot + 1} saved for comparison.` : ''}</p>
     <div className="mt-3 grid grid-cols-2 gap-2">
       {slots.map((slot, i) => <div key={i} className="min-w-0 rounded-lg bg-slate-50 p-2 text-sm">
         <h3 className="break-words font-bold text-slate-950">Label {i + 1}: {slot?.name ?? 'Not saved'}</h3>
         {slot && <>
-          <p className="mt-1 text-xs text-slate-700">{slot.source === 'photo' ? 'Checked by you against the photo' : 'Checked by you against the package'} · original column per {format.format(slot.originalGrams)} g</p>
+          <p className="mt-1 text-xs text-slate-700">{sampleMode ? 'Fictional practice label' : slot.source === 'photo' ? 'Checked by you against the photo' : 'Checked by you against the package'} · original column per {format.format(slot.originalGrams)} g</p>
           <button type="button" onClick={() => onRemove(i)} className="mt-1 min-h-11 text-emerald-800 underline" aria-label={`Remove label ${i + 1}`}>Remove</button>
         </>}
       </div>)}

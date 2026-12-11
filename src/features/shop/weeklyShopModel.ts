@@ -39,8 +39,9 @@ export const mealNames = ['Breakfast', 'Lunch', 'Snack', 'Dinner'] as const;
 export const weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] as const;
 
 export type MealPreference = 'veg' | 'eggs' | 'vegan';
+export type FruitChoice = 'standard' | 'banana';
 
-export function planWeek(preference: MealPreference): readonly (readonly Meal[])[] {
+export function planWeek(preference: MealPreference, fruit: FruitChoice = 'standard'): readonly (readonly Meal[])[] {
   const withEggs = preference === 'eggs';
   const plan = [
     [oats, chanaRice, snackA, greensRoti],
@@ -51,13 +52,21 @@ export function planWeek(preference: MealPreference): readonly (readonly Meal[])
     [chilla, chanaRice, snackB, dalRice],
     [withEggs ? eggRoti : curdBowl, khichdi, snackC, chanaRoti],
   ];
-  if (preference !== 'vegan') return plan;
+  if (preference !== 'vegan' && fruit === 'standard') return plan;
   return plan.map(day => day.map(item => {
-    const { curd, ...ingredients } = item.ingredients;
-    return curd === undefined ? item : {
-      title: item.title.replace(/curd/g, 'soy yogurt'),
-      ingredients: { ...ingredients, soyYogurt: curd },
-    };
+    let title = item.title;
+    const ingredients = { ...item.ingredients };
+    if (preference === 'vegan' && ingredients.curd !== undefined) {
+      ingredients.soyYogurt = ingredients.curd;
+      delete ingredients.curd;
+      title = title.replace(/curd/g, 'soy yogurt');
+    }
+    if (fruit === 'banana' && ingredients.guava !== undefined) {
+      ingredients.banana = (ingredients.banana ?? 0) + ingredients.guava;
+      delete ingredients.guava;
+      title = title.replace(/Guava|guava/g, word => word === 'Guava' ? 'Banana' : 'banana');
+    }
+    return { title, ingredients };
   }));
 }
 
@@ -72,25 +81,74 @@ export function weeklyBasket(plan: readonly (readonly Meal[])[], people: number)
 
 export type Quote = { qty: string; price: string };
 export type Quotes = Partial<Record<FoodKey, Quote>>;
+export type Pantry = Partial<Record<FoodKey, string>>;
 export function checkedNumber(value: string) {
   if (!/^\d+(\.\d{1,2})?$/.test(value.trim())) return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 && n <= 100_000 ? n : null;
 }
 
+export function pantryBalance(basket: ReturnType<typeof weeklyBasket>, pantry: Pantry) {
+  return basket.map(({ key, amount }) => {
+    const input = pantry[key] ?? '';
+    const quantity = input.trim() ? checkedNumber(input) : 0;
+    const invalid = quantity === null || (foods[key].unit === 'pcs' && !Number.isInteger(quantity));
+    const available = invalid ? 0 : quantity!;
+    const used = Math.min(amount, available);
+    const toHundredth = (value: number) => Math.round(value * 100) / 100;
+    return { key, amount, used, invalid, remaining: toHundredth(amount - used), surplus: toHundredth(available - used) };
+  });
+}
+
+export function shoppingNeeds(balance: ReturnType<typeof pantryBalance>) {
+  return balance.filter(row => row.remaining > 0).map(row => ({ key: row.key, amount: row.remaining }));
+}
+
 export function packCost(amount: number, quote: Quote | undefined, unit: 'g' | 'pcs') {
-  if (!quote) return null;
+  if (!quote || !Number.isFinite(amount) || amount <= 0 || (unit === 'pcs' && !Number.isInteger(amount))) return null;
   const qty = checkedNumber(quote.qty);
   const price = checkedNumber(quote.price);
   if (qty === null || qty < 1 || price === null || (unit === 'pcs' && !Number.isInteger(qty))) return null;
-  const packs = Math.ceil(amount / qty);
-  return { packs, cost: packs * Math.round(price * 100) / 100 };
+  const neededHundredths = Math.round(amount * 100);
+  const sizeHundredths = Math.round(qty * 100);
+  const packs = Math.ceil(neededHundredths / sizeHundredths);
+  return { packs, cost: packs * Math.round(price * 100) / 100, leftover: (packs * sizeHundredths - neededHundredths) / 100 };
 }
 
 export function basketTotal(basket: ReturnType<typeof weeklyBasket>, quotes: Quotes, fee: string) {
+  if (!basket.length) return { subtotal: 0, priced: 0, total: 0 };
   const costs = basket.map(({ key, amount }) => packCost(amount, quotes[key], foods[key].unit));
   const subtotal = costs.reduce((sum, item) => sum + (item ? Math.round(item.cost * 100) : 0), 0);
   const priced = costs.filter(cost => cost !== null).length;
   const delivery = checkedNumber(fee);
   return { subtotal: subtotal / 100, priced, total: priced === costs.length && delivery !== null ? (subtotal + Math.round(delivery * 100)) / 100 : null };
+}
+
+export type BudgetOption = { fruit: FruitChoice; store: 0 | 1; total: number };
+
+export function budgetOptions(preference: MealPreference, people: number, pantry: Pantry, quotes: [Quotes, Quotes], fees: string[]) {
+  const options: BudgetOption[] = [];
+  for (const fruit of ['standard', 'banana'] as const) {
+    const rows = pantryBalance(weeklyBasket(planWeek(preference, fruit), people), pantry);
+    if (!rows.length || rows.some(row => row.invalid)) continue;
+    const shopping = shoppingNeeds(rows);
+    for (const store of [0, 1] as const) {
+      const total = basketTotal(shopping, quotes[store], fees[store] ?? '').total;
+      if (total !== null) options.push({ fruit, store, total });
+    }
+  }
+  return options.sort((a, b) => a.total - b.total);
+}
+
+// Fictional prices for an opt-in, offline classroom walkthrough.
+export function weeklyShopExample() {
+  const a: Quotes = { oats:{qty:'500',price:'70'}, rice:{qty:'500',price:'45'}, atta:{qty:'500',price:'32'},
+    moong:{qty:'500',price:'74'}, chana:{qty:'500',price:'56'}, curd:{qty:'500',price:'45'},
+    banana:{qty:'500',price:'30'}, guava:{qty:'500',price:'60'}, carrot:{qty:'500',price:'31'},
+    spinach:{qty:'250',price:'19'}, cucumber:{qty:'500',price:'26'}, tomato:{qty:'500',price:'28'},
+    onion:{qty:'500',price:'26'}, egg:{qty:'6',price:'56'}, soyYogurt:{qty:'500',price:'72'} };
+  const b: Quotes = Object.fromEntries(Object.entries(a).map(([key,q]) => [key,{qty:q.qty,price:String(Number(q.price)+4)}]));
+  const pantry: Pantry = { rice:'250', atta:'300', tomato:'300' };
+  const quotes: [Quotes, Quotes] = [a,b];
+  return { pantry, quotes, fees:['0','19'], names:['Example Store A','Example Store B'], budget:'950' };
 }
