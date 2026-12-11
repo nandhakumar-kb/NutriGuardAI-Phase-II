@@ -106,7 +106,7 @@ export function Farm(){
           <div className="flex flex-wrap gap-2 pt-1"><button type="button" onClick={()=>setMode('sample')} aria-pressed={w.mode==='sample'} className={w.mode==='sample'?primary:secondary}>Try the sample</button><button type="button" onClick={()=>setMode('draft')} aria-pressed={w.mode==='draft'} className={w.mode==='draft'?primary:secondary}>My farm lot</button></div>
           <p className="text-xs font-medium text-slate-700">{warning?'Changes won’t save on this browser.':w.mode==='sample'?'Practice with fictional data. No real orders.':'Private to this browser. No real orders.'}</p>
         </div>
-        <img src="/phase-ii/vegetables/tomato.webp" alt="Fresh red tomatoes" className="h-26 w-full object-cover object-[center_56%] sm:h-full sm:min-h-44" width={540} height={240}/>
+        <div className="relative h-24 overflow-hidden sm:h-full sm:min-h-0"><img src="/phase-ii/vegetables/tomato.webp" alt="Fresh red tomatoes" className="absolute inset-0 h-full w-full object-cover object-[center_56%]" width={540} height={240}/></div>
       </header>
       <nav aria-label="Farm supply stages" className="grid grid-cols-3 gap-2">
         {stages.map(({key,title,icon:Icon},i)=><Link key={key} to={'/farm/'+key} state={need?{request:need}:undefined} aria-current={i===active?'step':undefined} className={'flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center text-xs font-bold sm:flex-row sm:text-sm '+(i===active?'border-emerald-800 bg-emerald-800 text-white':'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50')}><Icon size={18} aria-hidden="true"/>{title}</Link>)}
