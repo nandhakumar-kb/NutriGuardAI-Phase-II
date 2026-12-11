@@ -1,5 +1,5 @@
 import { phaseOneScanUrl } from '@/features/scan/scanLinks';
-import { Users, Leaf, ShieldCheck, Search, Activity, Target, ScanLine, FileText, Cpu, Lightbulb, CalendarDays, Apple, ClipboardList } from 'lucide-react';
+import { Users, Leaf, ShieldCheck, Search, Activity, Target, ScanLine, FileText, Cpu, Lightbulb, CalendarDays, Apple, ClipboardList, Building2 } from 'lucide-react';
 import { Hero, FeatureCard, StatsBar } from './components';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -114,11 +114,12 @@ export function Landing() {
         <div className="rounded-3xl border border-green-100 bg-white p-5 shadow-sm sm:p-7">
           <p className="text-xs font-extrabold uppercase tracking-widest text-green-800">Also in Phase II</p>
           <h2 id="phase-ii-tools" className="mt-1 text-2xl font-bold tracking-tight text-gray-900">Plan what to eat and buy</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {to:'/weekly-shop', title:'Plan my week', desc:'Meals, pantry and grocery budget', icon:CalendarDays},
               {to:'/produce', title:'Fruits & vegetables', desc:'Compare nutrients at equal portions', icon:Apple},
               {to:'/food-log', title:'Food log', desc:'Record portions and label values', icon:ClipboardList},
+              {to:'/hostel', title:'Hostel mess', desc:'Plan demand, deliveries, batches and food waste', icon:Building2},
             ].map(({to,title,desc,icon:Icon},index)=><Link key={to} to={to} className={'flex min-h-20 items-center gap-3 rounded-2xl border px-3 py-2 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-green-800 '+(index===1?'border-rose-100 bg-rose-50':'border-green-100 bg-green-50')}>
               <Icon size={22} className={index===1?'shrink-0 text-rose-800':'shrink-0 text-green-800'} aria-hidden="true"/><span><strong className="block text-gray-900">{title}</strong><small className="block text-slate-700">{desc}</small></span>
             </Link>)}

@@ -36,6 +36,8 @@ const WeeklyShop = lazyWithRetry(() => import('@/features/shop/WeeklyShop').then
 const FloatingChef = lazyWithRetry(() => import('@/pages/Assistant').then(module => ({ default: module.FloatingChef })));
 const FAQs = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.FAQs })));
 
+const Hostel = lazyWithRetry(() => import('@/features/hostel/Hostel').then(module => ({ default: module.Hostel })));
+
 const FoodLogPage = lazyWithRetry(() => import('@/features/scan/FoodLogPage').then(module => ({ default: module.FoodLogPage })));
 
 function ScrollReset() {
@@ -84,6 +86,7 @@ function App() {
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/faqs" element={<FAQs />} />
               <Route path="/weekly-shop" element={<WeeklyShop />} />
+              <Route path="/hostel/:step?" element={<Hostel />} />
               <Route path="/assistant" element={<Navigate to="/?chef=1" replace />} />
               <Route path="*" element={<div className="mx-auto px-6 py-16 text-center"><h1 className="text-3xl font-bold text-emerald-950">Page not found</h1><Link to="/" className="mt-4 inline-block font-semibold text-emerald-900 underline">Return to home</Link></div>} />
             </Routes>
