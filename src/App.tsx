@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Link, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Link, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { Suspense, lazy, useEffect } from 'react';
 import { Navbar, Footer } from '@/components';
 
@@ -32,7 +32,7 @@ const Demo = lazyWithRetry(() => import('@/features/demo/Demo').then(module => (
 const About = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.About })));
 const HowItWorks = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.HowItWorks })));
 const WeeklyShop = lazyWithRetry(() => import('@/features/shop/WeeklyShop').then(module => ({ default: module.WeeklyShop })));
-const Assistant = lazyWithRetry(() => import('@/pages/Assistant').then(module => ({ default: module.Assistant })));
+const FloatingChef = lazyWithRetry(() => import('@/pages/Assistant').then(module => ({ default: module.FloatingChef })));
 const FAQs = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.FAQs })));
 
 const FoodLogPage = lazyWithRetry(() => import('@/features/scan/FoodLogPage').then(module => ({ default: module.FoodLogPage })));
@@ -77,13 +77,14 @@ function App() {
               <Route path="/how-it-works" element={<HowItWorks />} />
               <Route path="/faqs" element={<FAQs />} />
               <Route path="/weekly-shop" element={<WeeklyShop />} />
-              <Route path="/assistant" element={<Assistant />} />
+              <Route path="/assistant" element={<Navigate to="/?chef=1" replace />} />
               <Route path="*" element={<div className="mx-auto px-6 py-16 text-center"><h1 className="text-3xl font-bold text-emerald-950">Page not found</h1><Link to="/" className="mt-4 inline-block font-semibold text-emerald-900 underline">Return to home</Link></div>} />
             </Routes>
           </Suspense>
         </main>
 
         <Footer />
+        <Suspense fallback={null}><FloatingChef /></Suspense>
       </div>
     </Router>
   );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ScanLine, Box, Apple } from 'lucide-react';
+import { ScanLine, Box } from 'lucide-react';
 
 export function Hero() {
   return (
@@ -22,25 +22,25 @@ export function Hero() {
             
             {/* Badge */}
             <div className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 bg-white border border-gray-100 shadow-sm text-sm font-medium text-gray-700 mb-6">
-              <span className="text-base leading-none">🇮🇳</span> Built for Indian packaged foods
+              <span className="text-base leading-none">🇮🇳</span> Age-Aware Food Scores · India
             </div>
 
             <h1 className="text-5xl tracking-tight font-normal text-gray-900 sm:text-6xl md:text-[64px] leading-[1.1] mb-4">
-              Know what’s on<br/>
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-green-400 to-green-700">the label.</span>
+              Scan Smarter.<br/>
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-green-400 to-green-700">Eat Better.</span>
             </h1>
             
             <p className="text-lg text-gray-600 mb-6 max-w-lg mx-auto lg:mx-0">
-              Review the ingredients and nutrition values before you score. Add a label photo, type the values, or explore the product catalogue.
+              Check a packaged food’s nutrition and ingredients, then see how its score varies by age group.
             </p>
             
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center lg:justify-start mb-8">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
               <Link
                 to="/scan"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-emerald-700 to-emerald-800 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-green-700 to-green-800 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
               >
                 <ScanLine className="h-5 w-5" />
-                Check a food label
+                Scan a Product Now
               </Link>
               <Link
                 to="/products"
@@ -49,14 +49,11 @@ export function Hero() {
                 <Box className="h-5 w-5 text-gray-400 group-hover:text-primary transition-colors" />
                 Explore Products
               </Link>
-              <Link to="/produce" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2">
-                <Apple className="size-5" aria-hidden="true" /> Compare fresh produce
-              </Link>
             </div>
           </div>
 
           <div className="mt-10 sm:mt-12 lg:mt-0 lg:col-span-7 relative z-10 flex justify-center items-center">
-             <img src="/hero.png" alt="NutriGuard App" className="w-full max-w-150 h-auto" />
+             <figure className="w-full max-w-150"><img src="/hero.png" alt="Illustration of the NutriGuard age-aware scoring screen beside a packet of chips" width="1302" height="1208" className="block h-auto w-full" fetchPriority="high" /><figcaption className="relative text-center text-xs text-gray-600">Illustrative app mockup. Check the actual package for current values.</figcaption></figure>
           </div>
         </div>
       </div>
@@ -71,3 +68,4 @@ export function Hero() {
     </div>
   );
 }
+
