@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CalendarDays, ChefHat, ClipboardList, CookingPot, Sprout, Users } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { HostelNeedCard } from '../farm/HostelNeedCard';
+import type { ReturnedOffer } from '../farm/farmModel';
 import { buildBatches, cleanNumber, days, estimateDemand, ingredientIds, newScenario, purchaseRow, reviewMetrics, type IngredientId, type Scenario, type Stock } from './hostelModel';
 
 const steps = [
@@ -62,6 +64,8 @@ function CardGrid({ children }: { children: ReactNode }) { return <div className
 
 export function Hostel() {
   const {step} = useParams();
+  const {state:navState} = useLocation();
+  const offer = (navState as {offer?:ReturnedOffer}|null)?.offer;
   const active = steps.findIndex(s=>s.id===(step??'demand'));
   const [drafts,setDrafts] = useState(initial);
   const [cannotSave,setCannotSave] = useState(false);
@@ -200,6 +204,12 @@ export function Hostel() {
             </div>:<p className={'mt-3 '+hint}>Needs valid servings, recipe grams and edible yield.</p>}
           </article>)}
           <label className="flex items-start gap-2 text-sm font-semibold text-emerald-950"><input className="mt-1 size-4 accent-emerald-800" type="checkbox" checked={planning.deliveryApproved} disabled={!planning.deliveryDate||!ready||overflow>0||issues.length>0} onChange={e=>set({deliveryApproved:e.currentTarget.checked})}/> Record that staff confirmed the delivery quantities and date outside this app</label>
+          {offer&&<div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm" role="status">
+            <p className="font-black text-emerald-950">{offer.sample?'Sample':'Local draft'} farm offer: {offer.commodity} · {fmt(offer.kg,' kg')}</p>
+            <p className="mt-1 text-slate-700">Lot / quote date: {offer.date||'not entered'}. Estimated delivery spend: {offer.spend===null?'not calculated':money.format(offer.spend)}.</p>
+            <p className="mt-1 text-slate-700">For review only. Check the crop, delivery date, quantity and grade before buying. This offer didn’t change your stock or confirmed orders.</p>
+          </div>}
+          <HostelNeedCard servings={ready?planned:0} day={day.name} date={planning.deliveryDate} sample={planning.sample}/>
           <p className={hint}>The hostel enters confirmed quantities or backup offers manually. No live stock, procurement approval, automatic order or supplier cancellation.</p>
         </Section>}
 
