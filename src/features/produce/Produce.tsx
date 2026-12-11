@@ -10,7 +10,12 @@ import { foodSource, getPortionAmount, getProduceFit, goals, type ProduceFood, t
 const number = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800';
 const controls = 'min-h-11 min-w-0 rounded-xl border border-green-950/20 bg-white px-3 text-sm text-green-950';
-const photos: Record<number, string> = { 173944: 'banana', 173044: 'guava', 170457: 'tomato' };
+const fruitPhotos: Record<number, string> = {
+  171688: 'apple', 173944: 'banana', 169097: 'orange', 173044: 'guava', 169910: 'mango', 169118: 'pear',
+};
+function photoFor(id:number) {
+  return fruitPhotos[id] ? `/phase-ii/fruits/${fruitPhotos[id]}.webp` : id===170457 ? '/phase-ii/tomato.jpg' : undefined;
+}
 const category = { Fruit: 'bg-red-50 text-red-800', Vegetable: 'bg-green-50 text-green-800' };
 
 export function Produce() {
@@ -42,7 +47,7 @@ export function Produce() {
     const quantity = food ? amountFor(food) : null;
     return (
       <div className="grid min-w-0 gap-3 rounded-2xl border border-green-950/10 bg-[#F7FAF5] p-3 sm:grid-cols-[76px_minmax(0,1fr)] sm:items-center sm:p-4">
-        {food && <ProduceArt id={food.id} className="size-[66px] justify-self-center sm:size-[76px]" />}
+        {food && (photoFor(food.id) ? <img src={photoFor(food.id)} width="76" height="76" alt="" className="size-[66px] justify-self-center rounded-xl object-cover sm:size-[76px]" /> : <ProduceArt id={food.id} className="size-[66px] justify-self-center sm:size-[76px]" />)}
         <div className="min-w-0">
           <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-green-900">
             {label}
@@ -109,8 +114,8 @@ export function Produce() {
             <ul className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {rows.map(({ food, fit }) => (
                 <li key={food.id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-green-950/15 bg-white shadow-sm">
-                  <div className={'relative grid h-28 place-items-center overflow-hidden sm:h-32 ' + (food.kind === 'Fruit' ? 'bg-red-50' : 'bg-green-50')}>
-                    {photos[food.id] ? <img src={'/phase-ii/'+photos[food.id]+'.jpg'} alt="" loading="lazy" width="512" height="512" className="size-full object-cover"/> : <ProduceArt id={food.id} className="size-24 sm:size-28" />}
+                  <div className={'relative grid place-items-center overflow-hidden ' + (food.kind === 'Fruit' ? 'h-36 sm:h-44 bg-red-50' : 'h-28 sm:h-32 bg-green-50')}>
+                    {photoFor(food.id) ? <img src={photoFor(food.id)} alt="" loading="lazy" width="510" height="510" className="size-full object-cover"/> : <ProduceArt id={food.id} className="size-24 sm:size-28" />}
                     {fit && <span className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs font-extrabold text-emerald-900 ring-1 ring-emerald-100">{active.label} {fit.score}/100</span>}
                   </div>
                   <div className="flex flex-1 flex-col p-3 sm:p-4">
