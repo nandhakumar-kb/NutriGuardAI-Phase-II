@@ -8,6 +8,7 @@ export function Footer() {
         <nav aria-label="About and help" className="flex flex-wrap gap-x-5 gap-y-2 text-sm underline-offset-4">
           <Link className="hover:underline focus-visible:outline-2" to="/how-it-works">Method & sources</Link>
           <Link className="hover:underline focus-visible:outline-2" to="/faqs">Help & privacy</Link>
+          <Link className="hover:underline focus-visible:outline-2" to="/products">Packaged foods</Link>
           <Link className="hover:underline focus-visible:outline-2" to="/about">About</Link>
         </nav>
       </div>

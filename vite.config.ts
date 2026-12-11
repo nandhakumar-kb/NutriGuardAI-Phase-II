@@ -39,6 +39,8 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  // Only the documented public catalogue config can enter the browser bundle.
+  envPrefix: ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY'],
   build: {
     chunkSizeWarningLimit: 1000,
   },

@@ -26,7 +26,7 @@ export function FoodLog({ slots }: { slots: readonly (LabelComparisonSnapshot | 
     <section aria-labelledby="food-log-heading" className="mt-5 rounded-3xl border border-blue-200 bg-white p-4 sm:p-6">
       <h2 id="food-log-heading" className="text-xl font-bold text-slate-950">Food log</h2>
       <p className="mt-2 text-sm text-slate-700">
-        Log portions from your checked package labels. This stays on this page and clears when you leave or reload. It does not set nutrition targets.
+        Checked labels · Session only
       </p>
       {hasSource && (
         <div className="mt-4">
@@ -55,7 +55,7 @@ export function FoodLog({ slots }: { slots: readonly (LabelComparisonSnapshot | 
             <dd className="mt-1 text-xs text-slate-600">{row.knownCount} of {row.entryCount} portions with data</dd>
           </div>)}
         </dl>
-        <p className="mt-2 text-xs text-slate-700">A partial amount adds only known values. Missing values are not counted as zero.</p>
+        <p className="mt-2 text-xs text-slate-700">Missing values aren’t counted as zero.</p>
         <button type="button" onClick={() => setWhyFibre(open => !open)} aria-expanded={whyFibre}
           className="mt-1 min-h-11 text-sm font-semibold text-blue-900 underline">How was my logged fibre counted?</button>
         {whyFibre && <p className="text-sm text-slate-800" aria-live="polite">{explainLogNutrient(entries, 'fiber').text}</p>}

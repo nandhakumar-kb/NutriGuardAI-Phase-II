@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, CalendarDays, ClipboardList, ShoppingBasket } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { basketTotal, budgetOptions, checkedNumber, foods, mealNames, packCost, pantryBalance, planWeek, shoppingNeeds, weekdays, weeklyBasket, weeklyShopExample, type FoodKey, type FruitChoice, type MealPreference, type Pantry, type Quote, type Quotes } from './weeklyShopModel';
+import { basketTotal, budgetOptions, checkedNumber, foods, mealNames, packCost, pantryBalance, planWeek, shoppingNeeds, shoppingFit, scaleWeek, weekdays, weeklyBasket, weeklyShopExample, type FoodKey, type FruitChoice, type MealPreference, type Pantry, type Quote, type Quotes, type PortionScale } from './weeklyShopModel';
 
 const money = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:2 });
 const field = 'min-h-11 w-full min-w-0 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-800';
@@ -22,7 +23,11 @@ export function WeeklyShop() {
   const [pantry, setPantry] = useState<Pantry>({});
   const [copied, setCopied] = useState('');
   const [example, setExample] = useState(false);
-  const plan = useMemo(() => planWeek(preference, fruit), [preference, fruit]);
+  const [weightGoal, setWeightGoal] = useState('none');
+  const [factor, setFactor] = useState<PortionScale>(1);
+  const [showCarbs, setShowCarbs] = useState(false);
+  const [showSugar, setShowSugar] = useState(false);
+  const plan = useMemo(() => scaleWeek(planWeek(preference, fruit),factor), [preference, fruit, factor]);
   const basket = useMemo(() => weeklyBasket(plan, people), [plan, people]);
   const balance = pantryBalance(basket, pantry);
   const invalidPantry = balance.some(row => row.invalid);
@@ -32,7 +37,7 @@ export function WeeklyShop() {
   const savings = !invalidPantry && totals[0].total !== null && totals[1].total !== null ? Math.round((totals[0].total - totals[1].total)*100)/100 : null;
   const fruitAndVeg = basket.filter(({ key }) => ['Fruit','Vegetables'].includes(foods[key].group)).length;
   const names = storeNames.map((name, i) => name.trim() || (i === 0 ? 'Store A' : 'Store B'));
-  const options = invalidPantry ? [] : budgetOptions(preference, people, pantry, quotes, fees);
+  const options = invalidPantry ? [] : budgetOptions(preference, people, pantry, quotes, fees, factor);
   const best = options[0];
   const list = invalidPantry ? '' : shopping.map(({key, amount})=>{
     const cost = packCost(amount, quotes[store][key], foods[key].unit);
@@ -63,23 +68,23 @@ export function WeeklyShop() {
       setExample(true); setPantry(sample.pantry); setQuotes(sample.quotes); setFees(sample.fees);
       setStoreNames(sample.names); setBudget(sample.budget);
     }
-    setPeople(1); setPreference('veg'); setFruit('standard'); setStore(0); setDay(0); setCopied('');
+    setPeople(1); setFactor(1); setWeightGoal('none'); setPreference('veg'); setFruit('standard'); setStore(0); setDay(0); setCopied('');
   }
-  return <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white">
+  return <div className="min-h-screen bg-white">
     <Helmet><title>Weekly shop | NutriGuardAI</title></Helmet>
     <div className="mx-auto grid max-w-6xl gap-5 px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
-      <header className="rounded-[2rem] bg-emerald-950 p-5 text-white sm:p-8">
-        <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-200">NutriGuardAI · Weekly shop</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">What should I cook today?</h1>
-        <p className="mt-3 max-w-2xl leading-relaxed text-emerald-50">Pick a household size and meal preference, use what you have, then compare the cost of buying the rest.</p>
+      <header className="rounded-2xl border border-emerald-100 border-l-4 border-l-emerald-700 bg-linear-to-r from-emerald-50 to-white p-5 text-slate-950 sm:p-6">
+        <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">MEALS & GROCERIES</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">Weekly Plan</h1>
+        <p className="mt-1 text-sm text-slate-700">Meals · Pantry · Budget</p>
       </header>
       <section aria-labelledby="shop-setting" className={panel}>
         <h2 id="shop-setting" className="text-xl font-bold text-emerald-950">1. Set up your week</h2>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" onClick={toggleExample} className="min-h-11 rounded-xl border border-emerald-900 px-3 font-semibold text-emerald-950">{example ? 'Clear sample basket' : 'Load sample basket'}</button>
-          <p className="text-sm text-slate-700">{example ? 'Sample active: all store names and prices shown are fictional examples.' : 'For a demo: replaces this session’s entries with fictional prices and pantry stock.'}</p>
+          <p className="text-sm text-slate-700">{example ? 'Fictional store prices' : 'Replaces current inputs with sample data.'}</p>
         </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <details className="mt-3 rounded-xl bg-linear-to-br from-emerald-50 to-white p-3"><summary className="min-h-11 cursor-pointer content-center font-bold text-emerald-900">Personalize your week</summary><div className="mt-2 grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1 text-sm font-semibold">People
             <select className={field} value={people} onChange={e=>setPeople(Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}</option>)}</select>
           </label>
@@ -92,11 +97,31 @@ export function WeeklyShop() {
             <input className={field} value={budget} inputMode="decimal" onChange={e=>setBudget(e.target.value)} placeholder="e.g. 1200" />
           </label>
         </div>
+        <fieldset className="mt-3 grid gap-2">
+          <legend className="text-sm font-semibold">Optional preferences</legend>
+          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={showSugar} onChange={e=>setShowSugar(e.target.checked)} /> No added sugar / sugar-free label tools</label>
+          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={showCarbs} onChange={e=>setShowCarbs(e.target.checked)} /> Show carb details (diabetes)</label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm font-semibold">Weight goal
+              <select className={field} value={weightGoal} onChange={e=>{setWeightGoal(e.target.value);setFactor(1);}}>
+                <option value="none">None</option><option value="gain">Weight gain</option><option value="loss">Weight loss</option>
+              </select>
+            </label>
+            {weightGoal !== 'none' && <label className="grid gap-1 text-sm font-semibold">Recipe portion multiplier
+              <select className={field} value={factor} onChange={e=>setFactor(Number(e.target.value) as PortionScale)}>
+                <option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option>
+              </select><small>Changes grocery amounts. No calorie or weight target.</small>
+            </label>}
+          </div>
+        </fieldset>
+        {showSugar && <p className="mt-2 text-sm">Choose unsweetened ingredients. Fruit still contains sugar. <Link to="/scan" className="font-semibold text-emerald-900 underline">Check a package label</Link>.</p>}
+        {showCarbs && <p className="mt-2 text-sm">Carbs are not verified for these recipes. <Link to="/produce" className="font-semibold text-emerald-900 underline">Compare source-linked portions</Link>. Ask your care team about personal targets.</p>}
+        </details>
         {budget.trim() && cap === null && <p className="mt-2 text-sm text-rose-900">Enter an amount from ₹0 to ₹100,000, with up to two decimal places.</p>}
       </section>
       <section aria-labelledby="meal-plan" className={panel}>
         <h2 id="meal-plan" className="flex items-center gap-2 text-xl font-bold text-emerald-950"><CalendarDays className="size-5" aria-hidden="true" /> 2. See your meal ideas</h2>
-        <p className="mt-2 text-sm text-slate-700">Four ideas per day, with ingredients reused across meals. {preference === 'vegan' ? 'This template uses wheat and soy. Check packaged ingredients and skip dairy-based toppings.' : 'This template includes wheat and dairy.'} It does not screen for allergies or medical conditions.</p>
+        <p className="mt-2 text-sm text-slate-700">{preference === 'vegan' ? 'Vegan · Contains wheat and soy' : 'Contains wheat and dairy'} · Not an allergy check</p>
         <div className="mt-3 grid max-w-xl gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm font-semibold">Day
             <select className={field} value={day} onChange={e=>setDay(Number(e.target.value))}>{weekdays.map((label,i)=><option key={label} value={i}>{label}</option>)}</select>
@@ -118,7 +143,7 @@ export function WeeklyShop() {
       </section>
       <section aria-labelledby="basket-prices" className={panel}>
         <h2 id="basket-prices" className="flex items-center gap-2 text-xl font-bold text-emerald-950"><ShoppingBasket className="size-5" aria-hidden="true" /> 3. Price the grocery basket</h2>
-        <p className="mt-2 max-w-3xl text-sm text-slate-700">Enter how much you have at home, even if it covers only part of the recipe. Then price the amount still needed using pack sizes and fees from your local carts. Quantities are estimated before cooking; oil and seasonings are not included. Prices are not fetched live.</p>
+        <p className="mt-2 max-w-3xl text-sm text-slate-700">Enter pantry stock and store quotes. Raw amounts; excludes oil and seasonings.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {totals.map((result,i)=><article key={i} className={`rounded-2xl border p-3 ${result.total !== null && cap !== null && result.total > cap ? 'border-rose-200 bg-rose-50' : 'border-emerald-100 bg-emerald-50'}`}>
             <h3 className="break-words font-bold text-emerald-950">{names[i]}</h3>
@@ -129,7 +154,7 @@ export function WeeklyShop() {
         <p className="mt-3 text-sm font-semibold text-slate-700" aria-live="polite">{invalidPantry ? 'Correct the highlighted amounts to show the shopping list and budget.' : shopping.length === 0 ? 'Your pantry covers this list.' : savings === null ? 'Enter every needed pack and the fees for both stores to compare totals.' : savings === 0 ? 'The two entered estimates are equal.' : `${names[savings > 0 ? 1 : 0]} is ${money.format(Math.abs(savings))} lower based on the values entered.`}</p>
         <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3" aria-live="polite">
           <h3 className="font-bold text-emerald-950">Budget option</h3>
-          {!best ? <p className="mt-1 text-sm text-slate-700">Complete at least one store’s pack prices and fees to compare priced options. The banana option replaces guava gram for gram without changing your meal preference.</p> :
+          {!best ? <p className="mt-1 text-sm text-slate-700">Complete a store quote to see the lowest listed option.</p> :
             <><p className="mt-1 text-sm text-slate-800"><strong>{best.fruit === 'banana' ? 'Banana swap' : 'Bananas and guavas'}</strong> · {best.total === 0 ? 'no purchase needed' : `${names[best.store]} · ${money.format(best.total)}`}{cap === null ? '' : best.total > cap ? ` · ${money.format(best.total-cap)} over budget` : ` · ${money.format(cap-best.total)} left in budget`}. Lowest of {options.length} fully priced options, not a live or health recommendation.</p>
               {(best.fruit !== fruit || best.store !== store) && <button type="button" onClick={()=>{setFruit(best.fruit);setStore(best.store);setCopied('');}} className="mt-2 min-h-11 rounded-xl border border-emerald-900 px-3 font-semibold text-emerald-950">Use this option</button>}
             </>}
@@ -148,12 +173,15 @@ export function WeeklyShop() {
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {balance.map(({key,amount,used,remaining,surplus,invalid})=>{
             const quote = quotes[store][key];
+            const total = totals[store].total;
+            const fit = !invalidPantry && ['Fruit','Vegetables'].includes(foods[key].group) ? shoppingFit(amount,used,cap===null||total===null?null:total<=cap) : null;
             const cost = !invalid && remaining > 0 ? packCost(remaining, quote, foods[key].unit) : null;
             return <li key={key} className="min-w-0 rounded-xl border border-emerald-100 bg-white p-3">
               <div className="flex flex-wrap items-center justify-between gap-x-3">
                 <h3 className="font-bold text-emerald-950">{foods[key].name} <span className="text-sm font-medium text-slate-700">· need {qty(amount,key)}</span></h3>
                 {!invalid && <p className="text-sm font-semibold text-emerald-900">{remaining === 0 ? 'Covered by pantry' : `Buy ${qty(remaining,key)}`}</p>}
               </div>
+              {fit && <details className="mt-2 text-xs text-emerald-900"><summary className="cursor-pointer font-semibold">Shopping fit: {fit.total}/100</summary>Plan {fit.plan}/40 · basket budget {fit.budget}/35 · pantry {fit.pantry}/25. Not a health score.</details>}
               <div className="mt-2 flex flex-wrap items-end gap-2">
                 <label className="grid min-w-24 flex-1 gap-1 text-xs font-semibold">At home ({foods[key].unit})
                   <input aria-label={`${foods[key].name} at home`} aria-invalid={invalid} className={field} inputMode={foods[key].unit === 'pcs' ? 'numeric' : 'decimal'} placeholder="0 if none" value={pantry[key] ?? ''} onChange={e=>editPantry(key,e.target.value)} />
@@ -176,7 +204,7 @@ export function WeeklyShop() {
       </section>
       <section aria-labelledby="shop-buy" className={panel}>
         <h2 id="shop-buy" className="flex items-center gap-2 text-xl font-bold text-emerald-950"><ClipboardList className="size-5" aria-hidden="true" /> 4. Take the list shopping</h2>
-        <p className="mt-2 text-sm text-slate-700">Nothing is sent to a retailer automatically. Check the live cart total, stock and checkout terms before ordering.</p>
+        <p className="mt-2 text-sm text-slate-700">Copy the list. Check stock and price at the store.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" disabled={!list} onClick={copyList} className="min-h-11 rounded-xl bg-emerald-900 px-4 font-semibold text-white disabled:bg-slate-200 disabled:text-slate-700">Copy shopping list</button>
           <a href="https://www.swiggy.com/instamart" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-emerald-900 px-4 font-semibold text-emerald-950">Open Instamart <ArrowUpRight className="size-4" aria-hidden="true" /></a>

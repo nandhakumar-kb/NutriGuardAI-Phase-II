@@ -1,5 +1,5 @@
-import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom';
-import { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Link, Routes, Route, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navbar, Footer } from '@/components';
 
 // Helper to retry lazy imports if they fail (e.g. after a new deployment when chunks change)
@@ -35,9 +35,30 @@ const WeeklyShop = lazyWithRetry(() => import('@/features/shop/WeeklyShop').then
 const Assistant = lazyWithRetry(() => import('@/pages/Assistant').then(module => ({ default: module.Assistant })));
 const FAQs = lazyWithRetry(() => import('@/pages').then(module => ({ default: module.FAQs })));
 
+const FoodLogPage = lazyWithRetry(() => import('@/features/scan/FoodLogPage').then(module => ({ default: module.FoodLogPage })));
+
+function ScrollReset() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) { window.scrollTo(0, 0); return; }
+    const id = hash.slice(1);
+    let n = 0;
+    let timer: number | undefined;
+    function locate() {
+      const target = document.getElementById(id);
+      if (target) target.scrollIntoView({ block: 'start' });
+      else if (++n < 20) timer = window.setTimeout(locate, 50);
+    }
+    locate();
+    return () => window.clearTimeout(timer);
+  }, [pathname, hash]);
+  return null;
+}
+
 function App() {
   return (
     <Router>
+      <ScrollReset />
       <div className="min-h-screen flex flex-col font-sans">
         <a href="#main-content" className="sr-only z-[60] rounded-lg bg-emerald-950 p-3 text-white focus:not-sr-only focus:fixed focus:left-2 focus:top-2">Skip to content</a>
         <Navbar />
@@ -47,6 +68,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/products" element={<Products />} />
+              <Route path="/food-log" element={<FoodLogPage />} />
               <Route path="/produce" element={<Produce />} />
               <Route path="/demo" element={<Demo />} />
               <Route path="/scan" element={<Scan />} />

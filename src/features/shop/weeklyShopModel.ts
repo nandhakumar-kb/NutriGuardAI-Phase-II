@@ -79,6 +79,25 @@ export function weeklyBasket(plan: readonly (readonly Meal[])[], people: number)
   return (Object.keys(foods) as FoodKey[]).filter(key => amounts[key]).map(key => ({ key, amount: amounts[key]! }));
 }
 
+export type PortionScale = 0.75 | 1 | 1.25;
+
+// Voluntary recipe multiplier, not an energy target or a weight prediction.
+export function scaleWeek(plan: readonly (readonly Meal[])[], factor: PortionScale): readonly (readonly Meal[])[] {
+  if (factor === 1) return plan;
+  return plan.map(day=>day.map(meal=>({
+    ...meal,
+    ingredients: Object.fromEntries((Object.entries(meal.ingredients) as [FoodKey, number][]).map(([key,n])=>
+      [key, foods[key].unit === 'pcs' ? Math.ceil(n*factor) : Math.round(n*factor*100)/100])),
+  })));
+}
+
+export function shoppingFit(amount: number, used: number, budgetCovered: boolean | null) {
+  if (budgetCovered === null || !Number.isFinite(amount) || !Number.isFinite(used) || amount <= 0 || used < 0 || used > amount) return null;
+  const pantry = Math.round(25*used/amount);
+  const budget = budgetCovered ? 35 : 0;
+  return { total: 40+budget+pantry, plan:40, budget, pantry };
+}
+
 export type Quote = { qty: string; price: string };
 export type Quotes = Partial<Record<FoodKey, Quote>>;
 export type Pantry = Partial<Record<FoodKey, string>>;
@@ -126,10 +145,10 @@ export function basketTotal(basket: ReturnType<typeof weeklyBasket>, quotes: Quo
 
 export type BudgetOption = { fruit: FruitChoice; store: 0 | 1; total: number };
 
-export function budgetOptions(preference: MealPreference, people: number, pantry: Pantry, quotes: [Quotes, Quotes], fees: string[]) {
+export function budgetOptions(preference: MealPreference, people: number, pantry: Pantry, quotes: [Quotes, Quotes], fees: string[], factor: PortionScale = 1) {
   const options: BudgetOption[] = [];
   for (const fruit of ['standard', 'banana'] as const) {
-    const rows = pantryBalance(weeklyBasket(planWeek(preference, fruit), people), pantry);
+    const rows = pantryBalance(weeklyBasket(scaleWeek(planWeek(preference, fruit), factor), people), pantry);
     if (!rows.length || rows.some(row => row.invalid)) continue;
     const shopping = shoppingNeeds(rows);
     for (const store of [0, 1] as const) {

@@ -11,12 +11,13 @@ export function PackagedComparison({ slots, savedSlot, onRemove, sampleMode = fa
   defaultPortion?: string;
   onRemove: (index: number) => void;
 }) {
+  const [confirmSolids, setConfirmSolids] = useState(false);
   const [portion, setPortion] = useState(defaultPortion);
   const grams = readComparisonPortion(portion);
   const ready = slots.every(Boolean);
   return <section aria-labelledby="package-compare-heading" className="mt-5 rounded-3xl border border-emerald-200 bg-white p-4 sm:p-6">
     <h2 id="package-compare-heading" className="text-xl font-bold text-slate-950">Compare two package labels</h2>
-    <p className="mt-2 text-sm text-slate-700">{sampleMode ? 'Save complete samples A and B above. Compare at the same weight; your practice data clears when you leave or reload.' : 'Check one package, save it below the review form, then enter the second. The comparison stays on this page and clears when you leave or reload.'}</p>
+    <p className="mt-2 text-sm text-slate-700">{sampleMode ? 'Save both samples to compare at the same weight.' : 'Save two checked labels · Session only.'}</p>
     <p className="mt-2 text-sm text-slate-700" aria-live="polite">{savedSlot !== null ? `Label ${savedSlot + 1} saved for comparison.` : ''}</p>
     <div className="mt-3 grid grid-cols-2 gap-2">
       {slots.map((slot, i) => <div key={i} className="min-w-0 rounded-lg bg-slate-50 p-2 text-sm">
@@ -52,7 +53,16 @@ export function PackagedComparison({ slots, savedSlot, onRemove, sampleMode = fa
           })}
         </tr>)}</tbody>
       </table>
-      <p className="mt-3 text-xs text-slate-700">Blank values aren’t zero. Millilitres aren’t converted to grams. This compares label numbers, not which food is right for you.</p>
+      <p className="mt-3 text-xs text-slate-700">Missing values aren’t zero. Grams only.</p>
+      <details className="mt-3 rounded-xl bg-rose-50 p-3 text-sm">
+        <summary className="min-h-11 cursor-pointer content-center font-bold text-rose-900">Sugar-free label check</summary>
+        <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={confirmSolids} onChange={e=>setConfirmSolids(e.target.checked)} /> Both labels are for solid foods</label>
+        {confirmSolids && <ul className="grid gap-1 text-sm">{slots.map((slot,i)=>{
+          const grams100 = slot?.rows.find(row=>row.key==='totalSugars')?.per100g;
+          return <li key={i}>Label {i+1}: {grams100 == null ? 'Unverified' : grams100 > 0.5 ? 'Above the 0.5 g / 100 g cutoff' : 'At or below the numeric cutoff; not a verified claim'}</li>;
+        })}</ul>}
+        <a className="inline-flex min-h-11 items-center font-semibold text-rose-900 underline" href="https://www.fssai.gov.in/upload/uploadfiles/files/Compendium_Advertising_Claims_Regulations_04_10_2022.pdf#page=10" target="_blank" rel="noreferrer">FSSAI: sugar-free vs no added sugar</a>
+      </details>
     </>}
     <LabelHelp slots={slots} grams={grams} />
   </section>;

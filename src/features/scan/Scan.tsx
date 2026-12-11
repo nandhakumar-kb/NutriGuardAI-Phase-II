@@ -23,15 +23,15 @@ export function Scan() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 via-white to-slate-50 py-8 sm:py-12">
+    <div className="min-h-screen bg-white py-8 sm:py-12">
       <Helmet>
         <title>Review a Label - NutriGuardAI</title>
       </Helmet>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <header className="mb-6 rounded-3xl border border-emerald-100 bg-white p-5 shadow-sm sm:mb-8 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-800">NutriGuardAI · Phase II</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Check the label before you score</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">Keep the package nearby. Verify the nutrition panel and complete ingredient list before you score or compare.</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-4xl">Check a label</h1>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-700 sm:text-base">Enter or verify the label to score and compare.</p>
           <Link to="/assistant" className="mt-3 inline-flex min-h-10 items-center font-semibold text-rose-800 underline underline-offset-4">Need help reading a label?</Link>
           {id && <p className="mt-3 text-sm font-medium text-slate-600">{id === 'custom' ? 'This review isn’t saved after you reload. Start a new label review below.' : 'This catalogue product could not be found.'}</p>}
         </header>

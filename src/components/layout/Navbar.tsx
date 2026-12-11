@@ -1,32 +1,21 @@
-import { NavLink } from 'react-router-dom';
-import { Apple, CalendarDays, Leaf, MessageCircle, Package, ScanLine } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { Leaf, ArrowRight } from 'lucide-react';
 
 const links = [
-  { name: 'Weekly shop', short: 'Plan', path: '/weekly-shop', icon: CalendarDays },
-  { name: 'Check a label', short: 'Check label', path: '/scan', icon: ScanLine },
-  { name: 'Compare produce', short: 'Produce', path: '/produce', icon: Apple },
-  { name: 'Products', short: 'Products', path: '/products', icon: Package },
-  { name: 'Assistant', short: 'Assistant', path: '/assistant', icon: MessageCircle },
+  ['Home','/'], ['Foods','/produce'], ['Plan','/weekly-shop'],
+  ['Scan','/scan'], ['Log','/food-log'], ['Ask','/assistant'],
 ];
-
 export function Navbar() {
-  return (
-    <header className="border-b border-emerald-100 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3 sm:px-6 md:gap-5">
-        <NavLink to="/" end aria-label="NutriGuard AI home" className="flex min-h-11 items-center gap-2.5 font-heading text-xl font-extrabold tracking-tight text-emerald-950 focus-visible:outline-2">
-          <span className="grid size-10 place-items-center rounded-2xl bg-emerald-950 text-white"><Leaf className="size-5" aria-hidden="true" /></span>
-          <span>NutriGuard<span className="ml-1 text-rose-700">AI</span></span>
-        </NavLink>
-        <nav aria-label="Main navigation" className="grid w-full grid-cols-5 gap-1 border-t border-slate-100 pt-2 md:flex md:w-auto md:border-0 md:pt-0">
-          {links.map(({ name, short, path, icon: Icon }) => (
-            <NavLink key={path} to={path} aria-label={name} className={({ isActive }) =>
-              `flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-center text-[11px] font-semibold focus-visible:outline-2 sm:gap-2 sm:px-3 sm:text-sm ${isActive ? 'bg-emerald-950 text-white' : 'text-emerald-950 hover:bg-emerald-50'}`}>
-              <Icon aria-hidden="true" className="size-4 shrink-0 max-[350px]:hidden" />
-              <span className="md:hidden">{short}</span><span className="hidden md:inline">{name}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </div>
-    </header>
-  );
+  return <header className="border-b border-emerald-950/10 bg-white">
+    <div className="mx-auto grid max-w-[1260px] grid-cols-[1fr_auto] items-center px-4 py-2.5 sm:px-8 md:grid-cols-[auto_1fr_auto]">
+      <Link to="/" aria-label="NutriGuard AI home" className="flex min-h-11 items-center gap-2 font-heading font-extrabold tracking-tight text-slate-950 sm:text-lg">
+        <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-600 to-green-900 text-white"><Leaf size={17} aria-hidden="true"/></span>
+        <span>NutriGuard<span className="ml-1 text-emerald-800">AI</span><small className="block text-[9px] tracking-widest text-slate-600">PHASE II</small></span>
+      </Link>
+      <nav aria-label="Main navigation" className="col-span-2 row-start-2 flex flex-wrap justify-between gap-x-1 border-t border-emerald-950/5 md:col-span-1 md:row-start-1 md:justify-center md:gap-x-3 md:border-0">
+        {links.map(([label,path])=><NavLink key={path} end={path==='/'} to={path} className={({isActive})=>'inline-flex min-h-11 items-center px-1.5 text-sm font-semibold md:px-2 '+(isActive?'text-emerald-800 underline underline-offset-[7px]':'text-slate-700 hover:text-emerald-800')}>{label}</NavLink>)}
+      </nav>
+      <Link to="/weekly-shop" className="col-start-2 row-start-1 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-emerald-700 to-green-900 px-3 text-xs font-bold text-white sm:px-4 sm:text-sm md:col-start-3">Plan my week <ArrowRight size={14} aria-hidden="true"/></Link>
+    </div>
+  </header>;
 }

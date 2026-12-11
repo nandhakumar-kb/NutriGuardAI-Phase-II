@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { basketTotal, budgetOptions, packCost, pantryBalance, planWeek, shoppingNeeds, weeklyBasket, weeklyShopExample, type Quotes } from './weeklyShopModel';
+import { basketTotal, budgetOptions, packCost, pantryBalance, planWeek, shoppingNeeds, shoppingFit, scaleWeek, weeklyBasket, weeklyShopExample, type Quotes } from './weeklyShopModel';
 
 describe('weekly shopping estimates', () => {
+  it('uses a voluntary portion multiplier and keeps eggs in whole pieces', () => {
+    const scaled = weeklyBasket(scaleWeek(planWeek('eggs'),1.25),1);
+    expect(scaled.find(row=>row.key==='rice')?.amount).toBe(850);
+    expect(scaled.find(row=>row.key==='egg')?.amount).toBe(9);
+  });
+  it('withholds shopping fit without a complete priced budget and explains points', () => {
+    expect(shoppingFit(200,50,null)).toBeNull();
+    expect(shoppingFit(200,50,true)).toEqual({total:81,plan:40,budget:35,pantry:6});
+    expect(shoppingFit(100,120,true)).toBeNull();
+  });
   it('makes seven days with four meals and uses eggs only when chosen', () => {
     const plan = planWeek('veg');
     expect(plan).toHaveLength(7);
