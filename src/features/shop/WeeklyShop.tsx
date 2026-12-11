@@ -8,6 +8,14 @@ import { basketTotal, budgetOptions, checkedNumber, foods, mealNames, packCost, 
 const money = new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:2 });
 const field = 'min-h-11 w-full min-w-0 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-800';
 const panel = 'scroll-mt-24 rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm sm:scroll-mt-28 sm:p-6';
+type WeightGoal = 'none' | 'loss' | 'gain';
+const goalCards = [
+  {key:'vegan', title:'Vegan', detail:'Switch to plant-based meals and groceries.', image:'vegan', tint:'bg-emerald-50'},
+  {key:'carbs', title:'Carb information', detail:'Compare carbs per portion. For label reading and diabetes education.', image:'carbs', tint:'bg-rose-50'},
+  {key:'loss', title:'Weight loss', detail:'Choose your own recipe portion size.', image:'loss', tint:'bg-emerald-50'},
+  {key:'gain', title:'Weight gain', detail:'Choose your own recipe portion size.', image:'gain', tint:'bg-rose-50'},
+] as const;
+
 const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const shortcutCards = [
   { to: '#meal-plan', title: 'See the menu', text: 'Four ideas for each day', icon: Utensils, color: 'bg-emerald-100 text-emerald-950' },
@@ -25,7 +33,7 @@ const qty = (value: number, key: FoodKey) => foods[key].unit === 'pcs' ? `${valu
 
 // Session memory only. No profile, quotes or pantry data are written to storage.
 let session: {people:number; preference:MealPreference; fruit:FruitChoice; budget:string; store:0|1;
-  storeNames:string[]; quotes:[Quotes,Quotes]; fees:string[]; pantry:Pantry; example:boolean; factor:PortionScale;} | undefined;
+  storeNames:string[]; quotes:[Quotes,Quotes]; fees:string[]; pantry:Pantry; example:boolean; factor:PortionScale; weightGoal:WeightGoal; showCarbs:boolean;} | undefined;
 
 export function WeeklyShop() {
   const [people, setPeople] = useState(() => session?.people ?? 1);
@@ -40,15 +48,21 @@ export function WeeklyShop() {
   const [pantry, setPantry] = useState<Pantry>(() => session?.pantry ?? {});
   const [copied, setCopied] = useState('');
   const [example, setExample] = useState(() => session?.example ?? false);
-  const [weightGoal, setWeightGoal] = useState(() => session?.factor !== undefined && session.factor !== 1 ? 'custom' : 'none');
+  const [weightGoal, setWeightGoal] = useState<WeightGoal>(() => session?.weightGoal ?? 'none');
   const [factor, setFactor] = useState<PortionScale>(() => session?.factor ?? 1);
-  const [showCarbs, setShowCarbs] = useState(false);
+  const [showCarbs, setShowCarbs] = useState(() => session?.showCarbs ?? false);
   const [showSugar, setShowSugar] = useState(false);
   const [chefMode, setChefMode] = useState<'why' | 'budget' | null>(null);
   const [applied, setApplied] = useState('');
   useEffect(() => {
-    session = {people, preference, fruit, budget, store, storeNames, quotes, fees, pantry, example, factor};
-  }, [people, preference, fruit, budget, store, storeNames, quotes, fees, pantry, example, factor]);
+    session = {people, preference, fruit, budget, store, storeNames, quotes, fees, pantry, example, factor, weightGoal, showCarbs};
+  }, [people, preference, fruit, budget, store, storeNames, quotes, fees, pantry, example, factor, weightGoal, showCarbs]);
+  function toggleGoal(key: typeof goalCards[number]['key']) {
+    if(key==='carbs'){setShowCarbs(current=>!current); return;}
+    setApplied('');setCopied('');
+    if(key==='vegan')setPreference(current=>current==='vegan'?'veg':'vegan');
+    else {setWeightGoal(current=>current===key?'none':key);setFactor(1);}
+  }
   const plan = useMemo(() => scaleWeek(planWeek(preference, fruit),factor), [preference, fruit, factor]);
   const basket = useMemo(() => weeklyBasket(plan, people), [plan, people]);
   const balance = pantryBalance(basket, pantry);
@@ -142,27 +156,39 @@ export function WeeklyShop() {
             <input className={field} value={budget} inputMode="decimal" onChange={e=>setBudget(e.target.value)} placeholder="e.g. 1200" />
           </label>
         </div>
-        <details className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/40 px-3">
-          <summary className="min-h-11 cursor-pointer content-center text-sm font-bold text-emerald-900">Optional portions and label tools</summary>
-        <fieldset className="mb-3 grid gap-2">
-          <legend className="sr-only">Optional preferences</legend>
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={showSugar} onChange={e=>setShowSugar(e.target.checked)} /> No added sugar / sugar-free label tools</label>
-          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={showCarbs} onChange={e=>setShowCarbs(e.target.checked)} /> Show carb details (diabetes)</label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-semibold">Weight goal
-              <select className={field} value={weightGoal} onChange={e=>{setWeightGoal(e.target.value);setFactor(1);}}>
-                <option value="none">None</option><option value="custom">Custom portions</option><option value="gain">Weight gain</option><option value="loss">Weight loss</option>
+        <fieldset className="mt-5 min-w-0">
+          <legend className="text-base font-extrabold text-emerald-950">Personalize your plan</legend>
+          <p className="mt-1 text-sm text-slate-700">Choose the tools you want to use. These are meal preferences and portion controls, not medical plans.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            {goalCards.map(({key,title,detail,image,tint})=>{
+              const selected=key==='vegan'?preference==='vegan':key==='carbs'?showCarbs:weightGoal===key;
+              return <button type="button" key={key} aria-pressed={selected} onClick={()=>toggleGoal(key)}
+                className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 ${selected?'border-emerald-700 ring-1 ring-emerald-700':'border-gray-200 hover:border-emerald-400'} ${tint}`}>
+                <img src={`/phase-ii/goals/${image}.webp`} width="640" height="320" loading="lazy" decoding="async" alt="" className="h-24 w-full object-cover sm:h-32"/>
+                <span className="flex w-full flex-1 flex-col gap-1 px-2.5 py-2.5 sm:px-3">
+                  <strong className="text-sm leading-snug text-emerald-950">{title}</strong><span className="text-xs leading-snug text-slate-700">{detail}</span>
+                  {selected&&<span className="text-xs font-bold text-emerald-800" aria-hidden="true">✓ Selected</span>}
+                </span>
+              </button>;
+            })}
+          </div>
+          {weightGoal!=='none' && <div className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+            <label className="grid max-w-xs gap-1 text-sm font-semibold">Recipe portion multiplier
+              <select className={field} value={factor} onChange={e=>{setFactor(Number(e.target.value) as PortionScale);setApplied('');setCopied('');}}>
+                <option value="0.75">0.75× · Smaller</option><option value="1">1× · Standard</option><option value="1.25">1.25× · Larger</option>
               </select>
             </label>
-            {weightGoal !== 'none' && <label className="grid gap-1 text-sm font-semibold">Recipe portion multiplier
-              <select className={field} value={factor} onChange={e=>setFactor(Number(e.target.value) as PortionScale)}>
-                <option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option>
-              </select><small>Changes grocery amounts. No calorie or weight target.</small>
-            </label>}
-          </div>
+            <p className="mt-1 text-xs text-slate-700">You choose the size. This changes ingredient amounts, not a calorie or weight target.</p>
+          </div>}
+          {showCarbs&&<div className="mt-3 rounded-xl border border-rose-100 bg-rose-50 p-3 text-sm text-slate-800">
+            <p>Carbs are not verified for these weekly recipes. This option doesn’t change the menu.</p>
+            <Link to="/produce#produce-compare-heading" className="inline-flex min-h-11 items-center font-semibold text-emerald-900 underline">Compare carbs at equal portions</Link>
+          </div>}
         </fieldset>
-        {showSugar && <p className="mt-2 text-sm">Choose unsweetened ingredients. Fruit still contains sugar. <Link to="/label-compare" className="font-semibold text-emerald-900 underline">Check a package label</Link>.</p>}
-        {showCarbs && <p className="mt-2 text-sm">Carbs are not verified for these recipes. <Link to="/produce" className="font-semibold text-emerald-900 underline">Compare source-linked portions</Link>. Ask your care team about personal targets.</p>}
+        <details className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50/40 px-3">
+          <summary className="min-h-11 cursor-pointer content-center text-sm font-bold text-emerald-900">Sugar label tools</summary>
+          <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={showSugar} onChange={e=>setShowSugar(e.target.checked)} /> Show no-added-sugar and sugar-free label guidance</label>
+          {showSugar && <p className="pb-3 text-sm">Fruit naturally contains sugar. <Link to="/label-compare" className="font-semibold text-emerald-900 underline">Check a package label</Link>.</p>}
         </details>
         <a href="#meal-plan" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-emerald-900 underline underline-offset-4">See my meals <ArrowRight className="size-4" aria-hidden="true" /></a>
         {budget.trim() && cap === null && <p className="mt-2 text-sm text-rose-900">Enter an amount from ₹0 to ₹100,000, with up to two decimal places.</p>}

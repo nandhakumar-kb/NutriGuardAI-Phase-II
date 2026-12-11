@@ -40,7 +40,7 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
   return <>
     <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-2">
       <p className="text-sm text-slate-700">Keep the package beside you and type the values shown on its label.</p>
-      <a href={phaseOneScanUrl} className="inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-900 underline underline-offset-4"><ScanLine className="size-4" aria-hidden="true"/> Open Phase I photo scanner</a>
+      <a href={phaseOneScanUrl} target="_blank" rel="noopener noreferrer" title="Opens Phase I in a new tab" className="inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-900 underline underline-offset-4"><ScanLine className="size-4" aria-hidden="true"/> Open Phase I photo scanner</a>
     </div>
     <LabelReview draft={draft} categories={labelCategories} onChange={setDraft} onVerify={verify}
       onSaveComparison={saveComparison} comparisonFull={comparison.every(Boolean)} />

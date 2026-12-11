@@ -36,7 +36,7 @@ export function Hero() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
-              <a href={phaseOneScanUrl}
+              <a href={phaseOneScanUrl} target="_blank" rel="noopener noreferrer" title="Opens Phase I in a new tab"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-green-700 to-green-800 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
               >
                 <ScanLine className="h-5 w-5" />

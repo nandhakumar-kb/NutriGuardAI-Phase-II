@@ -156,7 +156,7 @@ export function Landing() {
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <a href={phaseOneScanUrl} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-500/30 hover:bg-primary/90 transition-all">
+                      <a href={phaseOneScanUrl} target="_blank" rel="noopener noreferrer" title="Opens Phase I in a new tab" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-500/30 hover:bg-primary/90 transition-all">
                         <ScanLine className="w-5 h-5" /> Start Scanning Now
                       </a>
                       <Link to="/demo" className="inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-6 py-3.5 text-sm font-semibold text-gray-700 hover:bg-white transition-all shadow-sm">
