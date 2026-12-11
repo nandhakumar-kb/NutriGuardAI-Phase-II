@@ -56,21 +56,16 @@ export function Produce() {
 
   function selectFood(label: string, selected: number, other: number, onChange: (id: number) => void) {
     const food = produceFoods.find(item => item.id === selected);
-    const quantity = food ? amountFor(food) : null;
     return (
-      <div className="grid min-w-0 gap-3 rounded-2xl border border-green-950/10 bg-[#F7FAF5] p-3 sm:grid-cols-[76px_minmax(0,1fr)] sm:items-center sm:p-4">
-        {food && (photoFor(food.id) ? <img src={photoFor(food.id)} width="76" height="76" alt="" className="size-[66px] justify-self-center rounded-xl object-cover sm:size-[76px]" /> : <ProduceArt id={food.id} className="size-[66px] justify-self-center sm:size-[76px]" />)}
-        <div className="min-w-0">
-          <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-green-900">
-            {label}
-            <select className={controls + ' w-full font-semibold normal-case tracking-normal ' + focus} value={selected} onChange={event => onChange(Number(event.target.value))}>
-              {produceFoods.map(item => <option key={item.id} value={item.id} disabled={item.id === other}>{item.name}</option>)}
-            </select>
-          </label>
-          <p className="mt-2 text-sm leading-snug text-slate-700" aria-live="polite">
-            {quantity === null ? <span>{portionValid ? 'Source value unavailable' : 'Set a valid portion'}</span> : <><strong className="font-extrabold text-green-950">{number.format(quantity)} {active.unit}</strong> {active.label.toLowerCase()} in {number.format(Number(portion))} g</>}
-          </p>
-        </div>
+      <div className="grid min-w-0 justify-items-center gap-2">
+        {food && (photoFor(food.id) ? <img src={photoFor(food.id)} width="96" height="96" alt="" className="size-12 rounded-lg border border-slate-200 object-cover sm:size-24" /> : <ProduceArt id={food.id} className="size-12 sm:size-24" />)}
+        <p className="break-words text-sm font-extrabold leading-snug text-slate-950">{food?.name}</p>
+        <label className="block w-full min-w-0 max-w-52">
+          <span className="sr-only">{label}</span>
+          <select className={controls + ' w-full font-semibold ' + focus} value={selected} onChange={event => onChange(Number(event.target.value))}>
+            {produceFoods.map(item => <option key={item.id} value={item.id} disabled={item.id === other}>{item.name}</option>)}
+          </select>
+        </label>
       </div>
     );
   }
@@ -180,18 +175,13 @@ export function Produce() {
             </label>
           </div>
           <p id="produce-portion-note" className={'mt-2 text-xs ' + (portionValid ? 'text-slate-600' : 'font-bold text-red-800')} aria-live="polite">{portionValid ? 'The chosen weight applies to both foods. Catalogue scores always use 100 g.' : 'Enter an equal portion between 1 and 1,000 grams.'}</p>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
-            {selectFood('First food', first, second, setFirst)}
-            {selectFood('Second food', second, first, setSecond)}
-          </div>
+          <NutrientComparison foods={selectedFoods} portionGrams={Number(portion)} goal={goal}
+            renderFood={(food) => food.id === first ? selectFood('First food', first, second, setFirst) : selectFood('Second food', second, first, setSecond)} />
           <details className="mt-4 rounded-xl border border-green-950/10 px-3 py-2.5 text-sm text-slate-700">
             <summary className={'cursor-pointer font-semibold text-green-950 ' + focus}>Why this score?</summary>
             <p className="mt-2">The app divides {active.label.toLowerCase()} per 100 g by its comparison reference ({active.reference} {active.unit}), multiplies by 100, rounds, and caps the result at 100. A missing value isn’t scored. This compares one nutrient, not the overall healthiness of a food, and is not a medical assessment.</p>
           </details>
         </section>
-
-        <NutrientComparison foods={selectedFoods} portionGrams={Number(portion)} />
-
 
       </div>
     </div>
