@@ -20,7 +20,7 @@ export function Landing() {
     <Helmet>
       <title>NutriGuardAI | Scan smarter. Plan better.</title>
       <meta name="description" content="Check and compare food labels, understand product scores, then plan meals and groceries around what you have and what you can spend." />
-      <meta name="nutriguard-release" content="phase-ii-combined-home-v3" />
+      <meta name="nutriguard-release" content="phase-ii-metallic-home-v4" />
     </Helmet>
     <div className="mx-auto max-w-[1260px] px-4 pb-12 sm:px-8">
       <section className="phase-hero" aria-labelledby="home-title">

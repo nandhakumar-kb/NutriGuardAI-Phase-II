@@ -25,3 +25,26 @@
 .phase-chef-home img{width:72px;height:72px;object-fit:contain}
 .phase-home a:focus-visible{outline:2px solid #07592f;outline-offset:3px}
 @media(max-width:639px){.phase-paths{grid-template-columns:1fr;gap:9px}.phase-preview{gap:4px;padding:5px 3px}.phase-preview svg{width:11px}.phase-preview b{font-size:9px}.phase-preview em{font-size:7px}.phase-chef-home{grid-template-columns:auto 1fr;padding:10px 12px}.phase-chef-home img{width:59px;height:59px}.phase-chef-home a{grid-column:2;justify-self:start}}
+
+/* White canvas, light colour surfaces and gem-toned accents. */
+.phase-home{
+  --mint:#eaf9f0;--mint-line:#cde9d9;--emerald-ink:#075339;
+  --blush:#fff0f2;--blush-line:#f0cfd7;--ruby-ink:#85203f;
+  --emerald-metal:linear-gradient(128deg,#064632 0%,#086346 30%,#0a7853 49%,#086348 60%,#063f30 100%);
+  --ruby-metal:linear-gradient(128deg,#64112d 0%,#8c193a 31%,#a9254c 48%,#901e41 60%,#64112d 100%);
+}
+.phase-kicker{background:var(--mint);border-color:var(--mint-line);color:var(--emerald-ink)}
+.phase-hero h1 span{background-image:linear-gradient(105deg,#064632,#0a7853 47%,#075339 77%);color:transparent}
+.phase-art{background:radial-gradient(ellipse at 43% 51%,#d9f4e3 0%,#eefaf1 52%,#fff4f6 68%,white 79%)}
+.phase-hero .phase-cta,.phase-hero .phase-secondary{color:#fff;border:1px solid transparent;box-shadow:inset 0 1px 0 #ffffff59,0 7px 15px #20332726}
+.phase-hero .phase-cta{background:var(--emerald-metal);border-color:#0a503a}
+.phase-hero .phase-secondary{background:var(--ruby-metal);border-color:#781938}
+.phase-preview-label,.phase-note-b{background:var(--blush);color:var(--ruby-ink);border-color:var(--blush-line)}
+.phase-preview-plan,.phase-phone p,.phase-note-a{background:var(--mint);color:var(--emerald-ink);border-color:var(--mint-line)}
+.phase-quick .phase-icon{color:var(--emerald-ink);background:var(--mint)}
+.phase-quick a:nth-child(2n) .phase-icon{color:var(--ruby-ink);background:var(--blush)}
+.phase-path-label{--path-border:var(--blush-line);--path-tint:var(--blush);--path-ink:var(--ruby-ink);--path-metal:var(--ruby-metal)}
+.phase-path-plan{--path-border:var(--mint-line);--path-tint:var(--mint);--path-ink:var(--emerald-ink);--path-metal:var(--emerald-metal)}
+.phase-path-icon{color:white;background:var(--path-metal);box-shadow:inset 0 1px 0 #ffffff59,0 3px 8px #20332724}
+.phase-chef-home{background:linear-gradient(110deg,var(--mint),white 73%,var(--blush));border-color:var(--mint-line)}
+@media(forced-colors:active){.phase-hero h1 span{color:CanvasText;background:none}.phase-path-icon,.phase-hero .phase-cta,.phase-hero .phase-secondary{border:1px solid ButtonText}}
