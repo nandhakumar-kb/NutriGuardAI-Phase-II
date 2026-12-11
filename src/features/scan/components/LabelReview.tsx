@@ -65,7 +65,7 @@ export function LabelReview({ draft, categories, onChange, onVerify, onSaveCompa
             <h2 id={`${id}-review`} className="text-xl font-bold tracking-tight text-slate-900">2. Review the label</h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-600">
               Use the nutrition panel and complete ingredient list, not the front of the pack.
-              {draft.source === 'photo' && ' Any values filled by AI are suggestions. Check them against the photo, or replace the photo if any required detail is unreadable.'}
+              {draft.source === 'photo' && ' Any values read from the image are suggestions. Check them against the photo, or replace the photo if any required detail is unreadable.'}
             </p>
           </div>
         </div>

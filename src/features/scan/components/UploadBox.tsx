@@ -49,9 +49,10 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
   const [triedPhoto, setTriedPhoto] = useState(false);
   const [notice, setNotice] = useState('');
   const requestVersion = useRef(0);
+  const readController = useRef<AbortController | null>(null);
   const setDynamicProduct = useAppStore((state) => state.setDynamicProduct);
 
-  useEffect(() => () => { requestVersion.current += 1; }, []);
+  useEffect(() => () => { requestVersion.current += 1; readController.current?.abort(); }, []);
 
   const onDrop = useCallback((accepted: File[], rejected: FileRejection[]) => {
     if (rejected.length) {
@@ -60,6 +61,7 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
     }
     if (!accepted[0]) return;
     requestVersion.current += 1;
+    readController.current?.abort();
     setBusy(false);
     setTriedPhoto(false);
     setNotice('');
@@ -76,6 +78,7 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
 
   function startManual() {
     requestVersion.current += 1;
+    readController.current?.abort();
     setFile(null);
     setBusy(false);
     setTriedPhoto(false);
@@ -90,22 +93,27 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
   async function suggestFromPhoto() {
     if (!file || busy || triedPhoto) return;
     const version = ++requestVersion.current;
+    const controller = new AbortController();
+    readController.current = controller;
+    let timeout = 0;
     setBusy(true);
     setTriedPhoto(true);
     setNotice('');
     try {
-      const { analyzeProductImage } = await import('@/services/geminiService');
-      const data: unknown = await analyzeProductImage(file);
+      const { readLabelPhoto } = await import('../readLabelPhoto');
+      const suggestion = await Promise.race([readLabelPhoto(file, controller.signal), new Promise<never>((_,reject) => {
+        timeout = window.setTimeout(() => { controller.abort(); reject(new Error('Reader timeout')); }, 30000);
+      })]);
       if (requestVersion.current !== version) return;
-      const suggestion = createLabelDraft('photo', data);
       setDraft(suggestion);
       setNotice(Object.values(suggestion.nutrients).some(Boolean)
         ? 'Suggestions are ready. Check every field and unit against the photo before scoring.'
         : 'No nutrition values could be read. Replace the photo or type the exact values you can see.');
     } catch {
-      if (requestVersion.current === version) setNotice('Couldn’t read this label with AI. You can type the values or choose a clearer photo.');
+      if (requestVersion.current === version) setNotice('The photo reader couldn’t finish. You can type the values from the photo or choose a clearer photo.');
     } finally {
-      if (requestVersion.current === version) setBusy(false);
+      window.clearTimeout(timeout);
+      if (requestVersion.current === version) { setBusy(false); readController.current = null; }
     }
   }
 
@@ -159,7 +167,7 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
         </div>
 
         {file && <PhotoPreview file={file} />}
-        {file && import.meta.env.VITE_GEMINI_API_KEY && (
+        {file && (
           <div className="mt-3">
             <button
               type="button"
@@ -168,12 +176,11 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
               className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-100 px-3 text-sm font-semibold text-emerald-950 hover:bg-emerald-200 focus:outline-2 focus:outline-offset-2 focus:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600"
             >
               {busy && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
-              {busy ? 'Reading the label…' : triedPhoto ? 'AI attempt complete' : 'Suggest values with AI'}
+              {busy ? 'Reading the label…' : triedPhoto ? 'Photo reading finished' : 'Read values from photo'}
             </button>
-            {!triedPhoto && <p className="mt-2 text-xs text-slate-600">{hasCurrentEdits ? 'Suggestions are disabled after you start editing this review.' : 'Optional: this sends the photo to Google Gemini. You can enter values yourself instead.'}</p>}
+            {!triedPhoto && <p className="mt-2 text-xs text-slate-600">{hasCurrentEdits ? 'Suggestions are disabled after you start editing this review.' : 'Reads English text in your browser. The photo is not uploaded. You can enter values yourself instead.'}</p>}
           </div>
         )}
-        {file && !import.meta.env.VITE_GEMINI_API_KEY && <p className="mt-3 text-sm text-slate-600">AI reading is not configured. Use the photo to enter the values yourself.</p>}
 
         <div aria-live="polite">
           {notice && (

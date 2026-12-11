@@ -10,7 +10,7 @@ Phase II is an extension of the original NutriGuard app, not a separate chatbot 
 | Scan and compare packages | Scan → enter values from the package, check, then compare |
 | Project method, about, help | Existing URLs and footer links |
 
-Phase II adds fresh-produce nutrient comparisons, a session food log, a pantry-and-budget weekly planner, and Chef Leaf. The Phase I browser-key OCR integration is **not activated**; do not put a Gemini secret in a `VITE_*` variable. Treat label entry as manual until a separately approved, server-side or on-device OCR setup is tested. Produce scores indicate one nutrient, not an overall or clinical grade. Store prices are manually entered and orders are not submitted.
+Phase II adds fresh-produce nutrient comparisons, a session food log, a pantry-and-budget weekly planner, and Chef Leaf. The Phase I browser-key OCR integration is **not activated**; do not put a Gemini secret in a `VITE_*` variable. The in-browser English photo reader can suggest unambiguous nutrient values without uploading the image. Verify the values, units, column basis and ingredients against the package before scoring. Produce scores indicate one nutrient, not an overall or clinical grade. Store prices are manually entered and orders are not submitted.
 
 ## Review I demo
 
@@ -19,3 +19,4 @@ From Home, open Plan my week → Load sample basket → Can I spend less? → Ap
 ## Proposed evaluation (not run)
 
 For each dated Coimbatore store quote and household scenario, run the same version of the planner twice with identical recipes, dietary preferences, budget, unit prices, packs, and fees: once ignoring existing pantry quantities, once using them. Score full ingredient coverage and budget feasibility for both against the same quotes, and record basket cost, surplus grams by ingredient (keep pieces separate), and missing quotes. Treat missing quotes as unverified, not free. Predefine basket success as full coverage and total at or below the cap. Publish paired results and disclose convenience sampling; example prices and test fixtures are demonstrations only. Time-to-task and explanation comprehension require a separate consented usability study.
+
