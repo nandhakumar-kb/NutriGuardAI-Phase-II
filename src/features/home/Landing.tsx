@@ -1,3 +1,4 @@
+import { phaseOneScanUrl } from '@/features/scan/scanLinks';
 import { Users, Leaf, ShieldCheck, Search, Activity, Target, ScanLine, FileText, Cpu, Lightbulb, CalendarDays, Apple, ClipboardList } from 'lucide-react';
 import { Hero, FeatureCard, StatsBar } from './components';
 import { Link } from 'react-router-dom';
@@ -155,9 +156,9 @@ export function Landing() {
                     </div>
 
                     <div className="flex items-center gap-4">
-                      <Link to="/scan" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-500/30 hover:bg-primary/90 transition-all">
+                      <a href={phaseOneScanUrl} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-green-500/30 hover:bg-primary/90 transition-all">
                         <ScanLine className="w-5 h-5" /> Start Scanning Now
-                      </Link>
+                      </a>
                       <Link to="/demo" className="inline-flex items-center justify-center gap-2 rounded-full bg-white/80 px-6 py-3.5 text-sm font-semibold text-gray-700 hover:bg-white transition-all shadow-sm">
                         <span className="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-xs">▶</span> Try the guided demo
                       </Link>

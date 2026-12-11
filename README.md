@@ -4,7 +4,7 @@ One app extending the Phase I packaged-food scoring project. Search products, re
 
 - **Phase I foundation:** packaged-food catalogue, individual product scoring, age-band and four-pillar breakdown, alternatives, and what-if scenarios.
 - **Phase II additions:** checked-label comparison, fruit and vegetable nutrient scores, a session food log, pantry-aware weekly shopping and the embedded Chef Leaf assistant.
-- **Boundaries:** no medical advice, live pricing, checkout, or active cloud OCR. The English photo reader suggests clear nutrient values locally in the browser; review them or use manual entry. Missing quantities are never treated as confirmed zero.
+- **Boundaries:** no medical advice, live pricing, checkout, or active cloud OCR. The Scan a product button opens the separate Phase I scanner; Phase II compares manually entered values. Missing quantities are never treated as confirmed zero.
 
 See the [unified workflow and paper evaluation protocol](docs/UNIFIED-PHASE-II.md) and the [three-minute demo](docs/REVIEW-I-DEMO.md).
 
@@ -122,4 +122,3 @@ npm run dev
 ```
 
 The bundled catalogue and demo need no API key. Never put a private key in a Vite client environment variable. Run `npm run build` to verify the production bundle.
-

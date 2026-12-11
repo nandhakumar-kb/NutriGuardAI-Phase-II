@@ -10,15 +10,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "eval": "tsx scripts/run_evaluations.ts",
-    "sync": "node scripts/sync_all.cjs",
-    "predev": "node scripts/prepare-label-reader.mjs",
-    "prebuild": "node scripts/prepare-label-reader.mjs"
+    "sync": "node scripts/sync_all.cjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.112.2",
     "@tailwindcss/vite": "^4.3.3",
-    "@tesseract.js-data/eng": "1.0.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.26.0",
     "react": "^19.2.7",
@@ -29,7 +26,6 @@
     "recharts": "^3.10.1",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3",
-    "tesseract.js": "6.0.1",
     "zustand": "^5.0.14"
   },
   "devDependencies": {

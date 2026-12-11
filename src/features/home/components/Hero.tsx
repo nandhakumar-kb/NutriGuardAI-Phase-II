@@ -1,3 +1,4 @@
+import { phaseOneScanUrl } from '@/features/scan/scanLinks';
 import { Link } from 'react-router-dom';
 import { ScanLine, Box } from 'lucide-react';
 
@@ -35,13 +36,12 @@ export function Hero() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
-              <Link
-                to="/scan"
+              <a href={phaseOneScanUrl}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-green-700 to-green-800 px-6 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-green-500/30 hover:from-green-500 hover:to-green-800 hover:scale-105 transform transition-all"
               >
                 <ScanLine className="h-5 w-5" />
                 Scan a Product Now
-              </Link>
+              </a>
               <Link
                 to="/products"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 hover:text-primary hover:border-primary hover:scale-105 transform transition-all group"

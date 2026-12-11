@@ -140,7 +140,7 @@ export function WeeklyShop() {
             </label>}
           </div>
         </fieldset>
-        {showSugar && <p className="mt-2 text-sm">Choose unsweetened ingredients. Fruit still contains sugar. <Link to="/scan" className="font-semibold text-emerald-900 underline">Check a package label</Link>.</p>}
+        {showSugar && <p className="mt-2 text-sm">Choose unsweetened ingredients. Fruit still contains sugar. <Link to="/label-compare" className="font-semibold text-emerald-900 underline">Check a package label</Link>.</p>}
         {showCarbs && <p className="mt-2 text-sm">Carbs are not verified for these recipes. <Link to="/produce" className="font-semibold text-emerald-900 underline">Compare source-linked portions</Link>. Ask your care team about personal targets.</p>}
         </details>
         {budget.trim() && cap === null && <p className="mt-2 text-sm text-rose-900">Enter an amount from ₹0 to ₹100,000, with up to two decimal places.</p>}

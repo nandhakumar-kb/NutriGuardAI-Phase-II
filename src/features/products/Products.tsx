@@ -53,7 +53,7 @@ export function Products() {
           <FoodNavigation />
           <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">NutriGuardAI · Phase II</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl">Packaged food catalogue</h1>
-          <p className="mb-5 mt-3 max-w-2xl leading-relaxed text-slate-700">Search the reference catalogue. For a product in your hand, <Link to="/scan" className="font-semibold text-rose-800 underline underline-offset-4">check its current label</Link>, since ingredients can change.</p>
+          <p className="mb-5 mt-3 max-w-2xl leading-relaxed text-slate-700">Search the reference catalogue. For a product in your hand, <Link to="/label-compare" className="font-semibold text-rose-800 underline underline-offset-4">check its current label</Link>, since ingredients can change.</p>
           {/* Middle Row: Search & Filters */}
           <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-8">
             <div className="w-full md:max-w-md relative">

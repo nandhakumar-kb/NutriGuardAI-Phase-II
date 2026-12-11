@@ -11,7 +11,6 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      workbox: { globIgnores: ['**/_label-reader/**', '**/node_modules/**/*'] },
       devOptions: {
         enabled: true
       },

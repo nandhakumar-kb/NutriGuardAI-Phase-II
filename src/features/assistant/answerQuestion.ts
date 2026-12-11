@@ -17,7 +17,7 @@ export const assistantSuggestions = [
 ] as const;
 
 const produceAction = { name: 'Open Fresh Produce', url: '/produce' };
-const scanAction = { name: 'Open Scan', url: '/scan' };
+const scanAction = { name: 'Compare package labels', url: '/label-compare' };
 const shopAction = { name: 'Open Weekly Shop', url: '/weekly-shop' };
 type Nutrient = 'fibre' | 'vitaminC' | 'carbohydrates' | 'totalSugars';
 type ProduceRequest = { foods: ProduceFood[]; nutrient: Nutrient; grams: number; lower: boolean };

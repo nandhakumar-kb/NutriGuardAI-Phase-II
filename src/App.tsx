@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Link, Navigate, Routes, Route, useLocation } from 'react-router-dom';
 import { Suspense, lazy, useEffect } from 'react';
 import { Navbar, Footer } from '@/components';
+import { phaseOneScanUrl } from '@/features/scan/scanLinks';
 
 // Helper to retry lazy imports if they fail (e.g. after a new deployment when chunks change)
 function lazyWithRetry(componentImport: () => Promise<any>) {
@@ -55,6 +56,11 @@ function ScrollReset() {
   return null;
 }
 
+function OpenPhaseOneScan() {
+  useEffect(() => { window.location.replace(phaseOneScanUrl); }, []);
+  return <p className="mx-auto px-4 py-10">Opening the <a className="font-semibold underline" href={phaseOneScanUrl}>Phase I scanner</a>…</p>;
+}
+
 function App() {
   return (
     <Router>
@@ -71,7 +77,8 @@ function App() {
               <Route path="/food-log" element={<FoodLogPage />} />
               <Route path="/produce" element={<Produce />} />
               <Route path="/demo" element={<Demo />} />
-              <Route path="/scan" element={<Scan />} />
+              <Route path="/scan" element={<OpenPhaseOneScan />} />
+              <Route path="/label-compare" element={<Scan />} />
               <Route path="/product/:id" element={<Scan />} />
               <Route path="/about" element={<About />} />
               <Route path="/how-it-works" element={<HowItWorks />} />

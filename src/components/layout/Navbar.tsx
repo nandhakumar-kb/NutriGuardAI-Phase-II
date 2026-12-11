@@ -1,3 +1,4 @@
+import { phaseOneScanUrl } from '@/features/scan/scanLinks';
 import { Link, NavLink } from 'react-router-dom';
 import { ScanLine } from 'lucide-react';
 
@@ -23,9 +24,9 @@ export function Navbar() {
       <nav aria-label="Main navigation" className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-wrap justify-between border-t border-gray-100 md:col-span-1 md:col-start-2 md:row-start-1 md:justify-center md:gap-x-3 md:border-0 lg:gap-x-7">
         {links.map(([label,path])=><NavLink key={path} end={path==='/'} to={path} className={({isActive})=>'relative inline-flex min-h-11 items-center px-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-green-800 md:min-h-[72px] '+(isActive?'text-green-800 after:absolute after:bottom-0 after:inset-x-1 after:h-0.5 after:bg-green-600':'text-gray-700 hover:text-green-800')}>{label}</NavLink>)}
       </nav>
-      <Link to="/scan" className="col-start-2 row-start-1 inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-linear-to-r from-green-700 to-green-800 px-2.5 text-xs font-bold text-white shadow-sm hover:from-green-800 hover:to-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800 sm:px-4 sm:text-sm md:col-start-3">
+      <a href={phaseOneScanUrl} className="col-start-2 row-start-1 inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-linear-to-r from-green-700 to-green-800 px-2.5 text-xs font-bold text-white shadow-sm hover:from-green-800 hover:to-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-800 sm:px-4 sm:text-sm md:col-start-3">
         <ScanLine size={16} aria-hidden="true"/> <span>Scan a product</span>
-      </Link>
+      </a>
     </div>
   </header>;
 }

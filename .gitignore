@@ -42,7 +42,3 @@ dist-ssr
 .env
 .env.*
 !.env.example
-
-# Same-origin assets copied from npm dependencies during build
-/public/_label-reader/
-

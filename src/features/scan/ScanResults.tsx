@@ -175,7 +175,7 @@ export function ScanResults({ activeId }: { activeId: number | 'custom' }) {
               <span className="flex items-center gap-2 font-semibold"><FileCheck2 className="size-5 shrink-0" aria-hidden="true" /> Label reviewed by you · Values per 100 g</span>
               <p className="mt-1 text-xs leading-relaxed">NOVA is estimated from the ingredients, not verified from the label. Undeclared extras can affect the estimate. Not medical advice.</p>
             </div>
-            <Link to="/scan" className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">Check another label</Link>
+            <Link to="/label-compare" className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">Check another label</Link>
           </div>
         )}
         {activeId === 'custom' && !product.allergens.length ? (
