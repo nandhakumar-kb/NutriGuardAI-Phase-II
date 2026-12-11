@@ -1,3 +1,5 @@
+import { create } from 'zustand';
+import { getComparisonAmounts, type ProduceFood } from '../produce/produceScore';
 import { labelComparisonFields, readComparisonPortion, type LabelComparisonSnapshot } from './labelReview';
 
 export function makeFoodLogEntry(label: LabelComparisonSnapshot, portion: string) {
@@ -15,7 +17,21 @@ export function makeFoodLogEntry(label: LabelComparisonSnapshot, portion: string
   };
 }
 
-export type FoodLogEntry = NonNullable<ReturnType<typeof makeFoodLogEntry>>;
+type LabelLogEntry = NonNullable<ReturnType<typeof makeFoodLogEntry>>;
+export type FoodLogEntry = Omit<LabelLogEntry, 'source'> & { source: LabelLogEntry['source'] | 'produce' };
+export const maxDiaryEntries = 50;
+export const useFoodDiary = create<{entries:FoodLogEntry[]; add:(entry:FoodLogEntry)=>void; remove:(index:number)=>void; clear:()=>void;}>((set) => ({
+  entries:[], add:entry=>set(state=>state.entries.length<maxDiaryEntries?{entries:[...state.entries,entry]}:state),
+  remove:index=>set(state=>({entries:state.entries.filter((_,i)=>i!==index)})), clear:()=>set({entries:[]}),
+}));
+
+export function makeProduceLogEntry(food: ProduceFood, portion: string): FoodLogEntry | null {
+  const grams=readComparisonPortion(portion);
+  if(grams===null || food.basis!=='raw-100g')return null;
+  return {name:food.name,source:'produce',grams,rows:labelComparisonFields.map(({key})=>({
+    key,grams:getComparisonAmounts(food,key==='fiber'?'fibre':key,grams).portion,
+  }))};
+}
 export function summarizeFoodLog(entries: readonly FoodLogEntry[]) {
   return labelComparisonFields.map(field => {
     let knownTotal = 0;

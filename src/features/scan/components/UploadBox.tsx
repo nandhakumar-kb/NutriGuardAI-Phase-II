@@ -45,6 +45,6 @@ export function UploadBox({ onUploadSuccess }: { onUploadSuccess: (productId: 'c
     <LabelReview draft={draft} categories={labelCategories} onChange={setDraft} onVerify={verify}
       onSaveComparison={saveComparison} comparisonFull={comparison.every(Boolean)} />
     <PackagedComparison slots={comparison} savedSlot={savedSlot} onRemove={removeComparison} />
-    <FoodLog slots={comparison} />
+    <FoodLog slots={comparison} shared />
   </>;
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { makeFoodLogEntry, summarizeFoodLog } from './foodLog';
+import { produceFoods } from '../produce/foodData';
+import { makeFoodLogEntry, makeProduceLogEntry, summarizeFoodLog } from './foodLog';
 import type { LabelComparisonSnapshot } from './labelReview';
 
 const label: LabelComparisonSnapshot = {
@@ -31,5 +32,18 @@ describe('session food log from checked packages', () => {
     const a = makeFoodLogEntry(label, '25')!;
     const b = makeFoodLogEntry(label, '50')!;
     expect(summarizeFoodLog([a,b])[0]).toMatchObject({total:30, knownCount:2, partial:false});
+  });
+});
+
+describe('session food log from fresh fruit', () => {
+  it('scales known USDA values and leaves unavailable values unfilled', () => {
+    const pear=produceFoods.find(food=>food.id===169118)!;
+    const banana=produceFoods.find(food=>food.id===173944)!;
+    const portion=makeProduceLogEntry(pear,'80')!;
+    expect(portion.source).toBe('produce');
+    expect(portion.rows.find(row=>row.key==='fiber')?.grams).toBeCloseTo(2.48);
+    const bananaPortion=makeProduceLogEntry(banana,'100')!;
+    expect(bananaPortion.rows.find(row=>row.key==='totalSugars')?.grams).toBeNull();
+    expect(summarizeFoodLog([portion,bananaPortion]).find(row=>row.key==='totalSugars')).toMatchObject({total:7.8,partial:true});
   });
 });
