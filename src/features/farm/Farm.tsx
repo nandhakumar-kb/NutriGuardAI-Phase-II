@@ -38,6 +38,19 @@ function Notice({children}:{children:ReactNode}){return <p className="rounded-xl
 function Metric({label,value,note}:{label:string;value:string;note?:string}){return <div className="min-w-0 rounded-2xl border border-emerald-100 bg-emerald-50 p-3"><p className="text-xs font-bold text-slate-700">{label}</p><p className="mt-1 break-words text-xl font-black text-emerald-950">{value}</p>{note&&<p className="mt-1 text-xs text-slate-700">{note}</p>}</div>;}
 function Section({title,desc,children}:{title:string;desc?:string;children:ReactNode}){return <section className={card}><h2 className="text-xl font-black text-emerald-950 sm:text-2xl">{title}</h2>{desc&&<p className="mt-1 text-sm text-slate-700">{desc}</p>}<div className="mt-4 space-y-4">{children}</div></section>;}
 const group='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3';
+function PictureCard({image,title,value,note,tone='green'}:{image:string;title:string;value:string;note:string;tone?:'green'|'red'|'gold'}){
+  const color={green:'border-emerald-200 bg-emerald-50 text-emerald-950',red:'border-rose-200 bg-rose-50 text-rose-950',gold:'border-amber-200 bg-amber-50 text-amber-950'}[tone];
+  return <article className={'min-w-0 overflow-hidden rounded-2xl border '+color}>
+    <img src={image} alt="" className="h-25 w-full object-cover sm:h-28" width={400} height={120}/>
+    <div className="p-3 sm:p-4"><h3 className="text-sm font-bold">{title}</h3><p className="mt-1 break-words text-2xl font-black sm:text-3xl">{value}</p><p className="mt-1 text-xs font-medium leading-snug sm:text-sm">{note}</p></div>
+  </article>;
+}
+function Details({title,children}:{title:string;children:ReactNode}){
+  return <details className="rounded-2xl border border-emerald-200 bg-white p-4">
+    <summary className="min-h-8 cursor-pointer font-black text-emerald-950 marker:text-emerald-700">{title}</summary>
+    <div className="mt-3 space-y-4">{children}</div>
+  </details>;
+}
 function OfferFields({prefix,offer,update}:{prefix:string;offer:Offer;update:(x:Partial<Offer>)=>void}){return <div className={group}>
   <NumberField label={prefix+' quantity (kg)'} value={offer.kg} set={kg=>update({kg})}/>
   <NumberField label={prefix+' price paid to farmer (₹/kg)'} value={offer.price} set={price=>update({price})}/>
@@ -53,8 +66,8 @@ function ReceiptCard({label,receipt,save}:{label:string;receipt:Receipt;save:(x:
       <NumberField label={label+' total farmer-paid route costs (₹)'} value={receipt.routeCost} set={routeCost=>save({routeCost})}/>
     </div>{result.invalidWeight&&<Notice>Accepted weight cannot exceed dispatched weight.</Notice>}
     <div className={group}>
-      <Metric label="Rejected or returned" value={kg(result.rejected)} note="Not counted as waste unless actually discarded."/>
-      <Metric label="Farmer cash after route costs" value={rs(result.net)} note="Excludes growing costs; not farm profit."/>
+      <Metric label="Sent back" value={kg(result.rejected)} note="Not counted as waste unless actually discarded."/>
+      <Metric label="Farmer received after route costs" value={rs(result.net)} note="Excludes growing costs; not farm profit."/>
       <Metric label="Net per accepted kg" value={rs(result.netKg)}/>
     </div>
   </article>;
@@ -85,16 +98,15 @@ export function Farm(){
   return <div className="bg-linear-to-b from-rose-50 via-white to-emerald-50 pb-12">
     <Helmet><title>{stages[active].title} | NutriGuard Farm Supply</title><meta name="description" content="Match fresh produce with hostel demand and processor offers."/></Helmet>
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 sm:px-6">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-emerald-950 text-white">
-        <img src="/phase-ii/vegetables/tomato.webp" alt="" className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[55%] object-cover opacity-85 sm:block" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-emerald-950 via-emerald-950/95 to-emerald-950/30"/>
-        <div className="space-y-3 p-5 sm:p-9">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-200">NutriGuard Phase II · Farm Supply</p>
-          <h1 className="max-w-2xl text-3xl font-black tracking-tight sm:text-5xl">Find a buyer before food goes to waste.</h1>
-          <p className="max-w-lg text-sm text-emerald-50 sm:text-base">Match a farm lot to the hostel’s confirmed order first, then route accepted surplus to a processor.</p>
-          <div className="flex flex-wrap gap-2"><button type="button" onClick={()=>setMode('sample')} aria-pressed={w.mode==='sample'} className={w.mode==='sample'?primary:secondary}>Sample lot</button><button type="button" onClick={()=>setMode('draft')} aria-pressed={w.mode==='draft'} className={w.mode==='draft'?primary:secondary}>My local lot</button></div>
-          <p className="text-xs text-emerald-100">{warning?'Browser storage is unavailable. This session won’t persist.':w.mode==='sample'?'Fictional quantities and offers. The reports below are separate evidence.':'Saved in this browser only. Use a market or area name, not personal details.'} No buyer is contacted and no order is sent.</p>
+      <header className="grid items-center overflow-hidden rounded-3xl border border-emerald-200 bg-linear-to-br from-white to-emerald-100 text-emerald-950 sm:grid-cols-[1.75fr_1fr]">
+        <div className="space-y-2 p-4 sm:p-7">
+          <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-800">NutriGuard Phase II · Farm Supply</p>
+          <h1 className="max-w-xl text-3xl font-black tracking-tight sm:text-4xl">Where should this harvest go?</h1>
+          <p className="max-w-lg text-sm text-slate-700 sm:text-base">Fill a hostel order first. Give safe surplus a second buyer.</p>
+          <div className="flex flex-wrap gap-2 pt-1"><button type="button" onClick={()=>setMode('sample')} aria-pressed={w.mode==='sample'} className={w.mode==='sample'?primary:secondary}>Try the sample</button><button type="button" onClick={()=>setMode('draft')} aria-pressed={w.mode==='draft'} className={w.mode==='draft'?primary:secondary}>My farm lot</button></div>
+          <p className="text-xs font-medium text-slate-700">{warning?'Changes won’t save on this browser.':w.mode==='sample'?'Practice with fictional data. No real orders.':'Private to this browser. No real orders.'}</p>
         </div>
+        <img src="/phase-ii/vegetables/tomato.webp" alt="Fresh red tomatoes" className="h-26 w-full object-cover object-[center_56%] sm:h-full sm:min-h-44" width={540} height={240}/>
       </header>
       <nav aria-label="Farm supply stages" className="grid grid-cols-3 gap-2">
         {stages.map(({key,title,icon:Icon},i)=><Link key={key} to={'/farm/'+key} state={need?{request:need}:undefined} aria-current={i===active?'step':undefined} className={'flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center text-xs font-bold sm:flex-row sm:text-sm '+(i===active?'border-emerald-800 bg-emerald-800 text-white':'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50')}><Icon size={18} aria-hidden="true"/>{title}</Link>)}
@@ -103,17 +115,26 @@ export function Farm(){
         <label className="min-w-36 text-sm font-bold text-emerald-950">Crop<select className={field} value={w.crop} onChange={e=>setCrop(e.currentTarget.value as Commodity)}><option>Tomato</option><option>Small onion</option></select></label>
         <p className="pb-2 text-sm text-slate-700">{d.location||'No collection area'} · {servedDate}</p>
       </div>
-      {active===0&&<><Section title="What can actually be sold?" desc="Record one crop lot. Eligible means assessed against agreed buying specifications, not proved safe by the app.">
+      {active===0&&<>
+      <Section title="Start with what the farm can sell" desc="See the harvest, how much can go to buyers, and the local price to compare against.">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <PictureCard image="/phase-ii/vegetables/tomato.webp" title="Total harvested" value={kg(d.harvest)} note="Everything picked from this lot." tone="red"/>
+          <PictureCard image="/phase-ii/basket.jpg" title="Can go to buyers" value={kg(d.eligible)} note="Only produce that meets buyer requirements." />
+          <PictureCard image="/phase-ii/tomato.jpg" title="Local market quote" value={d.marketPrice===null?'Not entered':rs(d.marketPrice)+' / kg'} note="A comparison price, not a confirmed sale." tone="gold"/>
+        </div>
+        <Link to="/farm/route" state={need?{request:need}:undefined} className={primary}>See where the crop can go <ArrowRight size={16} aria-hidden="true"/></Link>
+      </Section>
+      <Section title="Enter or change farm details" desc="Use a dated quote for the same crop and quality grade.">
         <div className={group}>
           <label className="text-sm font-semibold">Collection area or market<input className={field} maxLength={80} value={d.location} onChange={e=>set({location:e.currentTarget.value})}/></label>
           <label className="text-sm font-semibold">Lot / quote date<input className={field} type="date" value={d.date} onChange={e=>set({date:e.currentTarget.value})}/></label>
           <NumberField label="Harvested in this lot (kg)" value={d.harvest} set={harvest=>set({harvest})}/>
-          <NumberField label="Eligible for these buyer routes (kg)" value={d.eligible} set={eligible=>set({eligible})}/>
-          <NumberField label="Dated fallback market quote (₹/kg)" value={d.marketPrice} set={marketPrice=>set({marketPrice})}/>
-          <NumberField label="Farmer-paid fallback costs (₹/kg)" value={d.marketCost} set={marketCost=>set({marketCost})}/>
+          <NumberField label="Weight that meets buyer requirements (kg)" value={d.eligible} set={eligible=>set({eligible})}/>
+          <NumberField label="Local market quote (₹/kg)" value={d.marketPrice} set={marketPrice=>set({marketPrice})}/>
+          <NumberField label="Cost to take it to market (₹/kg)" value={d.marketCost} set={marketCost=>set({marketCost})}/>
         </div>
         {d.harvest!==null&&d.eligible!==null&&d.eligible>d.harvest&&<Notice>Eligible weight cannot exceed harvested weight.</Notice>}
-        <p className="text-sm text-slate-700">The fallback quote is a price benchmark, not a confirmed buyer. Enter a same-date, same-grade quote at the same buying stage. We never route ineligible food.</p>
+        <p className="text-sm text-slate-700">Leave out unsafe or rejected produce. This app does not check food safety.</p>
       </Section>
       <Section title="Why tomato and onion prices swing" desc="Dated evidence for the case study. These are not live rates or buying offers.">
         <div className={group}>
@@ -122,39 +143,49 @@ export function Farm(){
           <a className={secondary} href="https://rbi.org.in/scripts/PublicationsView.aspx?id=22723" target="_blank" rel="noreferrer">RBI: tomato and onion price study</a>
         </div>
       </Section></>}
-      {active===1&&<><Section title="Match the hostel first" desc="The confirmed base is honoured up to eligible supply. An optional top-up never exceeds remaining hostel need. A new forecast does not cancel an existing agreement.">
+      {active===1&&<>
         {need&&<div className="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3"><p className="text-sm font-bold text-emerald-950">{need.sample?'Sample':'Local draft'} hostel need: {need.commodity}, {kg(need.kg)} for {num.format(need.servings)} servings · {need.day} · {need.date}</p><p className="text-xs text-slate-700">Saved snapshot. Reopen the hostel plan if demand, stock or date changed. Applying it sets a cap; it does not place an order.</p><button type="button" onClick={()=>applyRequest(need)} className={secondary}>Use this hostel need</button></div>}
-        <OfferFields prefix="Confirmed hostel base" offer={d.hostel} update={x=>set({hostel:{...d.hostel,...x}})}/>
-        <div className={group}><NumberField label="Hostel gross need after stock (kg)" value={d.hostelLimit} set={hostelLimit=>set({hostelLimit})}/><NumberField label="Optional hostel top-up available (kg)" value={d.topup} set={topup=>set({topup})}/><NumberField label="Extra hostel-paid delivery cost (₹/kg)" value={d.buyerCost} set={buyerCost=>set({buyerCost})}/></div>
-        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={d.useTopup} onChange={e=>set({useTopup:e.currentTarget.checked})}/> Hostel accepts top-up if needed</label>
-      </Section>
-      <Section title="Route processor-grade surplus" desc="A processor is a second buyer, not an outlet for unsafe food. Count only pre-checked eligible produce and an offer the buyer has actually confirmed.">
-        <OfferFields prefix="Processor offer" offer={d.processor} update={x=>set({processor:{...d.processor,...x}})}/>
-        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={d.processorConfirmed} onChange={e=>set({processorConfirmed:e.currentTarget.checked})}/> Processor confirmed grade and quantity</label>
-      </Section>
-      <Section title="Draft allocation and economics" desc="All values are estimates based on your entries. Confirm weight, grade, price and collection before agreeing to a delivery.">
+      <Section title="Where the crop goes" desc="The hostel gets its booked quantity first. A confirmed processor can take some of what’s left.">
         {need&&d.commodity===need.commodity&&d.date&&d.date!==need.date&&<Notice>The lot or quote date and the hostel delivery date differ. Confirm the offer covers that delivery date.</Notice>}
         {!d.date&&<Notice>Add a date on Farm lot before comparing offers.</Notice>}
         {!result?<Notice>Enter a valid harvested and eligible weight on Farm lot first.</Notice>:<>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Metric label="Hostel allocation" value={kg(result.hostel.kg)} note={kg(result.firm)+' base + '+kg(result.topup)+' top-up'}/>
-            <Metric label="Processor allocation" value={kg(result.processor.kg)} note={d.processorConfirmed?'Within confirmed processor capacity':'No confirmed capacity'}/>
-            <Metric label="Eligible but no buyer route" value={kg(result.unrouted)} note="Not a sale or measured waste."/>
-            <Metric label="Excluded / ineligible" value={kg(result.ineligible)} note="Not directed to either buyer."/>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <PictureCard image="/phase-ii/meal.jpg" title="Goes to the hostel" value={kg(result.hostel.kg)} note={kg(result.firm)+' booked + '+kg(result.topup)+' extra'}/>
+            <PictureCard image="/phase-ii/basket.jpg" title="Goes to the processor" value={kg(result.processor.kg)} note={d.processorConfirmed?'A buyer for surplus produce.':'No processor order confirmed yet.'} tone="red"/>
+            <PictureCard image="/phase-ii/vegetables/tomato.webp" title="Still needs a buyer" value={kg(result.unrouted)} note={kg(result.ineligible)+' does not meet buyer requirements and is separate.'} tone="gold"/>
           </div>
           {result.firmGap>0&&<Notice>Confirmed base short by {kg(result.firmGap)}. Contact the hostel or use a backup supplier outside the demo.</Notice>}
           {result.overNeed!==null&&result.overNeed>0&&<Notice>Existing agreement exceeds hostel need by {kg(result.overNeed)}. Nothing was cancelled; agree on a revision outside the demo.</Notice>}
           {result.hostelOpen!==null&&result.hostelOpen>0&&<Notice>The hostel still needs {kg(result.hostelOpen)}. Fill that gap before counting the kitchen plan as covered.</Notice>}
-          <div className={group}>
-            <Metric label="Estimated farmer cash after route costs" value={rs(result.net)} note="For routed kg only; excludes growing costs."/>
-            <Metric label="Same routed kg at fallback quote" value={rs(result.fallback)} note={result.vsQuote===null?'Needs a quote and all route prices.':'Difference vs fallback: '+rs(result.vsQuote)+'; fallback sale is not assumed.'}/>
-            <Metric label="Estimated hostel delivered spend" value={rs(result.hostelDelivered)} note={result.hostelDelivered!==null?rs(result.hostelDelivered/result.hostel.kg)+" / allocated kg; before receiving grade checks.":"For allocated kg before actual receiving and grades."}/>
+          <div className="rounded-xl border border-emerald-200 bg-white px-2 sm:px-4">
+            <table className="w-full table-fixed text-left text-sm" aria-label="Buyer price comparison">
+              <caption className="px-1 py-3 text-left text-base font-black text-emerald-950">What the farmer could receive</caption>
+              <thead className="bg-emerald-50 text-slate-700"><tr><th className="w-[43%] px-2 py-2" scope="col">Buyer / route</th><th className="w-[23%] px-2 py-2 text-right" scope="col">Weight</th><th className="px-2 py-2 text-right" scope="col">After route costs</th></tr></thead>
+              <tbody className="align-top [&_td]:border-b [&_td]:border-emerald-100 [&_td]:px-2 [&_td]:py-2 [&_th]:border-b [&_th]:border-emerald-100 [&_th]:px-2 [&_th]:py-2">
+                <tr><th scope="row">Hostel</th><td className="text-right">{kg(result.hostel.kg)}</td><td className="break-words text-right">{rs(result.hostel.total)}</td></tr>
+                <tr><th scope="row">{'Processor'}</th><td className="text-right">{kg(result.processor.kg)}</td><td className="break-words text-right">{rs(result.processor.total)}</td></tr>
+                <tr className="bg-emerald-50 font-bold"><th scope="row">Both buyers</th><td className="text-right">{kg(result.routed)}</td><td className="break-words text-right">{rs(result.net)}</td></tr>
+                <tr className="bg-amber-50"><th scope="row">Same weight at local quote</th><td className="text-right">{kg(result.routed)}</td><td className="break-words text-right">{rs(result.fallback)}</td></tr>
+              </tbody>
+            </table>
+            <p className="px-1 py-2 text-xs text-slate-700">{result.vsQuote===null?'Enter all costs and quotes to compare.':'Difference: '+rs(result.vsQuote)+'.'} Estimates only. The local quote is not a guaranteed sale, and growing costs are not included.</p>
           </div>
+          <Metric label="What the hostel would pay, including delivery" value={rs(result.hostelDelivered)} note={result.hostelDelivered!==null?rs(result.hostelDelivered/result.hostel.kg)+" per kg before delivery checks.":"Calculated when the price and delivery costs are entered."}/>
           {returnOffer&&<Link to="/hostel/purchase" state={{offer:returnOffer}} className={secondary}>Review this offer in Hostel <ArrowRight size={16} aria-hidden="true"/></Link>}
         </>}
-      </Section></>}
-      {active===2&&<Section title="Close the loop with an actual delivery" desc="Enter what was dispatched, accepted, paid and discarded. These figures stay separate from the planned allocation.">
-        <div className={group}><Metric label="Planned hostel allocation" value={kg(result?.hostel.kg??null)}/><Metric label="Planned processor allocation" value={kg(result?.processor.kg??null)}/><Metric label="Total documented dispatch" value={receiptWeights.every(x=>x===null)?'Not entered':kg(totalSent)}/></div>
+      </Section>
+      <Details title="Enter or change buyer offers"><Section title="1. Hostel order" desc="Enter the booked amount first. Add an optional extra amount only if the hostel needs it.">
+
+        <OfferFields prefix="Confirmed hostel base" offer={d.hostel} update={x=>set({hostel:{...d.hostel,...x}})}/>
+        <div className={group}><NumberField label="Hostel gross need after stock (kg)" value={d.hostelLimit} set={hostelLimit=>set({hostelLimit})}/><NumberField label="Optional hostel top-up available (kg)" value={d.topup} set={topup=>set({topup})}/><NumberField label="Extra hostel-paid delivery cost (₹/kg)" value={d.buyerCost} set={buyerCost=>set({buyerCost})}/></div>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={d.useTopup} onChange={e=>set({useTopup:e.currentTarget.checked})}/> Hostel accepts top-up if needed</label>
+      </Section>
+      <Section title="2. Processor offer" desc="Enter the amount the processor agreed to take. Only produce that meets the buyer’s requirements can be routed.">
+        <OfferFields prefix="Processor offer" offer={d.processor} update={x=>set({processor:{...d.processor,...x}})}/>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={d.processorConfirmed} onChange={e=>set({processorConfirmed:e.currentTarget.checked})}/> Processor confirmed grade and quantity</label>
+      </Section></Details></>}
+      {active===2&&<Section title="What was actually delivered?" desc="Enter the weighed amount and payment. A plan is not a completed sale.">
+        <div className={group}><Metric label="Planned hostel allocation" value={kg(result?.hostel.kg??null)}/><Metric label="Planned processor allocation" value={kg(result?.processor.kg??null)}/><Metric label="Sent to buyers" value={receiptWeights.every(x=>x===null)?'Not entered':kg(totalSent)}/></div>
         {d.eligible!==null&&totalSent>d.eligible&&<Notice>Logged dispatch is above this lot’s eligible quantity. Verify that the same produce wasn’t counted twice.</Notice>}
         <ReceiptCard label="Hostel" receipt={d.receipts.hostel} save={x=>set({receipts:{...d.receipts,hostel:{...d.receipts.hostel,...x}}})}/>
         <ReceiptCard label="Processor" receipt={d.receipts.processor} save={x=>set({receipts:{...d.receipts,processor:{...d.receipts.processor,...x}}})}/>
