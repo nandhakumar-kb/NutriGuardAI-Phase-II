@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CalendarDays, ChefHat, ClipboardList, CookingPot, Sprout, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ChefHat, ClipboardList, CookingPot, Lock, Sprout, Users } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { HostelNeedCard } from '../farm/HostelNeedCard';
 import type { ReturnedOffer } from '../farm/farmModel';
-import { buildBatches, cleanNumber, days, estimateDemand, ingredientIds, newScenario, purchaseRow, reviewMetrics, type IngredientId, type Scenario, type Stock } from './hostelModel';
+import { buildBatches, cleanNumber, days, estimateDemand, hasReviewEntries, ingredientIds, lunchDateStatus, newScenario, purchaseRow, reviewMetrics, saveLunchForecast, serviceReviewCSV, startNewLunch, type IngredientId, type LunchRecord, type Scenario, type Stock } from './hostelModel';
 
 const steps = [
   {id:'demand',title:'Meal demand',icon:Users},
@@ -18,7 +18,7 @@ const numbers = new Intl.NumberFormat('en-IN',{maximumFractionDigits:2});
 const fmt = (n: number | null, unit = '') => n === null ? 'Not entered' : numbers.format(n) + unit;
 const field = 'mt-1.5 block w-full min-w-0 rounded-lg border border-emerald-200 bg-white px-2.5 py-2.5 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-emerald-700';
 const quiet = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-3 py-2 text-sm font-bold text-emerald-950 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-700';
-const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700';
+const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-700';
 const card = 'min-w-0 rounded-2xl border border-emerald-100 bg-white p-4 shadow-sm sm:p-6';
 const hint = 'text-sm leading-relaxed text-slate-600';
 const small = 'text-xs font-bold uppercase tracking-wider text-emerald-800';
@@ -62,6 +62,50 @@ function Section({ title, intro, children }: {title:string; intro?:string; child
 }
 function CardGrid({ children }: { children: ReactNode }) { return <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>; }
 
+const dateText = (date:string) => new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(date+'T00:00:00Z'));
+
+function SaveBeforeLunch({planning, ready, save, archive, download}: {
+  planning:Scenario; ready:boolean; save:(date:string)=>void; archive:()=>void; download:(record:LunchRecord)=>void;
+}) {
+  const [date,setDate] = useState('');
+  const snapshot = planning.snapshot;
+  const hasActuals = hasReviewEntries(planning.review);
+  const issue = date ? lunchDateStatus(date,planning) : null;
+  const blocked = !planning.sample && hasActuals;
+  const previous = planning.previousLunches??[];
+  return <section className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4" aria-labelledby="save-before-lunch">
+    <div>
+      <h3 id="save-before-lunch" className="flex items-center gap-2 text-base font-black text-emerald-950"><Lock size={17} aria-hidden="true"/> Save before lunch</h3>
+      <p className="mt-1 text-xs text-slate-700">Use the saved forecast to compare with actual turnout.</p>
+    </div>
+    {snapshot ? <div role="status" className="grid gap-2 sm:grid-cols-3">
+      <Metric label="Saved lunch date" value={dateText(snapshot.date)}/>
+      <Metric label="Saved forecast" value={fmt(snapshot.diners,' diners')}/>
+      <Metric label="Saved plan" value={fmt(snapshot.servings,' servings')}/>
+    </div> : <div className="space-y-2">
+      {blocked ? <p className="text-sm font-semibold text-rose-950">Actual results already entered. Save a forecast for the next lunch.</p> : <>
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="w-full max-w-55 text-sm font-semibold text-slate-800">Lunch date<input type="date" className={field} value={date} onChange={e=>setDate(e.currentTarget.value)} aria-describedby="lunch-date-help" aria-invalid={Boolean(issue)}/></label>
+          <button type="button" className={primary} disabled={!date||Boolean(issue)||!ready} onClick={()=>save(date)}>Save forecast</button>
+        </div>
+        <p id="lunch-date-help" aria-live="polite" className="text-xs text-slate-700">{issue??(!ready?'Enter meal demand above first.':'Save before serving. This stays in your browser.')}</p>
+      </>}
+    </div>}
+    {(snapshot||hasActuals) && <details className="rounded-lg border border-emerald-200 bg-white p-3">
+      <summary className="cursor-pointer text-sm font-bold text-emerald-950">Start another lunch</summary>
+      <p className="my-2 text-xs text-slate-700">Keep this review in Past lunches and clear actual counts for a new date.</p>
+      <button type="button" className={quiet} onClick={()=>{archive();setDate('');}}>Archive and start new lunch</button>
+    </details>}
+    {previous.length>0&&<details className="rounded-lg border border-emerald-200 bg-white p-3">
+      <summary className="cursor-pointer text-sm font-bold text-emerald-950">Past lunches ({previous.length})</summary>
+      <ul className="mt-2 divide-y divide-emerald-100">{previous.map((record,i)=><li key={record.snapshot?.date??('older-'+i)} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+        <span>{record.snapshot?dateText(record.snapshot.date):'Older record, no saved forecast'}</span>
+        <button type="button" className={quiet} onClick={()=>download(record)} aria-label={'Download past lunch '+(record.snapshot?.date??('record '+(i+1)))+' CSV'}>Download CSV</button>
+      </li>)}</ul>
+    </details>}
+  </section>;
+}
+
 export function Hostel() {
   const {step} = useParams();
   const {state:navState} = useLocation();
@@ -84,10 +128,13 @@ export function Hostel() {
   const rows = ingredientIds.map(id=>({id, name:names[id], ...planning.stock[id], result:purchaseRow(planned,planning.stock[id])}));
   const issues = rows.filter(x=>!x.result || x.result.shortage>0);
   const wholeCost = rows.every(x=>x.result?.cost != null) ? rows.reduce((sum,x)=>sum+(x.result?.cost ?? 0),0) : null;
-  const results = reviewMetrics(planning.review,ready?forecast:null);
+  const results = reviewMetrics(planning.review,planning.snapshot?.diners??null);
+  function updateCurrent(update: (s:Scenario)=>Scenario) {
+    setDrafts(p=>({...p,[p.mode]:{...p[p.mode],plans:p[p.mode].plans.map((s,i)=>i===p[p.mode].day?update(s):s)}}));
+  }
   function set(patch: Partial<Scenario>) {
     if (patch.capacity!==undefined || patch.confirmed!==undefined || patch.previous!==undefined || patch.buffer!==undefined) patch.deliveryApproved=false;
-    setDrafts(p=>({...p,[p.mode]:{...p[p.mode],plans:p[p.mode].plans.map((s,i)=>i===p[p.mode].day?{...s,...patch}:s)}}));
+    updateCurrent(s=>({...s,...patch}));
   }
   function stock(id: IngredientId, patch: Partial<Stock>, newPortion = false) {
     set({deliveryApproved:false,reviewed:newPortion?false:planning.reviewed,stock:{...planning.stock,[id]:{...planning.stock[id],...patch}}});
@@ -95,18 +142,12 @@ export function Hostel() {
   function chooseDay(day:number) {
     setDrafts(p=>({...p,[p.mode]:{...p[p.mode],day}}));
   }
-  function saveCSV() {
-    const r=planning.review;
-    // Only program-labelled rows and finite numbers; no user-authored text enters the CSV.
-    const data=[
-      ['Field','Value'],['Dataset',planning.sample?'Sample only':'Local planning draft'],['Weekday',day.name],['Forecast lunch diners',ready?forecast:null],
-      ['Planned servings',ready?planned:null],['Served meals',r.served],['Unserved diners (people)',r.short],
-      ['Actual demand (people)',results.actualDemand],['Absolute forecast error (people)',results.absoluteError],
-      ['Edible prep waste (kg)',r.prep],['Unserved cooked waste discarded (kg)',r.unserved],['Plate waste (kg)',r.plate],
-      ['Total edible waste (kg)',results.waste],['Edible waste (kg per 100 served)',results.wastePer100],
-      ['Actual ingredient spend (INR)',r.invoice],['Actual ingredient cost per meal (INR)',results.costPerMeal],['Taste feedback (out of 5)',r.taste],['Ingredients rejected at receiving (kg)',r.rejected],['Planned lunch components actually served (out of 4)',r.components],
-    ].map(pair=>pair.join(',')).join('\r\n');
-    const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='nutriguard-hostel-service-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  function saveCSV(record:LunchRecord = {snapshot:planning.snapshot??null,review:planning.review}) {
+    const data=serviceReviewCSV(record,planning.day,planning.sample);
+    const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;
+    a.download=record.snapshot?'nutriguard-hostel-'+record.snapshot.date+'.csv':'nutriguard-hostel-service-review.csv';
+    a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <div className="bg-linear-to-b from-emerald-50/80 via-white to-rose-50/50">
     <Helmet><title>{steps[active].title} | NutriGuard Hostel</title><meta name="description" content="Plan meals from hostel demand to ingredient orders, cooking batches and service results."/></Helmet>
@@ -155,6 +196,9 @@ export function Hostel() {
               <Metric label="Planned servings" value={fmt(planned)} issue={overflow>0} />
             </CardGrid>
           </>}
+          <SaveBeforeLunch key={drafts.mode+'-'+planning.day} planning={planning} ready={ready}
+            save={date=>{const now=new Date();updateCurrent(s=>saveLunchForecast(s,date,now));}}
+            archive={()=>updateCurrent(startNewLunch)} download={saveCSV}/>
         </Section>}
 
         {active===1 && <Section title="Choose a menu and check the portions" intro="Sample South Indian rotation. Only the selected day's lunch drives this procurement and batch plan.">
@@ -234,6 +278,9 @@ export function Hostel() {
         </Section>}
 
         {active===4 && <Section title="Review the meal, not just the forecast" intro={planning.sample?'Sample service results are filled in so you can see the whole workflow. They are not trial evidence.':'Record actual counts, edible discards, ingredient spend and optional taste feedback.'}>
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-950">
+            {planning.snapshot ? <><b>{dateText(planning.snapshot.date)}</b><span>Saved forecast: {fmt(planning.snapshot.diners,' diners')}</span></> : <><b>No saved forecast</b><Link to="/hostel/demand" className="min-h-11 content-center font-semibold underline">Go to Save before lunch</Link></>}
+          </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <NumberInput label="Meals actually served" value={planning.review.served} onChange={n=>set({review:{...planning.review,served:n}})} integer/>
             <NumberInput label="Diners unable to get a meal" value={planning.review.short} onChange={n=>set({review:{...planning.review,short:n}})} integer/>
@@ -249,7 +296,7 @@ export function Hostel() {
           </div>
           <CardGrid>
             <Metric label="Observed meal demand" value={fmt(results.actualDemand)} note="Served + diners turned away"/>
-            <Metric label="Forecast error" value={fmt(results.absoluteError,' diners')}/>
+            <Metric label="Forecast error" value={planning.snapshot?fmt(results.absoluteError,' diners'):'Not available'} note={planning.snapshot?'Against the saved forecast':'No forecast was saved'}/>
             <Metric label="Edible waste / 100 meals" value={fmt(results.wastePer100,' kg')} note={results.waste!==null?fmt(results.waste,' kg')+' edible waste in total':'Enter all three waste weights'}/>
             <Metric label="Ingredient cost / meal" value={results.costPerMeal===null?'Not calculated':money.format(results.costPerMeal)} />
           </CardGrid>
@@ -257,7 +304,7 @@ export function Hostel() {
           {planning.review.components!==null && planning.review.components<4 && <Notice>Not all planned food components were available. Review missing items alongside waste and shortages.</Notice>}
           {planning.review.rejected!==null && planning.review.rejected>0 && <Notice>Some delivered ingredients were rejected. Record the reason in the kitchen's receiving log; do not count rejected stock as kitchen waste.</Notice>}
           <p className={hint}>Weigh edible discards only. Record peels and bones separately; food still in safe inventory is not waste. Taste feedback is a satisfaction signal, not a nutrition result.</p>
-          <button type="button" className={quiet} onClick={saveCSV}>Download service review CSV</button>
+          <button type="button" className={quiet} onClick={()=>saveCSV()}>Download service review CSV</button>
         </Section>}
       </div>
 
