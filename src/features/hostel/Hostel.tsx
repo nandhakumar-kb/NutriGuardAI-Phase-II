@@ -1,3 +1,4 @@
+import {Weekly} from './Weekly'
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CalendarDays, ChefHat, ClipboardList, CookingPot, Lock, Sprout, Users } from 'lucide-react';
@@ -117,6 +118,7 @@ export function Hostel() {
     try { localStorage.setItem(key,JSON.stringify(drafts)); }
     catch { setCannotSave(true); }
   },[drafts]);
+  if (step === "week") return <Weekly />;
   if (active < 0) return <Navigate to="/hostel" replace/>;
   const current = drafts[drafts.mode];
   const planning = current.plans[current.day];
@@ -157,6 +159,7 @@ export function Hostel() {
         <div className="p-5 sm:p-8">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[0.72rem] font-bold tracking-wide"><ChefHat size={15} aria-hidden="true"/> NUTRIGUARD CAMPUS</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Hostel mess planner</h1>
+          <Link className="mt-3 inline-block rounded-xl bg-white px-4 py-3 font-bold text-emerald-950" to="/hostel/week">Compare weekly lunches →</Link>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-emerald-50 sm:text-base">Plan a lunch service, from student demand and local supply to the last plate.</p>
           <div className="mt-4 flex flex-wrap gap-2" aria-label="Choose a workspace">
             <button className={drafts.mode==='sample'?primary:quiet} type="button" aria-pressed={drafts.mode==='sample'} onClick={()=>setDrafts(p=>({...p,mode:'sample'}))}>Sample hostel</button>
