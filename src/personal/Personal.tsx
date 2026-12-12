@@ -10,29 +10,26 @@ import {
   UserRound,
   MessagesSquare,
 } from 'lucide-react'
-import {
-  foods,
-  allergyOptions,
-  match,
-  ask,
-  rank,
-  search,
-  portion,
-  week,
-  cost,
-} from './engine'
+import { foods, match, ask, rank, search, portion, week, cost } from './engine'
 import type { Food, Nutrients, Reply } from './contract'
 import {
-  readBook,
   empty,
   permitted,
   lookup,
   defaults,
-  storageKey,
   type RecordBook,
   type Preferences,
 } from './userState'
 import './personal.css'
+import { useVault } from './useVault'
+import {
+  VoiceSearch,
+  PhotoReference,
+  DownloadBasket,
+  FoodThumbnail,
+  RecipeCredit,
+} from './FoodTools'
+import { profileForm } from './ProfileForm'
 
 const nutrients: Record<keyof Nutrients, string> = {
   kcal: 'Energy (kcal)',
@@ -50,17 +47,7 @@ const nutrients: Record<keyof Nutrients, string> = {
   vitaminC: 'Vitamin C (mg)',
 }
 const keys = Object.keys(nutrients) as (keyof Nutrients)[]
-const symbols: Record<string, string> = {
-  egg: '🥚',
-  milk: '🥛',
-  peanut: '🥜',
-  lentils: '🫘',
-  rice: '🍚',
-  millet: '🌾',
-  almond: '🌰',
-  chickpeas: '🥣',
-  chia: '🌱',
-}
+import { regions } from './FoodTools'
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack']
 const tabs = {
@@ -75,245 +62,10 @@ const numberText = (n: number | null) =>
   n == null ? '—' : Number(n.toFixed(2)).toString()
 const rupees = (v: number | null) =>
   v == null ? 'Unpriced' : '₹' + v.toFixed(2)
-function profileForm(
-  profile: Preferences,
-  apply: (p: Preferences) => void,
-  reset: () => void,
-) {
-  return (
-    <div className="p-intro">
-      <section className="p-welcome">
-        <img src="/phase-ii/basket.jpg" alt="Fresh produce basket" />
-        <div>
-          <small>YOUR PERSONAL FOOD GUIDE</small>
-          <h1>What goes on your plate?</h1>
-          <p>
-            Compare portions, find foods that fit your preferences and build a
-            week of ideas.
-          </p>
-          {!profile.consent && (
-            <>
-              <button
-                onClick={() =>
-                  apply({
-                    ...defaults,
-                    nickname: 'Kavi',
-                    diet: 'vegetarian',
-                    demo: true,
-                    consent: true,
-                  })
-                }
-              >
-                Try guest demo <ArrowRight />
-              </button>
-              <p>Fictional vegetarian profile · no saving</p>
-            </>
-          )}
-        </div>
-      </section>
-      <form
-        className="p-panel"
-        autoComplete="off"
-        onSubmit={(e) => {
-          e.preventDefault()
-          const data = new FormData(e.currentTarget)
-          const str = (k: string) => String(data.get(k) ?? '').trim()
-          const num = (k: string) => Number(str(k)) || undefined
-          apply({
-            ...profile,
-            consent: true,
-            nickname: str('nickname'),
-            diet: str('diet') as Preferences['diet'],
-            goal: str('goal') as Preferences['goal'],
-            language: str('language') as Preferences['language'],
-            age: num('age'),
-            conditions: str('conditions'),
-            height: num('height'),
-            weight: num('weight'),
-            allergies: data.getAll('allergy').map(String),
-            budget: num('budget'),
-            activity: str('activity'),
-            region: str('region'),
-            demo: false,
-            remember: data.has('remember'),
-          })
-        }}
-      >
-        <h2>
-          {profile.consent ? 'Edit your preferences' : 'Set your preferences'}
-        </h2>
-        <p>
-          For adults exploring food information. Ask a qualified professional
-          about medical diets and allergies.
-        </p>
-        <div className="p-duo">
-          <label>
-            Nickname
-            <input
-              name="nickname"
-              defaultValue={profile.demo ? '' : profile.nickname}
-              placeholder="Optional"
-              maxLength={32}
-            />
-          </label>
-          <label>
-            Age
-            <input
-              type="number"
-              min="1"
-              max="120"
-              name="age"
-              defaultValue={profile.age}
-              placeholder="Optional"
-            />
-          </label>
-          <label>
-            Diet
-            <select name="diet" defaultValue={profile.diet}>
-              <option value="any">No restriction</option>
-              <option value="vegetarian">Vegetarian</option>
-              <option value="vegan">Vegan</option>
-            </select>
-          </label>
-          <label>
-            Goal
-            <select name="goal" defaultValue={profile.goal}>
-              <option value="fibre">More fibre</option>
-              <option value="protein">More protein</option>
-              <option value="energy">More energy</option>
-            </select>
-          </label>
-          <label>
-            Agent language
-            <select name="language" defaultValue={profile.language}>
-              <option value="en">English</option>
-              <option value="ta">தமிழ்</option>
-            </select>
-          </label>
-          <label>
-            Daily budget (₹)
-            <input
-              type="number"
-              step=".01"
-              min=".01"
-              max="100000"
-              name="budget"
-              defaultValue={profile.budget}
-              placeholder="Optional"
-            />
-          </label>
-        </div>
-        <fieldset>
-          <legend>Allergies to exclude</legend>
-          <div className="p-row">
-            {allergyOptions.map((a) => (
-              <label className="p-check" key={a}>
-                <input
-                  name="allergy"
-                  type="checkbox"
-                  value={a}
-                  defaultChecked={profile.allergies.includes(a)}
-                />
-                {a}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <label className="p-check">
-          <input
-            type="checkbox"
-            name="conditions"
-            value="specialist"
-            defaultChecked={!!profile.conditions}
-          />
-          I have a medical condition, am pregnant or need specialist guidance.
-        </label>
-        <p>
-          Specialist needs, age under 18 or an unlisted allergy pause
-          suggestions. Check labels and cross-contact yourself.
-        </p>
-        <details>
-          <summary>Optional notes for your reference</summary>
-          <p>These details do not change the ranking.</p>
-          <div className="p-duo">
-            <label>
-              Height (cm)
-              <input
-                name="height"
-                type="number"
-                min="1"
-                max="300"
-                step=".1"
-                defaultValue={profile.height}
-              />
-            </label>
-            <label>
-              Weight (kg)
-              <input
-                name="weight"
-                type="number"
-                min="1"
-                max="1000"
-                step=".1"
-                defaultValue={profile.weight}
-              />
-            </label>
-            <label>
-              Activity level
-              <input
-                name="activity"
-                maxLength={40}
-                defaultValue={profile.activity}
-              />
-            </label>
-            <label>
-              Regional preference
-              <input
-                name="region"
-                maxLength={40}
-                defaultValue={profile.region}
-              />
-            </label>
-          </div>
-        </details>
-        <label className="p-check">
-          <input
-            required
-            type="checkbox"
-            defaultChecked={profile.consent && !profile.demo}
-          />
-          Use my preferences on this device for food comparisons and planning.
-        </label>
-        <label className="p-check">
-          <input
-            name="remember"
-            type="checkbox"
-            defaultChecked={profile.remember}
-          />
-          Remember on this device
-        </label>
-        <p>
-          Saving keeps your profile, history, favourites, prices and plan in
-          unencrypted browser storage. Avoid shared devices. Chat stays in
-          memory. Updating preferences clears chat and removes excluded entries.
-        </p>
-        <div className="p-row">
-          <button className="p-primary" type="submit">
-            {profile.consent ? 'Save preferences' : 'Start exploring'}
-          </button>
-          <button type="button" onClick={reset}>
-            Delete local data
-          </button>
-        </div>
-      </form>
-    </div>
-  )
-}
-
 function source(f: Food) {
   return (
     <p>
-      {/^https:\/\//.test(f.source) ? (
+      {f.source.startsWith('https://') ? (
         <a href={f.source} target="_blank" rel="noreferrer">
           Source for {f.name} ↗
         </a>
@@ -372,10 +124,17 @@ function table(a: Food, g: number, b?: Food, h = 100) {
   )
 }
 export default function Personal() {
-  const [book, setBook] = useState<RecordBook | null>(readBook)
   const [page, setPage] = useState<Page>('Explore')
   const [dark, toggle] = useState(false)
   const [notice, message] = useState('')
+  const { book, setBook, lockPanel, lockButton, erase } = useVault(message)
+  const [region, setRegion] = useState('')
+  const [size, setSize] = useState(12)
+  const [variant, setVariant] = useState('')
+  const [priceFilter, setPriceFilter] = useState('')
+  const [eligibleOnly, setEligibleOnly] = useState(false)
+  const [custom, setCustom] = useState(['100', '100'])
+  const [arbitrary, setArbitrary] = useState(false)
   const [query, setQuery] = useState('')
   const [cat, category] = useState('')
   const [onlySaved, filter] = useState(false)
@@ -403,20 +162,35 @@ export default function Personal() {
       ? numberText(vals.reduce<number>((sum, v) => sum + v!, 0))
       : '—'
   }
+  function resetFilters() {
+    setQuery('')
+    category('')
+    minimum('')
+    filter(false)
+    setRegion('')
+    setVariant('')
+    setSize(12)
+    setEligibleOnly(false)
+  }
   useEffect(() => {
-    if (!book || book.profile.demo) return
-    try {
-      if (book.profile.remember)
-        localStorage.setItem(storageKey, JSON.stringify(book))
-      else localStorage.removeItem(storageKey)
-    } catch {
-      message(
-        'Storage unavailable. Check browser settings to manage saved data.',
-      )
+    if (!book) {
+      clear()
+      resetFilters()
+      choose(['apple', 'banana'])
+      setGrams('100')
+      setCustom(['100', '100'])
+      setArbitrary(false)
+      setPriceFilter('')
+      setPage('Explore')
+      setDay((new Date().getDay() + 6) % 7)
     }
-  }, [book])
+  }, [!!book])
+  useEffect(() => {
+    setSize(12)
+  }, [cat, query, region, variant, onlySaved, eligibleOnly, fibre])
   function go(next: Page) {
     setPage(next)
+    setPriceFilter('')
     message('')
     window.scrollTo(0, 0)
   }
@@ -436,10 +210,7 @@ export default function Personal() {
       }),
     )
     clear()
-    setQuery('')
-    category('')
-    minimum('')
-    filter(false)
+    resetFilters()
     go('Explore')
   }
   function reset() {
@@ -449,26 +220,13 @@ export default function Personal() {
       )
     )
       return
-    setBook(null)
-    clear()
-    setQuery('')
-    filter(false)
-    category('')
-    minimum('')
-    choose(['apple', 'banana'])
-    setGrams('100')
-    go('Explore')
-    try {
-      localStorage.removeItem(storageKey)
-      message('Personal data deleted.')
-    } catch {
-      message('Unable to clear saved data. Clear site storage in your browser.')
-    }
+    erase()
   }
   function send(q: string) {
     if (!q.trim()) return
     const reply = ask(q, p, {
       previous: turns[0]?.foods.map((f) => f.id),
+      focus: turns[0]?.focus,
       plan: active.map((s) => s.id),
       progress: active.length,
     })
@@ -483,11 +241,19 @@ export default function Personal() {
   ).filter(
     (f) =>
       (!cat || f.category === cat) &&
+      (!region || (region === 'any' ? f.recipe : f.region === region)) &&
+      (!variant || f.variant === variant) &&
+      (!eligibleOnly || allowed.has(f.id)) &&
       (!onlySaved || saved.includes(f.id)) &&
       (!fibre || (f.fibre != null && f.fibre >= Number(fibre))),
   )
   const a = lookup(pair[0])!,
     b = lookup(pair[1])!
+  const weight = (f: Food, i: number) =>
+    arbitrary ? Number(custom[i]) : Number(grams) || f.serving
+  const weightsOk = [a, b].every(
+    (f, i) => weight(f, i) > 0 && weight(f, i) <= 5000,
+  )
   const goals = p.goal === 'energy' ? 'kcal' : p.goal
   const basket = foods
     .map((food) => ({
@@ -500,6 +266,7 @@ export default function Personal() {
   const prices = basket.map((row) => cost(row.food, p, row.weight))
   const prompts = [
     'Compare apple and banana',
+    'Compare idli and dosa for protein',
     'Why?',
     'Create a weekly meal plan',
     'ஆப்பிள் வாழைப்பழம் ஒப்பிடு',
@@ -507,18 +274,22 @@ export default function Personal() {
   return (
     <div className={'personal' + (dark ? ' p-dark' : '')}>
       <div className="p-container">
+        {lockPanel}
         <header className="p-between">
           <strong>
             {p.demo
               ? 'Kavi · Fictional guest'
               : p.remember
-                ? 'Saved on this device'
+                ? 'Personal guide · Private'
                 : 'Personal guide · This visit only'}
           </strong>
-          <button onClick={() => toggle(!dark)}>
-            {dark ? <Sun /> : <Moon />}
-            {dark ? 'Light' : 'Dark'}
-          </button>
+          <div className="p-row">
+            {lockButton}
+            <button onClick={() => toggle(!dark)}>
+              {dark ? <Sun /> : <Moon />}
+              {dark ? 'Light' : 'Dark'}
+            </button>
+          </div>
         </header>
         {book && (
           <nav aria-label="Personal guide">
@@ -559,8 +330,10 @@ export default function Personal() {
                       </small>
                       <h1>Hello, {p.nickname || 'friend'}</h1>
                       <p>
-                        Find foods by {p.goal} per 100 g. Check preparation and
-                        allergens before eating.
+                        Compare {p.goal} per 100 g.{' '}
+                        {p.region && (
+                          <>{p.region} preference for weekly ideas.</>
+                        )}
                       </p>
                       <button onClick={() => go('Agent')}>
                         Ask NutriGuard <ArrowRight />
@@ -579,7 +352,7 @@ export default function Personal() {
                         <b>{active.length}/28</b>
                       </span>
                       <span>
-                        Week · {basket.length} foods
+                        Week · {basket.length} {basket.length === 1 ? 'food' : 'foods'}
                         <br />
                         {days[day]} · {dayTotal('kcal')} kcal ·{' '}
                         {dayTotal('protein')} g protein
@@ -594,7 +367,8 @@ export default function Personal() {
                         Search foods
                         <input
                           type="search"
-                          placeholder="Apple, வாழைப்பழம்…"
+                          placeholder="Idli, apple, வாழைப்பழம்…"
+                          maxLength={100}
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
                         />
@@ -631,11 +405,74 @@ export default function Personal() {
                         <Heart /> Saved ({saved.length})
                       </button>
                     </div>
+                    <div className="p-tools">
+                      <label>
+                        Region
+                        <select
+                          value={region}
+                          onChange={(e) => setRegion(e.target.value)}
+                        >
+                          <option value="">All foods</option>
+                          <option value="any">Indian dishes</option>
+                          {regions.map((r) => (
+                            <option key={r}>{r}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Preparation
+                        <select
+                          value={variant}
+                          onChange={(e) => setVariant(e.target.value)}
+                        >
+                          <option value="">Any</option>
+                          <option value="home">Home</option>
+                          <option value="restaurant">Restaurant</option>
+                          <option value="dhaba">Dhaba</option>
+                        </select>
+                      </label>
+                      <button
+                        aria-pressed={eligibleOnly}
+                        onClick={() => setEligibleOnly(!eligibleOnly)}
+                      >
+                        Matches only
+                      </button>
+                      {(query ||
+                        region ||
+                        cat ||
+                        variant ||
+                        onlySaved ||
+                        eligibleOnly ||
+                        fibre) && (
+                        <button onClick={resetFilters}>Clear filters</button>
+                      )}
+                      <VoiceSearch
+                        language={p.language}
+                        onTranscript={(value) => {
+                          resetFilters()
+                          setQuery(value)
+                        }}
+                      />
+                    </div>
+                    {(region || variant || query) && (
+                      <p>
+                        Indian recipes have energy, protein, carbohydrate and
+                        fat estimates. Fibre and allergen details are
+                        unavailable. Match status follows your saved goal.
+                      </p>
+                    )}
+                    <PhotoReference />
                     {!!recent.length && (
                       <div className="p-row">
                         Recent{' '}
                         {recent.map((id) => (
-                          <button key={id} onClick={() => setQuery(id)}>
+                          <button
+                            key={id}
+                            onClick={() => {
+                              resetFilters()
+                              setQuery(lookup(id)?.name.split(' · ')[0] ?? id)
+                            }}
+                          >
                             {lookup(id)?.name}
                           </button>
                         ))}
@@ -645,10 +482,13 @@ export default function Personal() {
                       </div>
                     )}
                   </div>
-                  <h2 aria-live="polite">
-                    {results.length} foods ·{' '}
-                    {query ? 'Search results' : 'By goal, then exclusions'}
-                  </h2>
+                  <div className="p-between">
+                    <h2 aria-live="polite">
+                      {results.length} {results.length === 1 ? 'food' : 'foods'} ·{' '}
+                      {query ? 'Search results' : 'By goal, then exclusions'}
+                    </h2>
+                    <small>Examples per serving · ranking per 100 g</small>
+                  </div>
                   {!results.length && (
                     <p>
                       Nothing found. Try a different spelling or clear your
@@ -656,20 +496,17 @@ export default function Personal() {
                     </p>
                   )}
                   <div className="p-cards">
-                    {results.map((f) => {
+                    {results.slice(0, size).map((f) => {
                       const m = match(f, p),
                         fav = saved.includes(f.id),
                         n = portion(f, f.serving)
                       return (
                         <article className="p-panel" key={f.id}>
                           <div className="p-between">
-                            {symbols[f.id] ? (
-                              <span className="p-food" aria-hidden="true">
-                                {symbols[f.id]}
-                              </span>
-                            ) : (
-                              <img className="p-food" alt="" src={f.image} />
-                            )}
+                            <FoodThumbnail food={f} />
+                            <div className="p-tag">
+                              {f.recipe ? f.region : 'Single food'}
+                            </div>
                             <button
                               aria-label={'Save ' + f.name}
                               aria-pressed={fav}
@@ -703,8 +540,17 @@ export default function Personal() {
                               onClick={() => {
                                 choose([
                                   f.id,
-                                  pair[0] === f.id ? pair[1] : pair[0],
+                                  foods.find(
+                                    (other) =>
+                                      f.recipe &&
+                                      other.id !== f.id &&
+                                      other.name.split(' · ')[0] ===
+                                        f.name.split(' · ')[0],
+                                  )?.id ??
+                                    (pair[0] === f.id ? pair[1] : pair[0]),
                                 ])
+                                setArbitrary(false)
+                                setGrams('100')
                                 go('Compare')
                               }}
                             >
@@ -725,7 +571,9 @@ export default function Personal() {
                             <summary>Nutrition & source</summary>
                             <p>
                               {f.diet} · Listed allergens:{' '}
-                              {f.allergens.join(', ') || 'None listed'}
+                              {f.recipe
+                                ? 'Unknown. Check the exact recipe.'
+                                : f.allergens.join(', ') || 'None listed'}
                             </p>
                             {table(f, f.serving)}
                             {source(f)}
@@ -734,6 +582,12 @@ export default function Personal() {
                       )
                     })}
                   </div>
+                  {results.length > size && (
+                    <button onClick={() => setSize(size + 12)}>
+                      See {Math.min(12, results.length - size)} more · {size} of{' '}
+                      {results.length}
+                    </button>
+                  )}
                 </>
               )}
               {page === 'Compare' && (
@@ -742,24 +596,30 @@ export default function Personal() {
                   <label>
                     Portion basis
                     <select
-                      value={grams}
-                      onChange={(e) => setGrams(e.target.value)}
+                      value={arbitrary ? 'custom' : grams}
+                      onChange={(e) => {
+                        setArbitrary(e.target.value === 'custom')
+                        if (e.target.value !== 'custom')
+                          setGrams(e.target.value)
+                      }}
                     >
                       <option value="100">100 g each</option>
                       <option value="50">50 g each</option>
                       <option value="0">Example servings</option>
+                      <option value="custom">My portions</option>
                     </select>
                   </label>
                   <div className="p-duo">
                     {[a, b].map((f, i) => {
                       const m = match(f, p),
-                        n = portion(f, Number(grams) || f.serving)[goals]
+                        n = weightsOk ? portion(f, weight(f, i))[goals] : null
                       const other = i ? a : b,
-                        val = portion(other, Number(grams) || other.serving)[
-                          goals
-                        ]
+                        val = weightsOk
+                          ? portion(other, weight(other, 1 - i))[goals]
+                          : null
                       return (
-                        <div key={i}>
+                        <div key={i} className="p-comp">
+                          <FoodThumbnail food={f} />
                           <label>
                             Food {i ? 'B' : 'A'}
                             <select
@@ -779,6 +639,25 @@ export default function Personal() {
                               ))}
                             </select>
                           </label>
+                          {arbitrary && (
+                            <label>
+                              Grams {i ? 'B' : 'A'}
+                              <input
+                                type="number"
+                                min=".1"
+                                max="5000"
+                                step="any"
+                                value={custom[i]}
+                                onChange={(e) =>
+                                  setCustom(
+                                    custom.map((g, j) =>
+                                      j === i ? e.target.value : g,
+                                    ),
+                                  )
+                                }
+                              />
+                            </label>
+                          )}
                           <p>
                             {f.form} · {nutrients[goals]} {numberText(n)}
                           </p>
@@ -806,11 +685,12 @@ export default function Personal() {
                     more energy or sugar. Check the row differences and serving
                     weights.
                   </p>
-                  {table(
-                    a,
-                    Number(grams) || a.serving,
-                    b,
-                    Number(grams) || b.serving,
+                  {weightsOk ? (
+                    table(a, weight(a, 0), b, weight(b, 1))
+                  ) : (
+                    <p role="alert">
+                      Enter two positive portions up to 5,000 g.
+                    </p>
                   )}
                 </section>
               )}
@@ -821,7 +701,10 @@ export default function Personal() {
                     <p>
                       Choose one component per meal. This is a list of ideas,
                       not a complete diet. Check allergens and portions before
-                      use.
+                      use.{' '}
+                      {p.region && (
+                        <>Preference · {p.region}. Other foods can fill gaps.</>
+                      )}
                     </p>
                     <details open={!!p.budget}>
                       <summary>My prices · ₹ per kg as eaten</summary>
@@ -858,9 +741,28 @@ export default function Personal() {
                           )
                         }}
                       >
+                        <label>
+                          Find a price field
+                          <input
+                            type="search"
+                            value={priceFilter}
+                            placeholder="Search by name"
+                            onChange={(e) => setPriceFilter(e.target.value)}
+                          />
+                        </label>
                         <div className="p-prices">
                           {foods.map((f) => (
-                            <label key={f.id}>
+                            <label
+                              key={f.id}
+                              style={
+                                priceFilter &&
+                                !(f.name + ' ' + f.tamil)
+                                  .toLowerCase()
+                                  .includes(priceFilter.trim().toLowerCase())
+                                  ? { display: 'none' }
+                                  : undefined
+                              }
+                            >
                               {f.name} · {f.form}
                               <input
                                 type="number"
@@ -1024,6 +926,15 @@ export default function Personal() {
                       Edible weights as listed. Cooked amounts need conversion
                       before buying raw ingredients.
                     </p>
+                    {basket.length > 0 && (
+                      <>
+                        <DownloadBasket basket={basket} prices={prices} />
+                        <p>
+                          Search links share the food name with Google Shopping.
+                          No live price or availability check.
+                        </p>
+                      </>
+                    )}
                     {basket.map(({ food, weight }, i) => (
                       <div className="p-between" key={food.id}>
                         <span>
@@ -1110,7 +1021,15 @@ export default function Personal() {
                           <summary>Tools & evidence</summary>
                           <p>{t.events.join(' → ')}</p>
                           {t.sources.map((s) => (
-                            <p key={s}>{s}</p>
+                            <p key={s}>
+                              {s.startsWith('https://') ? (
+                                <a href={s} target="_blank" rel="noreferrer">
+                                  {s}
+                                </a>
+                              ) : (
+                                s
+                              )}
+                            </p>
                           ))}
                         </details>
                         {!i && (
@@ -1137,6 +1056,7 @@ export default function Personal() {
                 Missing values appear as —. Never use the ranking to determine
                 allergy safety.
               </p>
+              <RecipeCredit />
             </>
           )}
         </div>
