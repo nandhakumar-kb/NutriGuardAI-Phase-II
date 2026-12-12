@@ -1,0 +1,385 @@
+.personal {
+  --bg: #f5f9f6;
+  --paper: white;
+  --ink: #103d32;
+  --muted: #52645d;
+  --accent: #00664f;
+  --line: #cbdfd7;
+  --mint: #e1f7ed;
+  --edge: #718d82;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  padding: 18px 16px 100px;
+}
+.personal.p-dark {
+  --bg: #091f1c;
+  --paper: #12342e;
+  --ink: #f5fffa;
+  --muted: #bbd6cc;
+  --accent: #87f4cc;
+  --line: #335a50;
+  --mint: #1c4a40;
+  --edge: #8cb6a5;
+  color-scheme: dark;
+}
+.personal * {
+  min-width: 0;
+}
+.personal .p-container {
+  max-width: 1120px;
+  margin: auto;
+}
+.personal :is(.p-stage, .p-container, .p-panel, .p-turn) {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.personal :is(.p-row, .p-between, .p-hero, .p-summary, .p-meal, .p-meal form) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.personal :is(.p-meal, .p-meal form, form.p-row) {
+  align-items: end;
+}
+.personal .p-meal label {
+  flex: auto;
+}
+.personal .p-meal form {
+  flex: 0 1 185px;
+  flex-wrap: nowrap;
+}
+.personal :is(.p-between, .p-hero) {
+  justify-content: space-between;
+}
+.personal :is(.p-panel, .p-welcome, .p-hero) {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  padding: clamp(16px, 2.2vw, 28px);
+}
+.personal :is(.p-intro, .p-duo, .p-cards, .p-filters, .p-prices) {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.personal .p-intro {
+  grid-template-columns: 2fr 3fr;
+}
+.personal .p-duo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.personal .p-cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.personal .p-prices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: end;
+  margin-block: 16px;
+}
+.personal .p-filters {
+  grid-template-columns: 2fr 1fr 1fr auto;
+  align-items: end;
+}
+.personal :is(.p-hero, .p-welcome) {
+  background: linear-gradient(113deg, #103d32, #006851);
+  color: white;
+  border: none;
+}
+.personal :is(.p-hero, .p-welcome) p {
+  color: #d9f7e9;
+  margin-block: 10px;
+}
+.personal .p-welcome {
+  padding: 0;
+  overflow: hidden;
+}
+.personal .p-welcome img {
+  width: 100%;
+  height: clamp(140px, 23vw, 320px);
+  object-fit: cover;
+}
+.personal .p-welcome div {
+  padding: clamp(18px, 3vw, 36px);
+}
+.personal :is(.p-welcome, .p-hero) small {
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: #b9edd9;
+}
+.personal h1 {
+  font-size: clamp(26px, 3.6vw, 46px);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.personal h2,
+.personal h3 {
+  font-size: 23px;
+  line-height: 1.18;
+  font-weight: 700;
+}
+.personal p,
+.personal small,
+.personal caption {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.personal a,
+.personal summary {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.personal summary {
+  padding: 10px 0;
+}
+.personal .p-food {
+  width: 86px;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 22px;
+  background: var(--mint);
+  display: grid;
+  place-items: center;
+  font-size: 46px;
+}
+.personal :is(.p-match, .p-warn, .p-turn) {
+  background: var(--mint);
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px;
+}
+.personal .p-warn {
+  background: #fff0d6;
+  color: #734205;
+}
+.personal .p-turn {
+  margin-top: 12px;
+  white-space: pre-line;
+}
+.personal :is(label, legend) {
+  font-size: 14px;
+  display: block;
+  font-weight: 650;
+}
+.personal fieldset {
+  border: none;
+}
+.personal .p-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.personal input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #08765b;
+}
+.personal :is(input:not([type='checkbox']), select, button) {
+  min-height: 44px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 8px 11px;
+  color: var(--ink);
+}
+.personal :is(input:not([type='checkbox']), select) {
+  width: 100%;
+  font-weight: 400;
+  font-size: 16px;
+  margin-top: 4px;
+  text-overflow: ellipsis;
+}
+.personal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    transform 0.16s;
+}
+.personal button svg {
+  width: 19px;
+  height: 19px;
+}
+.personal button:hover {
+  background: var(--mint);
+}
+.personal button:active {
+  transform: scale(0.975);
+}
+.personal
+  :is(
+    button.p-primary,
+    button[aria-current='page'],
+    button[aria-pressed='true']
+  ) {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+.personal :focus-visible {
+  outline: 3px solid #4283e8;
+  outline-offset: 2px;
+}
+.personal nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 16px;
+  padding: 5px;
+}
+.personal nav button {
+  border: none;
+}
+.personal button.p-summary {
+  color: white;
+  text-align: left;
+  border-color: #ffffff73;
+  background: #ffffff14;
+  font-size: 14px;
+}
+.personal .p-ring {
+  border-radius: 100%;
+  padding: 6px;
+  animation: pRing 0.65s ease-out;
+}
+.personal .p-ring b {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #103d32;
+}
+.personal .p-bar {
+  background: var(--mint);
+  height: 12px;
+  border-radius: 10px;
+  margin-block: 10px;
+}
+.personal .p-bar span {
+  display: block;
+  border-radius: inherit;
+  background: var(--accent);
+  height: 100%;
+  animation: pScale 0.6s ease-out;
+  transform-origin: left;
+}
+.personal table {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.personal tr:nth-child(odd) {
+  background: var(--mint);
+}
+.personal :is(th, td) {
+  padding: 9px 5px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.personal th:first-child {
+  text-align: left;
+  width: 33%;
+}
+.personal caption {
+  text-align: left;
+  padding-block: 8px;
+}
+.personal .p-panel {
+  transition: box-shadow 0.24s;
+}
+.personal article.p-panel:hover {
+  box-shadow: 0 9px 22px #0b442b13;
+}
+.personal .p-stage,
+.personal details[open] > :not(summary) {
+  animation: pEnter 0.31s ease-out;
+}
+.personal [role='status']:empty {
+  display: none;
+}
+@keyframes pEnter {
+  from {
+    transform: translateY(6px);
+    opacity: 0.3;
+  }
+}
+@keyframes pRing {
+  from {
+    transform: rotate(-12deg);
+    opacity: 0.6;
+  }
+}
+@keyframes pScale {
+  from {
+    transform: scaleX(0.01);
+  }
+}
+@media (max-width: 780px) {
+  .personal .p-intro {
+    grid-template-columns: 1fr;
+  }
+  .personal .p-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .personal .p-filters label:first-child {
+    grid-column: span 2;
+  }
+  .personal nav button {
+    flex-direction: column;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .personal .p-welcome img {
+    height: 126px;
+  }
+  .personal .p-meal form {
+    flex-basis: 100%;
+  }
+  .personal .p-summary {
+    width: 100%;
+  }
+  .personal :is(.p-duo, .p-filters) {
+    gap: 9px;
+  }
+  .personal table {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 780px) {
+  .personal nav button {
+    padding: 6px 0;
+    white-space: nowrap;
+    font-size: clamp(10px, 3vw, 12px);
+    border: none;
+  }
+  .personal nav {
+    gap: 0;
+    padding: 3px;
+  }
+}
