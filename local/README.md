@@ -1,4 +1,4 @@
-# NutriGuardAI v4 • private review build
+# NutriGuardAI v5 • private review build
 
 Use Node 24, npm and Python 3.12 with SQLite JSON support. From the repository root run the following commands. No keys, model download, database account or paid service are required.
 
@@ -27,8 +27,16 @@ This is a loopback preview. No account service, authentication or public write e
 
 GET /api/foods returns version and foods. Optional exact filters id and category may be combined, e.g. /api/foods?id=apple. No match returns an empty array. Invalid filters return 400, unknown API paths 404. No write method is supported. The personal UI uses the same source compiled into JavaScript and does not call this API. Keep raw records and the lockfile under version control. To restore the public catalogue, stop the server and regenerate the SQLite file from that revision. Compare output with the test script. No profile backup is collected.
 
-The browser holds one optional RecordBook under nutriguard.personal.v4. Its profile includes consent, preferences and price dates. Saved and recent arrays reference catalogue IDs. The week has 28 nullable {id, grams} slots. Shopping quantities, matches and explanations are derived. Chat, tool events and feedback stay in component memory. Opt-in storage is unencrypted. Avoid shared browsers, clear personal data in Profile, and close other tabs before deletion. The scanner, existing shop and group records have separate data boundaries. Opening external references and loading the existing font stylesheet can contact third parties.
+The browser holds one optional RecordBook under nutriguard.personal.v5. Its profile includes consent, preferences and price dates. Saved and recent arrays reference catalogue IDs. The week has 28 nullable {id, grams} slots. Shopping quantities, matches and explanations are derived. Chat, tool events and feedback stay in component memory. Session-only is the default. Opt-in saving uses AES-256-GCM with a fresh nonce per write. PBKDF2-SHA256 uses a random 16-byte salt, 600,000 iterations and a user passphrase (minimum 12 characters). The key is non-exportable and held in memory. There is no recovery. An earlier plaintext v4 record is flagged for optional explicit deletion and never imported. The vault is limited to this personal module. It cannot protect an unlocked browser from another person or code already running in it. Avoid shared browsers, clear personal data in Profile, and close other tabs before deletion. The scanner, existing shop and group records have separate data boundaries. Google font requests have been removed. External links and opt-in browser voice recognition may contact third parties. Typed search needs neither.
 
 ## Version history
 
-Phase I handles packaged labels. Draft #3 adds dated forecasts, #4 links lunch comparison with supplies, #5 adds the price constraint. This branch adds personal tools, a separate optional local catalogue and verification. All upstream reviews still apply.
+Phase I handles packaged labels. Draft #3 adds dated forecasts, #4 links lunch comparison with supplies, #5 adds the price constraint. Draft #6 added the personal workspace. This version adds regional records, bilingual follow-ups, encrypted opt-in memory and offline checks. All upstream reviews still apply.
+
+## Food provenance
+
+The 128 Indian records represent 63 dishes. Adapted from S. Verma, [Katori Indian food nutrition dataset](https://getkatori.com/data), version 2026.11.17, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Git blob 4f111ac863f4b0777134a34a507880e989e1449e. Retained per-100 g energy and three macronutrients and source serving mass. Region, meal group, Tamil aliases and diet labels are project annotations. These recipe estimates vary by preparation. Other nutrients are unknown. Mixed dishes are excluded with any declared allergy. Sixteen individual foods use rounded USDA SR Legacy values checked through published mirrors. This is an educational tool. No output certifies allergy or medical suitability.
+
+## Additional checks
+
+Run python scripts/private_flow.py against the local production server on port 4190 with Python Playwright and Chromium. This tests encrypted persistence, lock, offline reload after installation, cross-tab invalidation and deletion. The idle test uses a simulated clock. Run python scripts/measure_personal.py for raw local rendering observations. Set CHROMIUM to an existing executable if required. The static cache covers the app shell and Phase II images. A first ever visit still needs the server. Close the previous app tabs and reopen when switching builds. The local API and external services are outside the offline claim.

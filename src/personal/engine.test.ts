@@ -99,6 +99,10 @@ describe('v5 regional and conversational tools', () => {
     for (const q of [
       'compare 100 g rice and 50 g millet',
       '1 cup rice',
+      'restaurant idli',
+      'idli restaurant',
+      'compare plain rice and brown rice',
+      'oat milk',
       '-2g apple',
       '0 g banana',
       '3 kg rice',

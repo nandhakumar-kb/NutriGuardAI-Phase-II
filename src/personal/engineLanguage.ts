@@ -78,7 +78,8 @@ export function resolver(items: Food[]) {
   return (query: string) => {
     const tokens = query.split(' ');
     const out: Food[] = [];
-    let ambiguous = false;
+    // Do not strip an unsupported cultivar or preparation from a known ingredient.
+    let ambiguous = /\b(?:brown|red|black|wild|uncooked|raw|fried|basmati|parboiled) rice\b|பழுப்பு அரிசி|\b(?:almond|oat|soy|coconut|skim|skimmed) milk\b/.test(query);
 
     for (let i = 0; i < tokens.length;) {
       let width = Math.min(longest, tokens.length - i);
@@ -95,6 +96,8 @@ export function resolver(items: Food[]) {
         if (!out.includes(item)) out.push(item);
         break;
       }
+      if (!width && ['restaurant', 'home', 'dhaba', 'உணவகம்', 'தாபா', 'வீடு'].includes(tokens[i]))
+        ambiguous = true;
       i += width || 1;
     }
     return { out, ambiguous };
