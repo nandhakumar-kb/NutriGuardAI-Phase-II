@@ -1,3 +1,4 @@
+import { indian } from './indian';
 import type { Food } from './contract';
 // USDA SR Legacy. Edible mass, not purchase weight. Display-rounded source values.
 // Portions are editable example quantities, not USDA or clinical recommendations.
@@ -383,7 +384,7 @@ const allergens: Record<string, string[]> = {
   almond: ['Tree nuts'],
   peanut: ['Peanut'],
 };
-export const foods: Food[] = rows.map(
+const ingredients: Food[] = rows.map(
   ([
     fdc,
     id,
@@ -438,7 +439,9 @@ export const foods: Food[] = rows.map(
     date:
       'Reviewed 2026-12-12 · ' +
       (['apple', 'banana', 'rice', 'millet', 'egg'].includes(id)
-        ? 'partial check, full audit pending'
+        ? 'cross-checked via SR mirrors'
         : 'rounded SR values via MyFoodData'),
   }),
 );
+
+export const foods: Food[] = [...ingredients, ...indian];

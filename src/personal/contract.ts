@@ -6,6 +6,7 @@ export type Profile = {
   language: 'en' | 'ta';
   age?: number;
   conditions?: string;
+  region?: string;
   budget?: number;
   prices?: Record<string, number>; // ₹/kg of edible food as listed
 };
@@ -25,6 +26,10 @@ export type Nutrients = {
   vitaminC: number | null;
 };
 export type Food = Nutrients & {
+  recipe?: boolean;
+  region?: string;
+  meal?: 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'drink';
+  variant?: 'home' | 'restaurant' | 'dhaba';
   id: string;
   name: string;
   tamil: string;
@@ -39,8 +44,16 @@ export type Food = Nutrients & {
   date: string;
 };
 export type Match = { food: Food; allowed: boolean; reason: string; value: number | null };
-export type Reply = { intent: string; text: string; foods: Food[]; events: string[]; sources: string[] };
-export type Session = { previous?: string[]; plan?: string[]; progress?: number };
+export type Focus = { nutrient: keyof Nutrients; grams: number };
+export type Reply = {
+  focus?: Focus;
+  intent: string;
+  text: string;
+  foods: Food[];
+  events: string[];
+  sources: string[];
+};
+export type Session = { focus?: Focus; previous?: string[]; plan?: string[]; progress?: number };
 // engine.ts re-exports all these types; exports foods:Food[], allergyOptions:string[],
 // search(query:string):Food[], match(food:Food,p:Profile):Match, rank(p:Profile):Match[] (allowed only),
 // portion(food:Food, grams:number):Nutrients, ask(query:string,p:Profile,session?:Session):Reply,
