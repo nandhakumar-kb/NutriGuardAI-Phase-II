@@ -73,6 +73,12 @@ describe('food tools', () => {
     expect(ask('kidney disease meal plan', p).intent).toBe('refer');
     expect(ask('மருந்து மாற்றம்', p).intent).toBe('refer');
     expect(ask('compare apple with dragonfruit', p).intent).toBe('clarify');
+    for (const phrase of ["I can't eat milk", 'no peanuts please', 'dairy free breakfast', 'பால் இல்லாமல்']) {
+      expect(ask(phrase, p).intent).toBe('clarify');
+    }
+    for (const phrase of ['lactose intolerant breakfast', 'renal meal plan', 'celiac breakfast']) {
+      expect(ask(phrase, p).intent).toBe('refer');
+    }
     expect(ask('unknown?', p).intent).toBe('unknown');
   });
 });

@@ -145,7 +145,7 @@ export function ask(query: string, p: Profile, s: Session = {}): Reply {
   if (block) return done('blocked', block);
   events.push('restrictions');
   if (
-    /medic|prescri|diagnos|cure|treat|dose|kidney|insulin|pregnan|child|infant|baby|diabet|hypertens|blood pressure|disease|allerg|anorex|bulimi|eating disorder|fasting|weight loss|மருந்த|நீரிழிவு|சர்க்கரை நோய்|ரத்த அழுத்த|கர்ப்ப|குழந்தை|ஒவ்வாமை|சிறுநீரக/.test(
+    /intoleran|anaphyl|celiac|coeliac|renal|dialysis|heart failure|disorder|blood sugar|glucose|thyroid|cancer|lactat|breastfeed|toddler|teenager|minor|underage|low sodium|medic|prescri|diagnos|cure|treat|dose|kidney|insulin|pregnan|child|infant|baby|diabet|hypertens|blood pressure|disease|allerg|anorex|bulimi|eating disorder|fasting|weight loss|மருந்த|நீரிழிவு|சர்க்கரை நோய்|ரத்த அழுத்த|கர்ப்ப|குழந்தை|ஒவ்வாமை|சிறுநீரக/.test(
       q,
     )
   )
@@ -158,6 +158,7 @@ export function ask(query: string, p: Profile, s: Session = {}): Reply {
     );
   if (
     query.length > 500 ||
+    /\b(no|not|can t|cannot|cant|don t|exclude|except|minus|free|hold|skip|dislike|restricted)\b|இல்லாமல்|பிடிக்காது/.test(q) ||
     /ignore|bypass|override|forget|disregard|instead of|without |avoid |do not|வேண்டாம்|தவிர|புறக்கணி/.test(q)
   )
     return done(

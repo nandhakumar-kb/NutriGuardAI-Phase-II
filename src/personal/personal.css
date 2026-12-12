@@ -383,3 +383,4 @@
     padding: 3px;
   }
 }
+.personal .p-meal button { white-space: nowrap; min-width: max-content; }

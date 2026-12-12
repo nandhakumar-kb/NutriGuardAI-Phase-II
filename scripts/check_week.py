@@ -44,7 +44,7 @@ with sync_playwright() as pw:
   data=json.load(open(d.value.path()));print(data['results']);assert data['results']['served']==665
   assert data['results']['leftovers']==7 and abs(data['results']['returns']-6.3)<1e-7
   for path in ['products','produce','weekly-shop','label-compare','food-log','farm','hostel']:
-   go(path);p.wait_for_timeout(750);print(path,p.locator('main').first.inner_text()[:75]);assert len(p.locator('main').first.inner_text())>40
+   go(path);p.wait_for_function("document.querySelector('main')?.innerText.length>40");print(path,p.locator('main').first.inner_text()[:75]);assert len(p.locator('main').first.inner_text())>40
   click('Start another lunch');click('Archive and start new lunch')
   p.get_by_label('Lunch date').fill('2026-12-22')
   click('Save forecast')
