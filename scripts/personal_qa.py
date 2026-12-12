@@ -24,6 +24,8 @@ def test(browser, width):
     record = results['widths'][width] = {'passed': [], 'failed': [], 'skipped': [], 'timing_ms': {}, 'exceptions': [], 'console_errors': [], 'external_requests': [], 'violations': {}}
     p = browser.new_page(viewport={'width': width, 'height': 900}, service_workers='block',
                          reduced_motion='reduce' if width > 1000 else 'no-preference')
+    if os.getenv('AXE_PATH'):
+        p.add_init_script(path=os.environ['AXE_PATH'])
     p.set_default_timeout(11000)
     denied_voice = []
     def handle_dialog(d):
@@ -84,9 +86,7 @@ def test(browser, width):
             main.locator('article').first.evaluate("a=>window.scrollTo({top:a.getBoundingClientRect().top+scrollY-240,behavior:'instant'})")
         p.screenshot(path=SCREENS / f'{width}-{view}.png')
         if os.getenv('AXE_PATH'):
-            if not p.evaluate('!!window.axe'):
-                p.add_script_tag(path=os.environ['AXE_PATH'])
-                record['axe'] = p.evaluate('axe.version')
+            record['axe'] = p.evaluate('axe.version')
             issues = p.evaluate("""async()=> (await axe.run(document, {
                 runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},
                 resultTypes:['violations']
