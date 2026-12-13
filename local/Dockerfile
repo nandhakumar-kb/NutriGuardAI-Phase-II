@@ -13,6 +13,8 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/local ./local
 COPY --from=build /tmp/foods.json ./seed.json
 RUN python local/server.py seed < seed.json && rm seed.json
+RUN mkdir -p /data && chown 65534:65534 /data
+ENV CHAIN_DB=/data/workspace.sqlite
 USER 65534
 ENV PREVIEW_BIND=0.0.0.0
 EXPOSE 4190
