@@ -1,0 +1,321 @@
+.chain {
+  --ink: #123e34;
+  --accent: #096747;
+  background: #f3f7f3;
+  color: #193a32;
+  font:
+    16px/1.5 Inter,
+    system-ui,
+    sans-serif;
+  flex: 1;
+}
+.chainwrap {
+  max-width: 1090px;
+  margin: auto;
+  padding: 28px 20px 60px;
+}
+.chainhero {
+  background: linear-gradient(115deg, #103d32, #096747);
+  border-radius: 24px;
+  display: grid;
+  grid-template-columns: 1fr 29%;
+  color: #fff;
+  overflow: hidden;
+}
+.chainhero > div {
+  padding: 28px 32px;
+}
+.chainhero img {
+  width: 100%;
+  height: 100%;
+  max-height: 230px;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, black 38%);
+}
+.chain small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.04em;
+}
+.chain h1 {
+  font-weight: 820;
+  font-size: clamp(1.7rem, 4vw, 2.55rem);
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.chain h2,
+.chain h3 {
+  font-size: 1.38rem;
+  line-height: 1.25;
+  font-weight: 760;
+  margin: 4px 0 12px;
+  color: var(--ink);
+}
+.chain h3 {
+  font-size: 1.1rem;
+  margin-top: 18px;
+}
+.chain p {
+  margin: 8px 0 12px;
+}
+.chain :is(button, input, select, textarea) {
+  min-height: 44px;
+  border: 1px solid #95ada4;
+  border-radius: 11px;
+  padding: 9px 13px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  max-width: 100%;
+  transition:
+    background 0.18s,
+    transform 0.16s;
+}
+.chain :is(input, select, textarea) {
+  width: 100%;
+  font-weight: 450;
+  min-width: 0;
+}
+.chain :is([type='checkbox'], [type='radio']) {
+  min-height: auto;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: middle;
+  margin-right: 0.4em;
+  accent-color: #0b704e;
+}
+.chain label {
+  display: block;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 640;
+}
+.chain label :is(input, select, textarea) {
+  margin-top: 5px;
+  font-size: 1rem;
+}
+.chain button {
+  cursor: pointer;
+  font-weight: 670;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.91rem;
+}
+.chain button:hover {
+  background: #d9f6e7;
+}
+.chain .primary,
+.chain button[aria-current='step'] {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.chain .primary:hover {
+  background: var(--ink);
+}
+.chain .next {
+  width: 100%;
+  margin: 16px 0;
+}
+.chain button:active {
+  transform: scale(0.985);
+}
+.chain button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.chain :focus-visible {
+  outline: 3px solid #245cb1;
+  outline-offset: 3px;
+}
+.chain :is(.panel, .tools) {
+  border-radius: 18px;
+  background: white;
+  padding: 22px;
+  box-shadow: 0 4px 18px #123e3406;
+  border: 1px solid #d6e4dc;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.chain .row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chain .mode {
+  margin: 15px 0;
+  justify-content: space-between;
+}
+.chain .mode b {
+  color: #7d4504;
+  font-size: 0.88rem;
+}
+.chain .grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.chain form.row {
+  align-items: end;
+}
+.chain .scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.chain table {
+  border-collapse: collapse;
+  text-align: left;
+  width: 100%;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.chain caption {
+  text-align: left;
+  color: #406257;
+  margin-bottom: 7px;
+  font-weight: 700;
+}
+.chain :is(th, td) {
+  padding: 11px;
+  border-bottom: 1px solid #dae7e0;
+  white-space: nowrap;
+}
+.chain thead {
+  background: #e7f5ec;
+}
+.chain tr:nth-child(even) {
+  background: #f6faf7;
+}
+.chain .notice,
+.chain .issue {
+  background: #fff4df;
+  color: #663606;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.chain .issue {
+  position: sticky;
+  top: 112px;
+  background: #fff1ec;
+  color: #912c20;
+  z-index: 3;
+}
+.chain nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.chain nav button {
+  min-width: 0;
+}
+.chain .tools {
+  padding: 14px 18px;
+  background: #e2f1e8;
+  margin-bottom: 15px;
+}
+.chain summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 690;
+}
+.chain a {
+  text-decoration: underline;
+  color: #08634c;
+}
+.chain progress {
+  width: 100%;
+  display: block;
+  height: 0.8rem;
+  accent-color: var(--accent);
+  margin: 9px 0;
+}
+.chain dl > div {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  gap: 10px;
+  border-top: 1px solid #c1d8cc;
+  padding: 10px 0;
+}
+.chain dt {
+  font-weight: 700;
+}
+.chain details {
+  padding: 12px 0;
+  scroll-margin-top: 145px;
+}
+.chain fieldset {
+  min-inline-size: 0;
+  border: 0;
+}
+.chainfoot {
+  color: #476357;
+  font-size: 0.86rem;
+  padding-top: 15px;
+}
+@media (max-width: 700px) {
+  .chainwrap {
+    padding: 12px 10px 40px;
+  }
+  .chainhero > div {
+    padding: 19px 0 19px 18px;
+  }
+  .chainhero {
+    grid-template-columns: 1fr 24%;
+  }
+  .chainhero p {
+    font-size: 0.85rem;
+  }
+  .chain nav button {
+    font-size: clamp(0.67rem, 3.15vw, 0.83rem);
+    padding: 9px 0;
+    flex-direction: column;
+  }
+  .chain nav {
+    gap: 3px;
+  }
+  .chain .panel {
+    padding: 15px 12px;
+  }
+  .chain .grid2 {
+    grid-template-columns: 1fr;
+  }
+  .chain .tools {
+    font-size: 0.91rem;
+  }
+  .chainhero img {
+    max-height: none;
+  }
+  .chain .row {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chain fieldset > section,
+  .chain .tools[open] dl {
+    animation: showChain 0.27s ease-out;
+  }
+  @keyframes showChain {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chain * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

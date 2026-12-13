@@ -1,0 +1,84 @@
+.cplan {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cplan .ingredient {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem;
+  margin: 0.7rem 0;
+}
+.cplan :is(input, select, label) {
+  min-width: 0;
+  max-width: 100%;
+}
+.cplan .calendar td {
+  padding: 3px;
+}
+.cplan .calendar button {
+  position: relative;
+  display: block;
+  width: 100%;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.55rem;
+  min-width: 105px;
+  white-space: normal;
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.cplan .calendar button[aria-pressed='true'] {
+  background: #105245;
+  color: white;
+}
+.cplan .calendar small {
+  display: block;
+  font-weight: 400;
+}
+.cplan details {
+  padding: 0.6rem 0;
+}
+.cplan summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cplan h3 {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.cplan p {
+  margin: 0.6rem 0;
+}
+@media (max-width: 550px) {
+  .cplan .ingredient {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .cplan .ingredient button {
+    grid-column: 2;
+  }
+}
+#compare-service {
+  scroll-margin-top: 120px;
+}
+.chain .compare :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.chain .compare tbody tr:last-child {
+  background: #e2f2e7;
+  font-weight: 700;
+}
+@media (max-width: 560px) {
+  .chain .compare table {
+    font-size: 0.8rem;
+  }
+  .chain .compare :is(th, td) {
+    padding: 10px 4px;
+    white-space: normal;
+  }
+  .chain .compare td {
+    overflow-wrap: normal;
+  }
+}
