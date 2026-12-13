@@ -191,6 +191,23 @@ def validate(kind, d, actor, events):
             require('farmer')
             owned(lot)
         requested = number(d['kg']) + number(d['extra'])
+        if d['extra']:
+            check(quote['buyer'] == 'hostel', 'Only the hostel can request a top-up.')
+            crop = offer['crop'].strip().casefold()
+            outstanding = next(n['kg'] for n in plan['needs'] if n['crop'].strip().casefold() == crop)
+            for prior in (e for e in events if e['kind'] == 'order'):
+                prev = prior['data']
+                bid = link('quote', prev['quote'])['data']
+                if bid['buyer'] != 'hostel' or link('lot', bid['lot'])['data']['crop'].strip().casefold() != crop:
+                    continue
+                sent = next((e for e in events if e['kind'] == 'dispatch' and
+                             e['data']['order'] == prior['id']), None)
+                if sent is None:
+                    outstanding -= prev['kg'] + prev['extra']
+                else:
+                    outstanding -= next((r['accepted'] for r in rows('receipt')
+                                         if r['dispatch'] == sent['id']), sent['data']['kg'])
+            check(d['extra'] <= outstanding + 1e-8, 'Top-up exceeds the open requirement.')
         check(.001 <= requested <= quote['kg'] + 1e-8, 'Check booked and extra quantities against the quote.')
         committed = sum(o['kg'] + o['extra'] for o in rows('order')
                         if link('quote', o['quote'])['data']['lot'] == quote['lot'])

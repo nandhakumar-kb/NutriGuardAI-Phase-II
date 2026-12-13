@@ -99,6 +99,14 @@ class Workspace(unittest.TestCase):
         r=self.send('processor','receipt',data)
         self.reject('cook','batch',dict(servings=100,lots=[receipt,r]))
         self.send('processor','payment',dict(order=o,paid=200))
+        # A separate quote can fill the 11.4 kg remaining gap without changing the firm order.
+        backup = self.send('second', 'lot', LOT)
+        bid = self.send('second', 'quote', dict(lot=backup,buyer='hostel',kg=25,price=10))
+        self.reject('manager','order',dict(quote=bid,kg=0,extra=12))
+        top = self.send('manager','order',dict(quote=bid,kg=0,extra=11.4))
+        trip = self.send('driver','dispatch',dict(order=top,kg=11.4))
+        delivery = self.send('store','receipt',dict(dispatch=trip,accepted=11.4,rejected=0))
+        self.send('cook','batch',dict(servings=100,lots=[receipt,delivery]))
 
     def test_plan_inputs_stock(self):
         for invalid in [dict(NEED,kg=0),dict(NEED,yieldPct=0),dict(NEED,grams=-4),dict(NEED,price=None)]:

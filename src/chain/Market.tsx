@@ -447,7 +447,15 @@ function LotCard({
               <form
                 className="mk-form"
                 onSubmit={submit(async (f) => {
-                  if (rounded(pos(f, 'base') + pos(f, 'extra')) > cap) {
+                  const requested = rounded(pos(f, 'base') + pos(f, 'extra'));
+                  if (requested <= 0) {
+                    setProblem({
+                      id: quote.id,
+                      text: 'Enter a positive firm quantity or top-up.',
+                    });
+                    return false;
+                  }
+                  if (requested > cap) {
                     setProblem({
                       id: quote.id,
                       text:
@@ -470,7 +478,7 @@ function LotCard({
                   'base',
                   demo || !hostel ? cap : Math.min(cap, gap) || undefined,
                   cap,
-                  0.001,
+                  hostel ? 0 : 0.001,
                 )}
                 {hostel &&
                   field('Optional top-up kg', 'extra', 0, Math.min(cap, gap))}
