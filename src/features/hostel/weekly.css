@@ -1,0 +1,151 @@
+.week {
+  max-width: 980px;
+  margin: auto;
+  padding: 16px 12px 100px;
+  color: #143d34;
+  overflow-wrap: anywhere;
+}
+.week header,
+.week .bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.week header {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  background: #103e32;
+  color: white;
+  border-radius: 20px;
+  overflow: hidden;
+  padding-right: 8px;
+}
+.week header img {
+  width: 30%;
+  max-width: 215px;
+  min-height: 155px;
+  object-fit: cover;
+  align-self: stretch;
+}
+.week h1,
+.week h2,
+.week small {
+  font-weight: 800;
+  line-height: 1.2;
+}
+.week h1 {
+  font-size: clamp(23px, 4vw, 38px);
+  margin-top: 6px;
+}
+.week h2 {
+  font-size: 20px;
+}
+.week small {
+  letter-spacing: 0.09em;
+  color: #cfedb3;
+}
+.week section,
+.week aside {
+  border: 1px solid #cce3da;
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 24px);
+  margin: 16px 0;
+  background: white;
+}
+.week aside {
+  background: #fff6dd;
+  border-color: #f0d699;
+}
+.week p {
+  margin: 10px 0;
+  line-height: 1.5;
+  font-size: 15px;
+}
+.week .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.week .portions {
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+.week label {
+  font-size: 14px;
+  font-weight: 650;
+  min-width: 0;
+}
+.week input,
+.week select {
+  display: block;
+  border: 1px solid #92baab;
+  border-radius: 9px;
+  margin-top: 5px;
+  padding: 9px 6px;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  background: #f8fcf9;
+}
+.week button,
+.week a {
+  font-weight: 700;
+  cursor: pointer;
+  color: #11634b;
+  padding: 12px 0;
+}
+.week .next {
+  width: 100%;
+  padding: 16px;
+  margin-top: 16px;
+  border-radius: 12px;
+  background: #08634b;
+  color: white;
+}
+.week .next:disabled {
+  background: #dde5e2;
+  color: #54675e;
+  cursor: default;
+}
+.week table {
+  width: 100%;
+  font-size: clamp(12px, 2vw, 16px);
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+.week th,
+.week td {
+  text-align: right;
+  padding: 10px 2px;
+  border-bottom: 1px solid #daebe3;
+}
+.week th:first-child {
+  text-align: left;
+}
+.week thead,
+.week tbody tr:last-child {
+  background: #edf8ef;
+}
+.week :is(input, button, select) {
+  scroll-margin-bottom: 95px;
+}
+@media (max-width: 540px) {
+  .week header img {
+    min-height: 115px;
+  }
+  .week header p,
+  .week p {
+    font-size: 14px;
+    margin: 6px 0;
+  }
+  .week th,
+  .week td {
+    padding: 8px 1px;
+  }
+  .week section,
+  .week aside {
+    margin: 10px 0;
+  }
+}
