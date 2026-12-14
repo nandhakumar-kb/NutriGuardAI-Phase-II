@@ -2,6 +2,7 @@ import { it, expect } from 'vitest';
 import { type Entry, type Payload } from './contract';
 import {
   routes,
+  cropBalance,
   supply,
   openLot,
   routeEconomics,
@@ -164,4 +165,35 @@ it('uses whole packs, separates crop costs and leaves leftovers unpriced', () =>
   });
   expect(processingRun(50, 9, 0.2, 250, 400, 5, 150, 22)).toBeNull();
   expect(processingRun(50, 9, 21, 250, 400, NaN, 150, 22)).toBeNull();
+});
+it('separates distinct reported growers, open supply and accepted receipts', () => {
+  const first = {
+    ...lot,
+    data: { ...lot.data, grower: 'G1', planted: '2026-09-01' },
+  };
+  const second = { ...first, id: 'b', data: { ...first.data, grower: 'g1 ' } };
+  const balance = cropBalance(
+    [plan, first, second, offer, booked, shipment, received],
+    'Tomato',
+  );
+  expect(balance).toMatchObject({
+    growers: 1,
+    open: 200,
+    accepted: 15,
+    firm: 100,
+    delta: -21.4,
+  });
+  expect(balance.bookings[0]).toMatchObject({ invoice: 165, rate: 11 });
+  expect(cropBalance(basket, 'tomato')).toMatchObject({
+    growers: 0,
+    missing: 1,
+  });
+});
+it('does not turn missing demand, quotes or expired lots into eligible deliveries', () => {
+  expect(cropBalance(basket, 'onion').need).toBeNull();
+  expect(cropBalance([plan, lot, offer], 'tomato').bookings).toEqual([]);
+  const old = { ...lot, data: { ...lot.data, expiry: '2025-01-01' } };
+  expect(
+    cropBalance([plan, old, offer, booked, shipment, received], 'tomato'),
+  ).toMatchObject({ accepted: 0, open: 0, delta: -36.4 });
 });

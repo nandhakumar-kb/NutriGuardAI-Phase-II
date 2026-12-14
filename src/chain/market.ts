@@ -178,3 +178,48 @@ export function matchLots(events: Entry[], crop: string) {
         a.data.expiry.localeCompare(b.data.expiry),
     );
 }
+
+// Only growers who provided a planting record. Never infer growers from lot count.
+export function cropBalance(events: Entry[], crop: string) {
+  const plan = latestPlan(events);
+  const need = plan?.needs.find((n) => sameCrop(n.crop, crop));
+  const lots = rows(events, 'lot').filter(
+    (l) =>
+      sameCrop(l.data.crop, crop) &&
+      (!plan || (l.data.ready <= plan.date && plan.date <= l.data.expiry)),
+  );
+  const growers = new Set(
+    lots.flatMap((l) =>
+      l.data.grower && l.data.planted
+        ? [l.data.grower.trim().toLowerCase()]
+        : [],
+    ),
+  );
+  const trades = routes(events).filter(
+    (r) =>
+      r.order &&
+      r.quote.data.buyer === 'hostel' &&
+      lots.some((l) => l.id === r.lot.id),
+  );
+  const sum = (f: (r: (typeof trades)[number]) => number) =>
+    rounded(trades.reduce((v, r) => v + f(r), 0));
+  const accepted = sum((r) => r.receipt?.data.accepted ?? 0);
+  const open = rounded(matchLots(events, crop).reduce((v, l) => v + l.open, 0));
+  return {
+    growers: growers.size,
+    missing: lots.filter((l) => !l.data.grower || !l.data.planted).length,
+    open,
+    need: need?.kg ?? null,
+    firm: sum((r) => r.order!.data.kg),
+    extra: sum((r) => r.order!.data.extra),
+    accepted,
+    delta: need ? rounded(accepted - need.kg) : null,
+    bookings: trades.map((r) => ({
+      farm: r.lot.data.farm,
+      id: r.order!.id,
+      quantity: r.qty,
+      rate: r.quote.data.price,
+      invoice: r.invoice,
+    })),
+  };
+}

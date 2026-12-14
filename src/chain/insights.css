@@ -1,0 +1,137 @@
+.ng-view,
+.ng-help {
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+  color: #163d33;
+}
+.ng-view small {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+.ng-view .ng-hero {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: linear-gradient(110deg, #0b4739, #106657);
+  color: white;
+  border-radius: 18px;
+}
+.ng-view .ng-hero img {
+  width: clamp(64px, 14vw, 108px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+}
+.ng-view .ng-hero h3 {
+  font-size: clamp(19px, 3vw, 28px);
+  color: white;
+  margin: 4px 0;
+}
+.ng-view .ng-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.ng-pair > div {
+  background: #f3f6fa;
+  padding: 18px;
+  border-radius: 16px;
+}
+.ng-pair > div + div {
+  background: #e6f6ec;
+}
+.ng-pair b {
+  display: block;
+  font-size: clamp(21px, 3vw, 27px);
+  font-variant-numeric: tabular-nums;
+}
+.ng-view label,
+.ng-view progress {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.ng-view progress {
+  height: 12px;
+  accent-color: #146449;
+}
+.ng-meal {
+  border-bottom: 1px solid #d6e5dd;
+  display: flex;
+  gap: 10px 22px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.ng-help dt {
+  font-weight: 700;
+  margin-top: 10px;
+}
+.ng-help dd {
+  margin: 2px 0 12px;
+}
+.ng-view summary,
+.ng-help summary {
+  font-weight: 700;
+  color: #07583f;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.ng-view select {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ng-view,
+  .ng-help[open] dd {
+    animation: ng-enter 0.26s ease-out both;
+  }
+  @keyframes ng-enter {
+    from {
+      opacity: 0.45;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+.chain .ng-balance table {
+  min-width: 720px;
+}
+@media (max-width: 760px) {
+  .chain .ng-balance table,
+  .chain .ng-balance tbody,
+  .chain .ng-balance tr,
+  .chain .ng-balance th {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .chain .ng-balance thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .chain .ng-balance td {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: right;
+  }
+  .chain .ng-balance td::before {
+    content: attr(data-label);
+    color: #415b50;
+    font-weight: 600;
+  }
+  .chain .ng-balance tr {
+    margin-bottom: 14px;
+  }
+}

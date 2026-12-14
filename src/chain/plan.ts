@@ -98,23 +98,39 @@ export type Service = ForecastInput &
     proteinGoal: Value;
     fibreGoal: Value;
   };
-/** Same planning rubric as the lunch planner. Optional targets are specific to this service. */
-export function menuScore(
-  service: Service,
-  dish: NonNullable<ReturnType<typeof plate>>,
+export { targetScores as scoreParts } from '../features/hostel/targets';
+import { targetScores } from '../features/hostel/targets';
+
+export function weekScore(
+  services: Service[],
+  list: ReturnType<typeof analyse>[],
+  side: 'before' | 'after',
 ) {
-  const { budget, proteinGoal, fibreGoal } = service;
-  if (
-    !valid(budget, 0.01) ||
-    !valid(proteinGoal, 0.01) ||
-    !valid(fibreGoal, 0.01)
-  )
-    return null;
-  return (
-    40 * (dish.cost === 0 ? 1 : Math.min(1, budget / dish.cost)) +
-    30 * Math.min(1, dish.protein / proteinGoal) +
-    30 * Math.min(1, dish.fibre / fibreGoal)
-  );
+  if (services.length !== 28 || list.length !== services.length) return null;
+  const totals: ReturnType<typeof targetScores> = {
+    cost: 0,
+    protein: 0,
+    fibre: 0,
+    nutrition: 0,
+  };
+  const keys = ['cost', 'protein', 'fibre', 'nutrition'] as const;
+  let count = 0,
+    over = 0;
+  for (const [i, a] of list.entries()) {
+    if (!a || a.counts.overflow) return null;
+    const parts = targetScores(services[i], a[side]);
+    const n = a.counts.planned;
+    count += n;
+    for (const k of keys) {
+      const value = parts[k],
+        prev = totals[k];
+      totals[k] = value == null || prev == null ? null : prev + value * n;
+    }
+    if (parts.cost != null && parts.cost < 100) over++;
+  }
+  if (!count) return null;
+  for (const k of keys) if (totals[k] != null) totals[k] /= count;
+  return { ...totals, over: totals.cost == null ? null : over };
 }
 export type Draft = {
   monday: string;
@@ -352,4 +368,53 @@ export function weeklySummary(list: ReturnType<typeof analyse>[]) {
     };
   };
   return { servings, before: summary('before'), after: summary('after') };
+}
+
+// Scale the recipe comparison without creating attendance, capacity or order records.
+export function scaleWeek(
+  list: ReturnType<typeof analyse>[],
+  students: number,
+  attendancePct: number,
+  buffer: number,
+) {
+  if (
+    list.length !== 28 ||
+    !Number.isInteger(students) ||
+    students < 1 ||
+    students > 100000 ||
+    !valid(attendancePct, 1, 100) ||
+    !valid(buffer, 0, 100) ||
+    list.some((a) => !a)
+  )
+    return null;
+  const expected = Math.ceil((students * attendancePct) / 100);
+  const planned = Math.ceil((expected * (100 + buffer)) / 100);
+  const total = (side: 'before' | 'after') =>
+    list.reduce((sum, a) => sum + a![side].cost * planned, 0);
+  return { expected, planned, before: total('before'), after: total('after') };
+}
+
+// The sample catalogue uses banana at index 6 and guava at 7.
+// Keep custom recipes, attendance, targets and serving sizes intact.
+export function fruitSnacks(services: Service[], mode: 'guava' | 'mixed') {
+  return services.map((s, i) => {
+    const part = s.parts[0];
+    if (
+      i % 4 !== 2 ||
+      s.swap ||
+      s.parts.length !== 1 ||
+      part.g !== 100 ||
+      !(
+        (s.dish === 'Banana' && part.item === 6) ||
+        (s.dish === 'Guava' && part.item === 7)
+      )
+    )
+      return s;
+    const guava = mode === 'guava' || Math.floor(i / 4) % 2 === 1;
+    return {
+      ...s,
+      dish: guava ? 'Guava' : 'Banana',
+      parts: [{ item: guava ? 7 : 6, g: 100 }],
+    };
+  });
 }

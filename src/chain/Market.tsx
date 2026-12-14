@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Truck, MapPin, CircleCheck, Store, Sprout } from 'lucide-react';
 import { latestPlan, rows, type Props, type Entry } from './contract';
 import {
+  cropBalance,
   rounded,
   fmt,
   kg,
@@ -362,6 +363,11 @@ function LotCard({
         <MapPin aria-hidden size={16} /> {d.location} · {d.ready} to {d.expiry}{' '}
         · {lot.id}
       </p>
+      {d.grower && d.planted && (
+        <p>
+          Grower {d.grower} · planted {d.planted}
+        </p>
+      )}
       <div className="mk-metrics">
         <span>
           Eligible<b>{kg(d.kg)}</b>
@@ -436,6 +442,11 @@ function LotCard({
               {kg(quote.data.kg)} offered at {rupees(quote.data.price)}/kg ·
               margin {rupees(stats.margin)}/kg
             </p>
+            {order && (
+              <strong>
+                Fixed booking rate · {rupees(quote.data.price)}/kg for {kg(qty)}
+              </strong>
+            )}
             {stats.margin !== null && stats.margin < 0 && (
               <p className="notice">Offer below production and freight cost.</p>
             )}
@@ -736,6 +747,24 @@ export default function Market(props: Props) {
   const lots = rows(events, 'lot'),
     plan = latestPlan(events);
   const [filter, pick] = useState('');
+  const [crop, selectCrop] = useState('');
+  const crops = Array.from(
+    new Map(
+      [
+        ...(plan?.needs.map((n) => n.crop) ?? []),
+        ...lots.map((l) => l.data.crop),
+        'Tomato',
+        'Small onion',
+        'Carrot',
+        'Beans',
+        'Peas',
+        'Potato',
+        'Spinach',
+      ].map((c) => [c.trim().toLowerCase(), c]),
+    ).values(),
+  );
+  const selected = crops.find((c) => sameCrop(c, crop)) ?? '';
+  const stats = cropBalance(events, selected);
   const [error, notify] = useState('');
   const closed = rows(events, 'review').length > 0;
   const farm = !closed && (demo || actor.role === 'farmer');
@@ -753,6 +782,181 @@ export default function Market(props: Props) {
           </p>
         </div>
       </div>
+      <section className="panel ng-view">
+        <h3>Demand and supply</h3>
+        <label>
+          Choose a crop to order or list
+          <select
+            value={selected}
+            onChange={(e) => {
+              selectCrop(e.target.value);
+              pick('');
+            }}
+          >
+            <option value="">All crops</option>
+            {crops.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
+        </label>
+        <p>
+          {plan
+            ? 'Service date · ' + plan.date
+            : 'Publish one meal for a dated balance. All dates shown.'}
+        </p>
+        <div className="scroll ng-balance" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                {[
+                  'Crop',
+                  'Need',
+                  'Open lots (kg)',
+                  'Firm',
+                  'Top-up',
+                  'Accepted',
+                  'Kitchen balance',
+                ].map((h) => (
+                  <th key={h}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {crops
+                .filter((c) =>
+                  selected
+                    ? sameCrop(c, selected)
+                    : plan?.needs.some((n) => sameCrop(c, n.crop)) ||
+                      lots.some((l) => sameCrop(c, l.data.crop)),
+                )
+                .map((c) => {
+                  const b = cropBalance(events, c);
+                  return (
+                    <tr key={c}>
+                      <th>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectCrop(c);
+                            pick('');
+                          }}
+                        >
+                          {c}
+                        </button>
+                      </th>
+                      <td data-label="Need">
+                        {b.need === null ? 'No request' : kg(b.need)}
+                      </td>
+                      <td data-label="Open kg">{fmt(b.open)}</td>
+                      <td data-label="Firm">{kg(b.firm)}</td>
+                      <td data-label="Top-up">{kg(b.extra)}</td>
+                      <td data-label="Accepted">{kg(b.accepted)}</td>
+                      <td data-label="Balance">
+                        {b.delta === null
+                          ? '—'
+                          : b.delta === 0
+                            ? 'Covered'
+                            : kg(Math.abs(b.delta)) +
+                              (b.delta < 0 ? ' short' : ' excess')}
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
+        {!selected && !lots.length && !plan && (
+          <p>Choose a vegetable above to start a listing.</p>
+        )}
+        {selected && (
+          <div aria-live="polite">
+            <div className="ng-hero">
+              <img
+                alt=""
+                src={
+                  [
+                    'tomato',
+                    'broccoli',
+                    'spinach',
+                    'carrot',
+                    'cucumber',
+                  ].includes(selected.toLowerCase())
+                    ? '/phase-ii/vegetables/' + selected.toLowerCase() + '.webp'
+                    : '/phase-ii/basket.jpg'
+                }
+              />
+              <div>
+                <small>{selected} · reported plantings</small>
+                <h3>
+                  {stats.growers
+                    ? stats.growers +
+                      (stats.growers === 1 ? ' grower ID' : ' grower IDs')
+                    : 'No grower reports'}
+                </h3>
+                <span>
+                  Lots without planting details: {stats.missing}. Local records
+                  only.
+                </span>
+              </div>
+            </div>
+            {stats.need !== null && stats.need > 0 && (
+              <label>
+                Delivery coverage · {kg(stats.accepted)} of {kg(stats.need)}
+                <progress
+                  value={Math.min(stats.accepted, stats.need)}
+                  max={stats.need}
+                />
+              </label>
+            )}
+            {stats.bookings.map((b) => (
+              <div className="ng-meal" key={b.id}>
+                <strong>
+                  {b.farm} · fixed {rupees(b.rate)}/kg
+                </strong>
+                <span>{kg(b.quantity)} booked</span>
+                <span>
+                  {b.invoice === null
+                    ? 'Awaiting receipt'
+                    : 'Accepted value ' + rupees(b.invoice)}
+                </span>
+              </div>
+            ))}
+            <a href="#farm-options">
+              {farm ? 'List or inspect ' + selected : 'View supplier options'}
+            </a>
+          </div>
+        )}
+        <details className="ng-help">
+          <summary>How to read the balance</summary>
+          <dl>
+            <dt>Need and open lots</dt>
+            <dd>
+              Need is raw kg after yield and stock. Open kg is saleable produce
+              still unreserved for the meal date. Processor bookings also reduce
+              open kg.
+            </dd>
+            <dt>Plantings</dt>
+            <dd>
+              Counts distinct grower codes with planting dates on matching lots.
+              Use one anonymous code per farmer. No regional survey or planting
+              forecast.
+            </dd>
+            <dt>Booking and price</dt>
+            <dd>
+              Compare farm location, collection dates and asking price below.
+              Production plus freight is the farmer’s cost per kg. A quote
+              reserves nothing. Confirming a booking records the quoted rate for
+              its firm and additional kg. It cannot enforce a price or transfer
+              money.
+            </dd>
+            <dt>Balance</dt>
+            <dd>
+              Accepted hostel deliveries minus need. Dispatched, rejected and
+              processor quantities cannot feed this kitchen.
+            </dd>
+          </dl>
+        </details>
+      </section>
       <Mandi {...props} />
       <History {...props} />
       {closed && (
@@ -822,10 +1026,11 @@ export default function Market(props: Props) {
           })}
         </section>
       )}
+      <div id="farm-options" />
       {farm && (
         <details
-          key={lots.length + (demo ? (plan?.date ?? '') : '')}
-          open={!lots.length}
+          key={lots.length + selected + (demo ? (plan?.date ?? '') : '')}
+          open={!lots.length || !!selected}
           className="panel"
         >
           <summary>
@@ -843,7 +1048,18 @@ export default function Market(props: Props) {
                 return false;
               }
               notify('');
+              const grower = str(f, 'grower'),
+                planted = str(f, 'planted');
+              if (!!grower !== !!planted || planted > str(f, 'ready')) {
+                notify(
+                  'Enter both grower code and planting date, on or before availability, or leave both blank.',
+                );
+                return false;
+              }
               return post('lot', {
+                ...(grower && (demo || props.device)
+                  ? { grower, planted }
+                  : {}),
                 crop: str(f, 'crop'),
                 farm: str(f, 'farm'),
                 location: str(f, 'location'),
@@ -864,7 +1080,9 @@ export default function Market(props: Props) {
                 required
                 pattern=".*\S.*"
                 maxLength={60}
-                defaultValue={demo ? (tomato ?? 'Tomato') : undefined}
+                defaultValue={
+                  selected || (demo ? (tomato ?? 'Tomato') : undefined)
+                }
               />
             </label>
             <datalist id="mk-crops">
@@ -884,6 +1102,20 @@ export default function Market(props: Props) {
                 <option value={c} key={c} />
               ))}
             </datalist>
+            {(demo || props.device) && (
+              <details>
+                <summary>Planting record (optional)</summary>
+                <label>
+                  Anonymous grower code
+                  <input name="grower" maxLength={40} />
+                </label>
+                <label>
+                  Planting date
+                  <input name="planted" type="date" />
+                </label>
+                <p>Use the same code for repeat listings by one grower.</p>
+              </details>
+            )}
             {title('Farm', 'farm', demo ? 'Demo farm' : undefined)}
             {title(
               'Collection point',
@@ -951,6 +1183,7 @@ export default function Market(props: Props) {
         <p className="notice">Waiting for a farmer to list eligible produce.</p>
       )}
       {lots
+        .filter((l) => !selected || sameCrop(l.data.crop, selected))
         .filter((l) =>
           [l.data.crop, l.data.farm, l.data.location].some((t) =>
             t.toLowerCase().includes(filter.trim().toLowerCase()),
