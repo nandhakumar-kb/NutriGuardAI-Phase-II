@@ -30,6 +30,17 @@ export interface Review {
   rejected: number | null;
   components: number | null;
 }
+export interface ForecastSnapshot {
+  date: string;
+  savedAt: string;
+  diners: number;
+  servings: number;
+}
+export interface LunchRecord {
+  snapshot: ForecastSnapshot | null;
+  review: Review;
+}
+
 export interface Scenario {
   day: number;
   sample: boolean;
@@ -43,6 +54,8 @@ export interface Scenario {
   deliveryDate: string;
   stock: Record<IngredientId, Stock>;
   review: Review;
+  snapshot?: ForecastSnapshot;
+  previousLunches?: LunchRecord[];
 }
 const blankReview = (): Review => ({served:null,short:null,prep:null,unserved:null,plate:null,invoice:null,taste:null,rejected:null,components:null});
 const ingredient = (grams: number, yieldPct: number): Stock => ({
@@ -60,6 +73,7 @@ export function newScenario(sample = false, day = 1): Scenario {
   return {
     day, sample, capacity:sample?1200:0, confirmed:sample?960:0, previous:sample?[1010,1040,1070]:[null,null,null],
     buffer:sample?5:0, maxBatch:sample?300:0, reviewed:false, deliveryApproved:false, deliveryDate:sample && day === 1?'2026-12-15':'', stock,
+    snapshot: sample && day === 1 ? {date:'2026-12-15',savedAt:'2026-12-15T04:30:00.000Z',diners:1040,servings:1092} : undefined,
     review: sample && day === 1 ? {served:1036,short:0,prep:2,unserved:9,plate:13,invoice:9500,taste:4,rejected:0,components:4} : blankReview(),
   };
 }
@@ -110,4 +124,53 @@ export function reviewMetrics(r: Review, forecast: number | null) {
     absoluteError: actualDemand !== null && forecast !== null ? Math.abs(actualDemand-forecast) : null,
     costPerMeal: r.invoice !== null && r.served && r.served > 0 ? rounded(r.invoice/r.served) : null,
   };
+}
+
+
+/** Older local drafts may contain actuals but were never given a saved forecast. */
+export function hasReviewEntries(r: Review) {
+  return Object.values(r).some(value=>value != null);
+}
+
+export function lunchDateStatus(date: string, s: Scenario, now = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'Choose the lunch date.';
+  const parsed = new Date(date+'T00:00:00.000Z');
+  if (!Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0,10)!==date) return 'Choose a valid lunch date.';
+  if ((parsed.getUTCDay()+6)%7!==s.day) return 'Choose a '+days[s.day].name+' or change the menu day.';
+  if (s.previousLunches?.some(record=>record.snapshot?.date===date)) return 'A forecast is already saved for this date.';
+  if (!Number.isFinite(now.valueOf())) return 'Check the device date.';
+  const localDate = new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeZone:'Asia/Kolkata'}).format(now);
+  if (!s.sample && date < localDate) return 'That lunch date has passed. Enter actuals in Waste & results.';
+  return null;
+}
+
+export function saveLunchForecast(s: Scenario, date: string, now = new Date()): Scenario {
+  const {forecast, planned, ready} = estimateDemand(s);
+  if (s.snapshot || lunchDateStatus(date,s,now) || !ready || (!s.sample && hasReviewEntries(s.review))) return s;
+  return {...s,snapshot:{date,savedAt:now.toISOString(),diners:forecast,servings:planned}};
+}
+
+export function startNewLunch(s: Scenario): Scenario {
+  if (!s.snapshot && !hasReviewEntries(s.review)) return s;
+  const previousLunches = [...(s.previousLunches??[]),{snapshot:s.snapshot??null,review:{...s.review}}];
+  return {...s,snapshot:undefined,previousLunches,review:blankReview(),deliveryApproved:false};
+}
+
+export function serviceReviewCSV(record: LunchRecord, day: number, sample: boolean) {
+  const {snapshot,review:r}=record;
+  const results=reviewMetrics(r, snapshot?.diners??null);
+  // Date and timestamp originate in a validated snapshot; remaining values are fixed labels or numbers.
+  return [
+    ['Field','Value'],['Dataset',sample?'Sample only':'Local planning draft'],['Weekday',days[day].name],
+    ['Lunch service date',snapshot?.date],['Forecast saved at (UTC)',snapshot?.savedAt],
+    ['Forecast status',snapshot?(sample?'Sample forecast snapshot':'Local forecast snapshot'):'No saved forecast'],
+    ['Forecast lunch diners',snapshot?.diners],['Planned servings',snapshot?.servings],
+    ['Served meals',r.served],['Unserved diners (people)',r.short],
+    ['Actual demand (people)',results.actualDemand],['Absolute forecast error (people)',results.absoluteError],
+    ['Edible prep waste (kg)',r.prep],['Unserved cooked waste discarded (kg)',r.unserved],['Plate waste (kg)',r.plate],
+    ['Total edible waste (kg)',results.waste],['Edible waste (kg per 100 served)',results.wastePer100],
+    ['Actual ingredient spend (INR)',r.invoice],['Actual ingredient cost per meal (INR)',results.costPerMeal],
+    ['Taste feedback (out of 5)',r.taste],['Ingredients rejected at receiving (kg)',r.rejected],
+    ['Planned lunch components actually served (out of 4)',r.components],
+  ].map(pair=>pair.join(',')).join('\r\n');
 }
