@@ -4,18 +4,33 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
  for width in [390,1366]:
   p=b.new_page(viewport={'width':width,'height':900},service_workers='block')
-  p.set_default_timeout(4000)
+  p.set_default_timeout(8000)
+  if width==1366:p.emulate_media(reduced_motion='reduce')
   p.on('pageerror',lambda e:print('ERROR',e))
   def go(route):
    p.goto('http://127.0.0.1:4188/'+route);p.wait_for_timeout(380)
   def click(s):p.get_by_text(s,exact=True).first.click()
   def snap(i):
-   p.wait_for_timeout(240)
+   p.wait_for_timeout(360)
+   if width==1366: assert p.locator('.chapter').evaluate('e=>getComputedStyle(e).animationName')=='none'
    assert p.evaluate('document.documentElement.scrollWidth')<=width
    assert p.locator('.week img').evaluate('x=>x.naturalWidth>0')
    p.screenshot(path=f'{width}-{i}.png')
   go('hostel');click('Compare weekly lunches →');snap(0)
   click('My local week');assert p.locator('.next').is_disabled();click('Sample week')
+  p.locator('.sheet summary').filter(has_text='Carrot').first.click()
+  price=p.get_by_label('₹ / bought kg').last
+  price.fill('60.84')
+  click('Compare lunches →')
+  assert 'Extra per week' in p.locator('.stats').inner_text()
+  cap=p.get_by_role('checkbox',name='Never raise the cost',exact=False)
+  cap.check()
+  assert 'Same cost' in p.locator('.stats').inner_text()
+  p.reload();assert cap.is_checked()
+  cap.uncheck()
+  click('← Back')
+  p.locator('.sheet summary').filter(has_text='Carrot').first.click()
+  price.fill('36')
   click('Compare lunches →');snap(1)
   print(width,p.locator('table').inner_text())
   click('Lock and check supply →');snap(2)
@@ -27,6 +42,7 @@ with sync_playwright() as pw:
   click('Review the week →');snap(4)
   with p.expect_download() as d:click('Save week as JSON')
   data=json.load(open(d.value.path()));print(data['results']);assert data['results']['served']==665
+  assert data['results']['leftovers']==7 and abs(data['results']['returns']-6.3)<1e-7
   for path in ['products','produce','weekly-shop','label-compare','food-log','farm','hostel']:
    go(path);p.wait_for_timeout(750);print(path,p.locator('main').first.inner_text()[:75]);assert len(p.locator('main').first.inner_text())>40
   click('Start another lunch');click('Archive and start new lunch')

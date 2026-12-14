@@ -51,3 +51,22 @@ test('no imputation of waste or servings', () => {
   expect(review([{ ...r, served: 101 }])).toBeNull();
   expect(review([{ ...r, served: 0 }])?.grams).toBeNull();
 });
+
+test('a higher score cannot override the optional price limit', () => {
+  const w = start(true);
+  w.crops[3].price = 60.84;
+  const original = compare(w)!;
+  expect(original.after.weekly - original.before.weekly).toBeCloseTo(177.6);
+  w.noIncrease = true;
+  const guarded = compare(w)!;
+  expect(guarded.after).toEqual(guarded.before);
+});
+test('price limit still allows cheaper substitutions', () => {
+  const w = start(true);
+  w.noIncrease = true;
+  expect(compare(w)!.after.weekly).toBeCloseTo(8470);
+});
+test('keep unserved food and plate returns distinct', () => {
+  const d = { cooked: 10, served: 8, left: 1, plate: 0.4, short: 0 };
+  expect(review([d, { ...d, served: 6 }])).toMatchObject({ leftovers: 2, returns: 0.8, grams: 200 });
+});

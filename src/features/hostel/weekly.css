@@ -149,3 +149,286 @@
     margin: 10px 0;
   }
 }
+
+.week {
+  width: 100%;
+  padding: 12px clamp(12px, 3vw, 32px) 112px;
+  background: linear-gradient(175deg, #eff7f4, #fff 75%);
+  border-radius: 26px;
+  --pine: #094a40;
+  --line: #d6e7df;
+}
+.week header {
+  background: linear-gradient(124deg, #0b3840, #056047 88%);
+  box-shadow: 0 9px 22px #09382f12;
+}
+.week header img {
+  width: 24%;
+  min-height: 136px;
+}
+.week .track {
+  display: flex;
+  margin: 16px 0 10px;
+  list-style: none;
+  padding: 0;
+}
+.week .track li {
+  display: grid;
+  justify-items: center;
+  flex: 1;
+  gap: 4px;
+  position: relative;
+  font-weight: 650;
+  font-size: 13px;
+  color: #52655f;
+}
+.week .track li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(50% + 16px);
+  top: 13px;
+  width: calc(100% - 32px);
+  height: 2px;
+  background: #c6d8d2;
+}
+.week .track span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+  border: 1px solid #b9cec7;
+}
+.week .track [aria-current] {
+  color: var(--pine);
+}
+.week .track [aria-current] span {
+  color: white;
+  background: var(--pine);
+  box-shadow: 0 0 0 4px #c7eede;
+}
+.week .track .done span,
+.week .track .done::after {
+  background: #b2e1c8;
+}
+.week .chapter > p,
+.week .source {
+  color: #46605d;
+  font-size: 13px;
+}
+.week .source {
+  background: transparent;
+  padding: 0;
+  border: none;
+  margin: 4px 0;
+}
+.week .stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.week .stat {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  padding: 15px;
+  background: linear-gradient(120deg, #e4f5ee, #f0faf3);
+  border: 1px solid #c6e4d8;
+  border-radius: 15px;
+  color: #065342;
+}
+.week .stat:nth-child(3):not(.caution) {
+  background: linear-gradient(125deg, #e5eefc, #f3f7fe);
+  color: #204873;
+  border-color: #cedeef;
+}
+.week .stat span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.week .stat strong {
+  font-size: clamp(16px, 2.5vw, 26px);
+  font-variant-numeric: tabular-nums;
+}
+.week .stat.caution,
+.week .pending {
+  background: #fff2d6;
+  color: #78400c;
+  border-color: #f4d18f;
+}
+.week .sheet,
+.week section {
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 14px #15382e06;
+}
+.week .sheet {
+  padding: 0 16px;
+  margin: 10px 0;
+}
+.week .sheet[open] {
+  padding-bottom: 16px;
+  border-color: #75b29d;
+}
+.week summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--pine);
+  padding: 12px 0;
+}
+.week summary span {
+  font-size: 13px;
+  font-weight: 500;
+  float: right;
+  color: #46605d;
+}
+.week .limit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.week .limit input {
+  accent-color: #005a4a;
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.week table {
+  overflow: hidden;
+  border-radius: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.week th,
+.week td {
+  padding: 11px 8px;
+}
+.week table thead {
+  background: var(--pine);
+  color: white;
+}
+.week table tbody tr:nth-child(even) {
+  background: #f6f9f8;
+}
+.week [aria-label='Menu comparison'] td:nth-child(3) {
+  background: #e1f4eb;
+  font-weight: 700;
+}
+.week .receipt {
+  display: block;
+  padding: 9px;
+  border-radius: 9px;
+  background: #e4f5ee;
+  color: #065342;
+}
+.week .receipt.pending {
+  color: #78400c;
+  background: #fff2d6;
+}
+.week .next:enabled {
+  background: linear-gradient(110deg, #07534b, #087452);
+  box-shadow: 0 5px 12px #08634b24;
+}
+.week :focus-visible {
+  outline: 3px solid #1572a5;
+  outline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .week header img {
+    min-height: 105px;
+    width: 27%;
+  }
+  .week .track {
+    margin: 12px 0;
+  }
+  .week .track li {
+    font-size: 11px;
+  }
+  .week .stats {
+    gap: 5px;
+    margin: 10px 0;
+  }
+  .week .stat {
+    padding: 10px 5px;
+    gap: 5px;
+    align-content: start;
+  }
+  .week .stat span {
+    font-size: 11px;
+  }
+  .week .stat strong {
+    font-size: 14px;
+  }
+  .week .sheet {
+    padding-inline: 12px;
+  }
+  .week summary span {
+    display: block;
+    float: none;
+    padding-left: 15px;
+  }
+  .week th,
+  .week td {
+    font-size: 12px;
+    padding: 8px 2px;
+  }
+  .week .source {
+    font-size: 12px;
+  }
+  .week .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .week .portions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .week .chapter {
+    animation: week-arrive 240ms cubic-bezier(0.2, 0.75, 0.28, 1);
+  }
+  .week .sheet[open] > .fields {
+    animation: week-arrive 170ms ease-out;
+  }
+  .week .next:enabled,
+  .week .sheet {
+    transition:
+      transform 150ms ease-out,
+      box-shadow 150ms ease-out;
+  }
+  .week .next:enabled:hover {
+    transform: translateY(-2px);
+  }
+  .week .next:enabled:active {
+    transform: scale(0.99);
+  }
+  @keyframes week-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+/* Leave the full comparison visible on narrow screens. Keep Chef Leaf in the tab order. */
+@media (max-width: 1100px) {
+  #main-content:has(.week) ~ button[aria-controls='chef-leaf-panel'] {
+    position: static;
+    align-self: center;
+    margin: 12px;
+  }
+  #main-content:has(.week) ~ footer {
+    order: 1;
+  }
+  .week {
+    padding-bottom: 24px;
+  }
+}

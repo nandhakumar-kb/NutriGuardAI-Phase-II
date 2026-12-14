@@ -12,6 +12,7 @@ export type Crop = {
   fibre: Value;
 };
 export type Week = {
+  noIncrease?: boolean;
   source: string;
   asOf: string;
   monday: string;
@@ -173,6 +174,7 @@ export function compare(w: Week) {
         g[j] = g[i];
         g[i] = 0;
         const option = plate(w, g);
+        if (w.noIncrease && option.cost > base.cost) return;
         if (
           option.score > best.score + 1e-9 ||
           (Math.abs(option.score - best.score) < 1e-9 && option.cost < best.cost)
@@ -228,6 +230,8 @@ export function review(a: RecordDay[]) {
     waste = sum(a.map((r) => r.left! + r.plate!));
   return {
     served,
+    leftovers: sum(a.map((r) => r.left!)),
+    returns: sum(a.map((r) => r.plate!)),
     waste,
     short: sum(a.map((r) => r.short!)),
     grams: served ? (waste * 1000) / served : null,
