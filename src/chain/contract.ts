@@ -27,6 +27,8 @@ export type Vote = {
   preference: string;
 };
 export type Lot = {
+  grower?: string;
+  planted?: string;
   crop: string;
   farm: string;
   location: string;

@@ -1,3 +1,4 @@
+import { WeekView, Guide } from './Insights';
 import { useState } from 'react';
 import { latestPlan, rows, type Props } from './contract';
 import {
@@ -229,6 +230,14 @@ export default function Planning(props: Props) {
       )}
       <section className="panel">
         <h2>Plan the week</h2>
+        <Guide />
+        <WeekView
+          services={services}
+          list={list}
+          demo={demo}
+          source={draft.source}
+          asOf={draft.asOf}
+        />
         <div className="row">
           <button
             onClick={() =>

@@ -6,6 +6,7 @@ import {
   forecast,
   needs,
   menuScore,
+  weekScore,
   startWeek,
   weeklySummary,
 } from './plan';
@@ -95,5 +96,30 @@ test('optional service targets preserve the hostel rubric and never impute missi
   );
   expect(menuScore(lunch, { ...before, cost: 0, protein: 20, fibre: 9 })).toBe(
     100,
+  );
+});
+test('scores all services on identical bases and exposes meals above target', () => {
+  const list = d.services.map((s) => analyse(s, d.materials, none));
+  const base = weekScore(d.services, list, 'before')!;
+  const alt = weekScore(d.services, list, 'after')!;
+  expect(base.total).toBeCloseTo(92.5054, 4);
+  expect(alt.total).toBeCloseTo(93.5355, 4);
+  expect(alt.over).toBe(7);
+  expect(alt.total).toBeCloseTo(alt.protein + alt.fibre + alt.cost);
+  expect(
+    weekScore(
+      d.services.map((s) => ({ ...s, budget: null })),
+      list,
+      'after',
+    ),
+  ).toBeNull();
+  expect(weekScore(d.services, list.slice(1), 'before')).toBeNull();
+});
+test('weights the weekly rating by planned portions', () => {
+  const list = d.services.map((s) => analyse(s, d.materials, none));
+  list[0]!.counts.planned *= 2;
+  expect(weekScore(d.services, list, 'before')!.total).toBeCloseTo(
+    (28 * 92.5053831 + 90.7) / 29,
+    5,
   );
 });

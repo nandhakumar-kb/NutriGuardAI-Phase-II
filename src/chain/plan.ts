@@ -99,7 +99,7 @@ export type Service = ForecastInput &
     fibreGoal: Value;
   };
 /** Same planning rubric as the lunch planner. Optional targets are specific to this service. */
-export function menuScore(
+export function scoreParts(
   service: Service,
   dish: NonNullable<ReturnType<typeof plate>>,
 ) {
@@ -110,11 +110,50 @@ export function menuScore(
     !valid(fibreGoal, 0.01)
   )
     return null;
-  return (
-    40 * (dish.cost === 0 ? 1 : Math.min(1, budget / dish.cost)) +
-    30 * Math.min(1, dish.protein / proteinGoal) +
-    30 * Math.min(1, dish.fibre / fibreGoal)
-  );
+  const cost = 40 * (dish.cost === 0 ? 1 : Math.min(1, budget / dish.cost));
+  const protein = 30 * Math.min(1, dish.protein / proteinGoal);
+  const fibre = 30 * Math.min(1, dish.fibre / fibreGoal);
+  return { cost, protein, fibre, total: cost + protein + fibre };
+}
+export function menuScore(
+  service: Service,
+  dish: NonNullable<ReturnType<typeof plate>>,
+) {
+  return scoreParts(service, dish)?.total ?? null;
+}
+export function weekScore(
+  services: Service[],
+  list: ReturnType<typeof analyse>[],
+  side: 'before' | 'after',
+) {
+  if (services.length !== 28 || list.length !== services.length) return null;
+  let count = 0,
+    total = 0,
+    cost = 0,
+    protein = 0,
+    fibre = 0,
+    over = 0;
+  for (const [i, a] of list.entries()) {
+    if (!a || a.counts.overflow) return null;
+    const parts = scoreParts(services[i], a[side]);
+    if (!parts) return null;
+    const n = a.counts.planned;
+    count += n;
+    total += parts.total * n;
+    cost += parts.cost * n;
+    protein += parts.protein * n;
+    fibre += parts.fibre * n;
+    if (a[side].cost > services[i].budget! + 1e-9) over++;
+  }
+  return count
+    ? {
+        total: total / count,
+        cost: cost / count,
+        protein: protein / count,
+        fibre: fibre / count,
+        over,
+      }
+    : null;
 }
 export type Draft = {
   monday: string;
