@@ -4,17 +4,17 @@ const p: Profile = { consent: true, diet: 'any', goal: 'protein', language: 'en'
 const f = (id: string) => foods.find((x) => x.id === id)!;
 describe('food tools', () => {
   it('catalogue has unique raw records and references', () => {
-    expect(foods.length).toBe(16);
-    expect(new Set(foods.map((x) => x.source)).size).toBe(16);
+    expect(foods.filter((f) => !f.recipe)).toHaveLength(16);
+    expect(new Set(foods.map((x) => x.id)).size).toBe(foods.length);
     for (const x of foods) {
-      expect(x.source).toMatch(/^https:\/\/fdc.nal.usda.gov\/food-details\/\d+\/nutrients$/);
+      if (!x.recipe) expect(x.source).toMatch(/^https:\/\/fdc.nal.usda.gov\/food-details\/\d+\/nutrients$/);
       expect(portion(x, 100).protein).toBeCloseTo(x.protein!);
     }
   });
   it('search separates typo suggestions, Tamil names, unknown and empty', () => {
     expect(search('aplpe')[0].id).toBe('apple');
     expect(search('வாழைப்பழம்')[0].id).toBe('banana');
-    expect(search('idli')).toEqual([]);
+    expect(search('purple yam')).toEqual([]);
     expect(search('???')).toEqual([]);
     expect(search('')).toEqual(foods);
   });
@@ -80,5 +80,84 @@ describe('food tools', () => {
       expect(ask(phrase, p).intent).toBe('refer');
     }
     expect(ask('unknown?', p).intent).toBe('unknown');
+  });
+});
+
+describe('v5 regional and conversational tools', () => {
+  it('quantities are scaled before ranking and differences retain units', () => {
+    const answer = ask('compare rice and millet at 200g for protein', p);
+    expect(answer.intent).toBe('compare');
+    expect(answer.text).toContain('7.02 g');
+    expect(answer.text).toContain('5.38 g');
+    expect(answer.text).toContain('1.64 g');
+    const follow = ask('and fibre?', p, { previous: answer.foods.map((f) => f.id), focus: answer.focus });
+    expect(follow.focus).toEqual({ grams: 200, nutrient: 'fibre' });
+    expect(follow.text).toContain('1.8 g');
+    expect(ask('sodium in 150g banana', p).text).toContain('1.5 mg');
+  });
+  it('clarifies unsupported units, invalid masses and mixed bases', () => {
+    for (const q of [
+      'compare 100 g rice and 50 g millet',
+      '1 cup rice',
+      'restaurant idli',
+      'idli restaurant',
+      'compare plain rice and brown rice',
+      'oat milk',
+      '-2g apple',
+      '0 g banana',
+      '3 kg rice',
+      '100 ml milk',
+      '5001g apple',
+      '10 mg apple',
+      'fibre and protein in apple',
+    ])
+      expect(ask(q, p).intent, q).toBe('clarify');
+  });
+  it('keeps recipe variants distinct and does not turn missing fibre into zero', () => {
+    const r = ask('Compare home dosa and restaurant dosa', p);
+    expect(r.foods.map((f) => f.id)).toEqual(['k-dosa-home', 'k-dosa-restaurant']);
+    expect(r.text).toContain('0.3 g');
+    expect(ask('fibre in idli', p).text).toContain('unavailable');
+    expect(ask('கலோரி இட்லி 100 கிராம்', { ...p, language: 'ta' }).text).toContain('ஆற்றல்');
+  });
+  it('excludes every mixed dish from weekly suggestions for every declared allergy', () => {
+    for (const allergy of [
+      'Milk',
+      'Egg',
+      'Tree nuts',
+      'Soy',
+      'Sesame',
+      'Wheat',
+      'Peanut',
+      'Fish',
+      'Shellfish',
+    ]) {
+      const profile = { ...p, allergies: [allergy] };
+      expect(rank(profile).every((m) => !m.food.recipe)).toBe(true);
+      expect(week(profile).every((f) => !f.recipe)).toBe(true);
+      expect(ask('idli', profile).intent).toBe('excluded');
+    }
+    expect(ask('chicken biryani', { ...p, diet: 'vegetarian' }).intent).toBe('excluded');
+  });
+  it('uses region in meal suggestions while respecting budget and diet', () => {
+    const profile: Profile = { ...p, diet: 'vegetarian', region: 'Tamil Nadu' };
+    expect(week(profile)[0].region).toBe('South India');
+    expect(ask('suggest breakfast', profile).foods[0].region).toBe('South India');
+    expect(week({ ...profile, budget: 5 })).toEqual([]);
+    expect(week({ ...profile, diet: 'vegan' }).every((f) => f.diet === 'vegan')).toBe(true);
+  });
+  it('declines unknown food lookups with context and low-nutrient rankings', () => {
+    expect(ask('protein in dragonfruit', p, { previous: ['banana'] }).foods).toHaveLength(0);
+    expect(ask('suggest a low calorie breakfast', p).intent).toBe('clarify');
+  });
+  it('checks linear scaling and missingness across the full catalogue', () => {
+    for (const food of foods)
+      for (const grams of [1, 50, 100, 215, 1000]) {
+        const result = portion(food, grams);
+        for (const key of ['kcal', 'fibre', 'protein', 'fat', 'sodium'] as const) {
+          if (food[key] == null) expect(result[key]).toBeNull();
+          else expect(result[key]).toBeCloseTo((food[key] * grams) / 100);
+        }
+      }
   });
 });

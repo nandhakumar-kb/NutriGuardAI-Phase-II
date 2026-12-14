@@ -383,4 +383,242 @@
     padding: 3px;
   }
 }
-.personal .p-meal button { white-space: nowrap; min-width: max-content; }
+.personal .p-meal button {
+  white-space: nowrap;
+  min-width: max-content;
+}
+.personal .p-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.personal .p-tools label {
+  flex: 1 1 145px;
+}
+.personal .p-photo {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.personal .p-photo summary {
+  text-decoration: none;
+}
+.personal .p-photo summary svg {
+  display: inline;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+.personal .p-photo img {
+  max-height: 260px;
+  max-width: 100%;
+  border-radius: 16px;
+  margin-block: 12px;
+}
+.personal .p-photo label {
+  margin-top: 12px;
+}
+.personal .p-prices {
+  max-height: min(45vh, 430px);
+  overflow-y: auto;
+  padding: 8px;
+  border-block: 1px solid var(--line);
+}
+.personal .p-meal label {
+  flex: 1 1 160px;
+}
+.personal .p-tag {
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--mint);
+  border-radius: 20px;
+  padding: 5px 10px;
+}
+.personal .p-food svg {
+  width: 58%;
+  height: 58%;
+}
+.personal .p-icon-grain {
+  background: #fff2d9;
+  color: #854300;
+}
+.personal .p-icon-spice {
+  background: #ffe6dc;
+  color: #8d3012;
+}
+.personal .p-icon-milk {
+  background: #e0efff;
+  color: #194780;
+}
+.personal .p-icon-leaf {
+  background: #d7f3dd;
+  color: #186030;
+}
+.personal .p-cards {
+  align-items: stretch;
+}
+.personal .p-cards article {
+  padding: 18px;
+  gap: 12px;
+  transition:
+    box-shadow 220ms ease,
+    transform 220ms ease,
+    border-color 220ms ease;
+  animation: pEnter 0.24s ease-out;
+}
+.personal .p-cards article h3 {
+  margin-block: 4px;
+}
+.personal .p-cards .p-food {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+}
+.personal .p-comp {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.personal .p-comp .p-food {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+}
+.personal .p-comp .p-match,
+.personal .p-comp .p-warn {
+  padding: 9px;
+}
+.personal .p-meal {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 14px;
+}
+.personal .p-turn {
+  animation: pEnter 250ms ease-out;
+}
+.personal .p-tools button,
+.personal .p-filters button {
+  font-size: 14px;
+}
+.personal .p-cards article summary {
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.personal .p-match,
+.personal .p-warn {
+  font-weight: 600;
+}
+.personal .p-credit {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.personal .p-hero {
+  background:
+    radial-gradient(ellipse at 75% -130%, #1aa37e, transparent 75%),
+    linear-gradient(120deg, #103d32, #005743);
+}
+.personal .p-hero .p-summary:hover {
+  background: #ffffff26;
+}
+.personal nav button {
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 150ms ease;
+}
+.personal .p-between small {
+  letter-spacing: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .personal .p-cards article:hover {
+    transform: translateY(-3px);
+    border-color: var(--edge);
+  }
+}
+@media (max-width: 595px) {
+  .personal .p-tools {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .personal .p-tools label {
+    font-size: 13px;
+  }
+  .personal .p-tools button {
+    padding-inline: 5px;
+  }
+  .personal .p-filters label,
+  .personal .p-filters button {
+    font-size: 13px;
+  }
+  .personal .p-row,
+  .personal .p-between {
+    gap: 7px;
+  }
+  .personal .p-meal {
+    padding: 12px;
+  }
+  .personal .p-tag {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .personal .p-hero button {
+    font-size: 14px;
+  }
+  .personal .p-panel {
+    gap: 13px;
+  }
+  .personal .p-cards article {
+    gap: 10px;
+  }
+  .personal .p-panel .p-comp {
+    gap: 5px;
+  }
+  .personal .p-comp p {
+    font-size: 13px;
+  }
+  .personal .p-comp label {
+    font-size: 13px;
+  }
+  .personal .p-bar {
+    height: 8px;
+  }
+  .personal .p-filters button {
+    grid-column: 1/-1;
+  }
+  .personal .p-between button {
+    font-size: 14px;
+  }
+  .personal .p-summary .p-ring b {
+    width: 56px;
+    height: 56px;
+  }
+  .personal .p-hero .p-summary span:last-child {
+    flex: 1;
+  }
+  .personal .p-turn {
+    padding: 12px;
+  }
+  .personal .p-comp .p-food {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 350px) {
+  .personal {
+    padding-inline: 10px;
+  }
+  .personal .p-panel {
+    padding: 12px;
+  }
+  .personal .p-tag {
+    display: none;
+  }
+  .personal .p-comp {
+    grid-column: 1/-1;
+  }
+  .personal .p-hero .p-summary span:last-child {
+    font-size: 12px;
+  }
+}
