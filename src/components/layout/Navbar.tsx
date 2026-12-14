@@ -3,14 +3,14 @@ import { Link, NavLink } from 'react-router-dom';
 import { ScanLine } from 'lucide-react';
 
 const links = [
-  ['Home','/'], ['Foods','/produce'], ['Plan','/weekly-shop'],
+  ['Home','/'], ['My food','/personal'], ['Foods','/produce'], ['Plan','/weekly-shop'],
   ['Log','/food-log'],
 ];
 
 export function Navbar() {
   return <header data-header-style="phase-i-green" className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
     <div className="mx-auto grid max-w-[1260px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 sm:px-8 md:grid-cols-[auto_minmax(0,1fr)_auto] md:gap-x-5">
-      <Link to="/" aria-label="NutriGuard AI home" className="col-start-1 row-start-1 flex min-h-14 min-w-0 items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-green-800 sm:gap-2 md:min-h-[72px]">
+      <Link to="/" className="col-start-1 row-start-1 flex min-h-14 min-w-0 items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-green-800 sm:gap-2 md:min-h-[72px]">
         <svg viewBox="0 0 24 24" className="size-8 shrink-0" aria-hidden="true">
           <defs><linearGradient id="nutriguard-header-shield" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#4ade80" /><stop offset="100%" stopColor="#15803d" />
