@@ -4,6 +4,10 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 import mimetypes
+if __package__:
+    from . import chain
+else:
+    import chain
 from contextlib import closing
 
 PREVIEW_HEADERS = {
@@ -67,9 +71,17 @@ class Preview(BaseHTTPRequestHandler):
         pass
     def end_headers(self):
         for name, value in PREVIEW_HEADERS.items():
+            if name == 'Cache-Control' and self.path.startswith('/api/chain/'):
+                value='no-store'
             self.send_header(name, value)
         super().end_headers()
+    def do_POST(self):
+        if self.path.startswith('/api/chain/'):
+            return chain.serve(self)
+        self.send_error(404)
     def do_GET(self):
+        if self.path.startswith('/api/chain/'):
+            return chain.serve(self)
         host=self.headers.get('Host','').lower().split(':')[0]
         if host not in ('localhost','127.0.0.1'):
             return self.send_error(403)
@@ -100,4 +112,5 @@ if __name__=='__main__':
     if sys.argv[1:]==['seed']:
         seed(json.load(sys.stdin))
     else:
+        chain.initialize()
         ThreadingHTTPServer((os.getenv('PREVIEW_BIND','127.0.0.1'),4190),Preview).serve_forever()

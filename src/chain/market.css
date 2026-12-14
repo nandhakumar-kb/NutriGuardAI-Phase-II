@@ -1,0 +1,166 @@
+.chain .mk {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.chain .mk-hero {
+  display: flex;
+  gap: clamp(12px, 3vw, 30px);
+  padding-right: 14px;
+  border-radius: 19px;
+  overflow: hidden;
+  align-items: center;
+  background: linear-gradient(120deg, #0b4337, #126147);
+  color: white;
+}
+.chain .mk-hero div {
+  padding: 16px 0;
+}
+.chain .mk-hero img {
+  width: 30%;
+  max-width: 220px;
+  align-self: stretch;
+  object-fit: cover;
+}
+.chain .mk-hero h2 {
+  font-size: clamp(21px, 3vw, 31px);
+  color: white;
+  line-height: 1.18;
+  margin: 6px 0;
+}
+.chain .mk-hero p {
+  color: #e1f9f1;
+  font-size: 14px;
+}
+.chain .mk-hero small {
+  letter-spacing: 0.1em;
+  color: #cff2a7;
+  font-weight: 800;
+  font-size: 11px;
+}
+.chain .mk :is(h3, h4, summary) {
+  font-weight: 750;
+}
+.chain .mk summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.chain .mk .panel {
+  margin-block: 14px;
+}
+.chain .mk a {
+  text-decoration: underline;
+  color: #135c48;
+}
+.chain .mk svg {
+  display: inline;
+  vertical-align: middle;
+}
+.chain .mk caption {
+  text-align: left;
+  padding-bottom: 8px;
+}
+.chain .mk table {
+  width: 100%;
+  margin: 14px 0;
+  font-size: 14px;
+  min-width: 0;
+}
+.chain .mk table :is(th, td) {
+  white-space: normal;
+  text-align: left;
+  padding: 7px;
+}
+.chain .mk-line {
+  display: grid;
+  gap: 6px;
+  padding: 14px 0;
+  border-top: 1px solid #c9e2db;
+}
+.chain .mk-trade {
+  margin-top: 16px;
+  background: #f5faf7;
+  padding: 16px;
+  border: 1px solid #c6e4d6;
+  border-radius: 14px;
+}
+.chain .mk-metrics,
+.chain .mk-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 14px 0;
+}
+.chain .mk-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.chain .mk-metrics span {
+  border-left: 3px solid #60b699;
+  padding: 6px 8px;
+  background: #eff9f4;
+  color: #37564c;
+  font-size: 13px;
+}
+.chain .mk-metrics b {
+  display: block;
+  font-size: 17px;
+  color: #124c37;
+}
+.chain .mk-form input {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+.chain .mk-form :is(p, button, .mk-check) {
+  grid-column: 1/-1;
+}
+.chain .mk-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.chain .mk-check input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.chain .mk-tag {
+  display: inline-block;
+  background: #e0effd;
+  color: #244668;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+@media (max-width: 620px) {
+  .chain .mk-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .chain .mk-form button {
+    width: 100%;
+  }
+  .chain .mk .mk-form input {
+    width: 100%;
+  }
+  .chain .mk .mk-form .mk-check input {
+    width: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chain .mk-trade {
+    animation: mk-show 0.27s ease-out;
+  }
+  @keyframes mk-show {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

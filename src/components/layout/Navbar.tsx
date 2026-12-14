@@ -4,7 +4,7 @@ import { ScanLine } from 'lucide-react';
 
 const links = [
   ['Home','/'], ['My food','/personal'], ['Foods','/produce'], ['Plan','/weekly-shop'],
-  ['Log','/food-log'],
+  ['Log','/food-log'], ['Supply','/chain'],
 ];
 
 export function Navbar() {
