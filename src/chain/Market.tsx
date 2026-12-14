@@ -1,3 +1,5 @@
+import Mandi from './Mandi';
+import { download } from './device';
 import { useState, type FormEvent } from 'react';
 import { Truck, MapPin, CircleCheck, Store, Sprout } from 'lucide-react';
 import { latestPlan, rows, type Props, type Entry } from './contract';
@@ -277,6 +279,7 @@ function ProcessorEstimate({
 
 function LotCard({
   lot,
+  device,
   actor,
   events,
   post,
@@ -400,6 +403,9 @@ function LotCard({
             ? actor.role === 'store'
             : actor.role === 'processor' && quote.actor === actor.name);
         const payer = demo || (hostel ? actor.role === 'manager' : receiver);
+        const sent = rows(events, 'sent').find(
+          (e) => e.data.order === order?.id,
+        );
         const cap = Math.min(free, quote.data.kg);
         const stats = routeEconomics(quote.data.price, d.cost, d.freight, qty);
         const gap = supply(events, d.crop).fallback;
@@ -412,14 +418,18 @@ function LotCard({
               </h4>
               <span className="mk-tag">
                 {payment
-                  ? 'Payment logged'
-                  : receipt
-                    ? 'Received'
-                    : dispatch
-                      ? 'On the way'
-                      : order
-                        ? 'Booked'
-                        : 'Quote only'}
+                  ? device
+                    ? 'Receipt confirmed locally'
+                    : 'Payment logged'
+                  : sent
+                    ? 'Awaiting farmer confirmation'
+                    : receipt
+                      ? 'Received'
+                      : dispatch
+                        ? 'On the way'
+                        : order
+                          ? 'Booked'
+                          : 'Quote only'}
               </span>
             </div>
             <p>
@@ -503,6 +513,32 @@ function LotCard({
                 </b>{' '}
                 · order {order.id} · planned margin {rupees(stats.totalMargin)}
               </p>
+            )}
+            {order && (device || demo) && (
+              <button
+                onClick={() =>
+                  download('order-' + order.id, {
+                    mode: demo ? 'Fictional example' : 'Local record only',
+                    order: order.id,
+                    bookedAt: order.at,
+                    buyer: quote.data.buyer,
+                    farm: d.farm,
+                    crop: d.crop,
+                    firmKg: order.data.kg,
+                    topUpKg: order.data.extra,
+                    pricePerKg: quote.data.price,
+                    dispatchedKg: dispatch?.data.kg ?? null,
+                    acceptedKg: receipt?.data.accepted ?? null,
+                    rejectedKg: receipt?.data.rejected ?? null,
+                    invoiceINR: invoice,
+                    reportedINR: sent?.data.paid ?? null,
+                    confirmedLocallyINR: payment?.data.paid ?? null,
+                    bankVerified: false,
+                  })
+                }
+              >
+                Download order
+              </button>
             )}
             {order && hostel && matching && qty > matching.kg && (
               <p className="notice">
@@ -592,7 +628,66 @@ function LotCard({
                 acceptance
               </p>
             )}
-            {order &&
+            {device &&
+              order &&
+              receipt &&
+              !payment &&
+              invoice !== null &&
+              invoice > 0 && (
+                <div className="notice">
+                  <b>
+                    {d.farm} · {rupees(invoice)} for {kg(receipt.data.accepted)}
+                  </b>
+                  <p>
+                    Local record only. No transfer or bank verification. Never
+                    enter a PIN or account details.
+                  </p>
+                  {!sent &&
+                    (payer ? (
+                      <button
+                        onClick={() => {
+                          if (
+                            confirm(
+                              'Record the full amount as sent outside this app? This does not move money.',
+                            )
+                          )
+                            void post('sent', {
+                              order: order.id,
+                              paid: invoice,
+                            });
+                        }}
+                      >
+                        Report external payment
+                      </button>
+                    ) : (
+                      <p>Waiting for the buyer to report payment.</p>
+                    ))}
+                  {sent &&
+                    (farmer ? (
+                      <button
+                        onClick={() => {
+                          if (
+                            confirm(
+                              'Has the farmer checked and received the full amount?',
+                            )
+                          )
+                            void post('payment', {
+                              order: order.id,
+                              paid: sent.data.paid,
+                            });
+                        }}
+                      >
+                        Confirm farmer receipt
+                      </button>
+                    ) : (
+                      <p>
+                        Reported by {sent.actor}. Awaiting the farmer’s check.
+                      </p>
+                    ))}
+                </div>
+              )}
+            {!device &&
+              order &&
               receipt &&
               !payment &&
               invoice !== null &&
@@ -618,7 +713,12 @@ function LotCard({
               )}
             {payment && dispatch && invoice !== null && (
               <p>
-                Paid {rupees(payment.data.paid)} · unpaid{' '}
+                {device
+                  ? 'Confirmed locally'
+                  : demo
+                    ? 'Simulated payment'
+                    : 'Paid'}{' '}
+                {rupees(payment.data.paid)} · unpaid{' '}
                 {rupees(invoice - payment.data.paid)} · payment less freight on
                 dispatched weight{' '}
                 {rupees(payment.data.paid - dispatch.data.kg * d.freight)}.
@@ -653,6 +753,7 @@ export default function Market(props: Props) {
           </p>
         </div>
       </div>
+      <Mandi {...props} />
       <History {...props} />
       {closed && (
         <p className="notice">

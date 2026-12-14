@@ -72,6 +72,7 @@ export type Payload = {
   order: Order;
   dispatch: Dispatch;
   receipt: Receipt;
+  sent: Payment;
   payment: Payment;
   price: Price;
   batch: Batch;
@@ -88,6 +89,7 @@ export type Entry<K extends keyof Payload = keyof Payload> = {
 export type Props = {
   carry?: { demand: number; meal: string; menu: string };
   actor: Actor;
+  device?: boolean;
   demo: boolean;
   events: Entry[];
   post: <K extends keyof Payload>(
