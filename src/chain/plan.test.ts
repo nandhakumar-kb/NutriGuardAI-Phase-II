@@ -7,6 +7,7 @@ import {
   needs,
   menuScore,
   weekScore,
+  scaleWeek,
   startWeek,
   weeklySummary,
 } from './plan';
@@ -122,4 +123,14 @@ test('weights the weekly rating by planned portions', () => {
     (28 * 92.5053831 + 90.7) / 29,
     5,
   );
+});
+test('campus what-if scales all 28 services without changing published counts', () => {
+  const list = d.services.map((s) => analyse(s, d.materials, none));
+  const full = scaleWeek(list, 4000, 100, 0)!;
+  expect(full.before).toBeCloseTo(959494.24, 2);
+  expect(full.after).toBeCloseTo(926072.01, 2);
+  expect(scaleWeek(list, 4000, 80, 5)?.planned).toBe(3360);
+  expect(scaleWeek(list, 4000, 100, 5)?.planned).toBe(4200);
+  expect(scaleWeek(list, 4000, 101, 0)).toBeNull();
+  expect(list[0]!.counts.planned).toBe(1092);
 });

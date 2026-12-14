@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   weekScore,
+  scaleWeek,
   weeklySummary,
   weekdays,
   meals,
@@ -80,6 +81,7 @@ export function WeekView({ services, list, demo, source, asOf }: WeekProps) {
           </span>
         </div>
       </div>
+      {demo && <CampusEstimate list={list} services={services} />}
       <div className="ng-pair">
         {(['before', 'after'] as const).map((side) => {
           const score = side === 'before' ? before : after;
@@ -159,5 +161,96 @@ export function WeekView({ services, list, demo, source, asOf }: WeekProps) {
           ),
       )}
     </section>
+  );
+}
+
+function CampusEstimate({
+  list,
+  services,
+}: Pick<WeekProps, 'list' | 'services'>) {
+  const [people, setPeople] = useState('4000');
+  const [rate, setRate] = useState('100');
+  const [buffer, setBuffer] = useState('0');
+  const q =
+    buffer === ''
+      ? null
+      : scaleWeek(list, Number(people), Number(rate), Number(buffer));
+  const exceed =
+    q &&
+    services.filter((s) => s.capacity !== null && s.capacity < q.planned)
+      .length;
+  return (
+    <details className="ng-help">
+      <summary>Try a 4,000-student campus</summary>
+      <p>
+        What if the same share attends every meal? Uses the recipes above across
+        28 services. This example does not change meal records, votes or orders.
+      </p>
+      <div className="grid2">
+        <label>
+          Student estimate
+          <input
+            type="number"
+            min="1"
+            max="100000"
+            value={people}
+            onChange={(e) => setPeople(e.target.value)}
+          />
+        </label>
+        <label>
+          Attendance %
+          <input
+            type="number"
+            min="1"
+            max="100"
+            value={rate}
+            onChange={(e) => setRate(e.target.value)}
+          />
+        </label>
+        <label>
+          Extra portions %
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={buffer}
+            onChange={(e) => setBuffer(e.target.value)}
+          />
+        </label>
+      </div>
+      {q ? (
+        <div aria-live="polite">
+          <p>
+            {fmt(q.expected)} expected · {fmt(q.planned)} planned per service.
+            Each day needs {fmt(q.planned * 3)} main meal plates and{' '}
+            {fmt(q.planned)} snacks.
+          </p>
+          <div className="ng-pair">
+            <div>
+              Current week<b>{rupees(q.before)}</b>
+            </div>
+            <div>
+              Alternative week<b>{rupees(q.after)}</b>
+            </div>
+          </div>
+          <p>
+            Estimated difference {rupees(q.before - q.after)}. These are partial
+            ingredient costs. With equal counts at every service, the score for
+            each plate stays the same.
+          </p>
+          {exceed ? (
+            <p className="notice">
+              Capacity exceeded in {exceed} services. This is a cost estimate
+              only. Verify each kitchen’s capacity before scheduling.
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p>
+          Enter a whole headcount, attendance from 1 to 100% and buffer from 0
+          to 100%.
+        </p>
+      )}
+    </details>
   );
 }

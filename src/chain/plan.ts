@@ -392,3 +392,27 @@ export function weeklySummary(list: ReturnType<typeof analyse>[]) {
   };
   return { servings, before: summary('before'), after: summary('after') };
 }
+
+// Scale the recipe comparison without creating attendance, capacity or order records.
+export function scaleWeek(
+  list: ReturnType<typeof analyse>[],
+  students: number,
+  attendancePct: number,
+  buffer: number,
+) {
+  if (
+    list.length !== 28 ||
+    !Number.isInteger(students) ||
+    students < 1 ||
+    students > 100000 ||
+    !valid(attendancePct, 1, 100) ||
+    !valid(buffer, 0, 100) ||
+    list.some((a) => !a)
+  )
+    return null;
+  const expected = Math.ceil((students * attendancePct) / 100);
+  const planned = Math.ceil((expected * (100 + buffer)) / 100);
+  const total = (side: 'before' | 'after') =>
+    list.reduce((sum, a) => sum + a![side].cost * planned, 0);
+  return { expected, planned, before: total('before'), after: total('after') };
+}
