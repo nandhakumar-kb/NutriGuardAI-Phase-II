@@ -9,6 +9,7 @@ import {
   menuScore,
   needs,
   startWeek,
+  fruitSnacks,
   weekdays,
   weeklySummary,
   type Material,
@@ -231,6 +232,41 @@ export default function Planning(props: Props) {
       <section className="panel">
         <h2>Plan the week</h2>
         <Guide />
+        {demo &&
+          materials[7]?.name === 'Guava' &&
+          materials[6]?.name === 'Banana' && (
+            <details className="ng-help">
+              <summary>Fruit snack · try guava</summary>
+              <p>
+                Guava scores 90 for fibre per 100 g in the produce catalogue.
+                Apple scores 40. The weekly score also considers cost and
+                protein.
+              </p>
+              <p>
+                Switch the original single-fruit banana snacks to 100 g of
+                guava. Check the cost before publishing. Other meals stay
+                unchanged.
+              </p>
+              <div className="row">
+                {(['guava', 'mixed'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() =>
+                      update({
+                        ...draft,
+                        services: fruitSnacks(services, mode),
+                      })
+                    }
+                  >
+                    {mode === 'guava'
+                      ? 'Use guava every day'
+                      : 'Restore fruit rotation'}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
         <WeekView
           services={services}
           list={list}

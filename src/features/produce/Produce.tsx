@@ -33,6 +33,7 @@ const category = { Fruit: 'bg-red-50 text-red-800', Vegetable: 'bg-green-50 text
 export function Produce() {
   const [goal, setGoal] = useState<ProduceGoal>('fibre');
   const [kind, setKind] = useState<'All' | ProduceKind>('All');
+  const [highFruit, setHighFruit] = useState(false);
   const [query, setQuery] = useState('');
   const [portion, setPortion] = useState('100');
   const [first, setFirst] = useState(169118);
@@ -46,8 +47,9 @@ export function Produce() {
     const term = query.trim().toLocaleLowerCase('en-IN');
     return produceFoods.filter(food => (kind === 'All' || food.kind === kind) && food.name.toLocaleLowerCase('en-IN').includes(term))
       .map(food => ({ food, fit: getProduceFit(food, goal) }))
+      .filter(({ food, fit }) => !highFruit || (food.kind === 'Fruit' && (fit?.score ?? 0) > 80))
       .sort((left, right) => (right.fit?.amount ?? -1) - (left.fit?.amount ?? -1));
-  }, [goal, kind, query]);
+  }, [goal, kind, query, highFruit]);
 
   function amountFor(food: ProduceFood) {
     const fit = getProduceFit(food, goal);
@@ -113,9 +115,14 @@ export function Produce() {
           </div>
           <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Food type">
             {(['All', 'Fruit', 'Vegetable'] as const).map(type => (
-              <button type="button" key={type} aria-pressed={kind === type} onClick={() => setKind(type)} className={focus + ' min-h-11 rounded-full border px-4 text-sm font-semibold ' + (kind === type ? 'border-red-800 bg-red-800 text-white' : 'border-green-950/20 bg-white text-green-950')}>{type === 'All' ? 'All' : `${type}s`}</button>
+              <button type="button" key={type} aria-pressed={!highFruit && kind === type} onClick={() => { setHighFruit(false); setKind(type); }} className={focus + ' min-h-11 rounded-full border px-4 text-sm font-semibold ' + (!highFruit && kind === type ? 'border-red-800 bg-red-800 text-white' : 'border-green-950/20 bg-white text-green-950')}>{type === 'All' ? 'All' : `${type}s`}</button>
             ))}
+            <button type="button" aria-pressed={highFruit} onClick={() => { setHighFruit(!highFruit); setKind('All'); setQuery(''); }}
+              className={focus + ' min-h-11 rounded-full border px-4 text-sm font-semibold ' + (highFruit ? 'border-green-900 bg-green-900 text-white' : 'border-green-950/20 text-green-950')}>
+              Fruits above 80 · {active.label}
+            </button>
           </div>
+          <p className="mb-4 text-sm text-slate-700">Scores compare {active.label.toLowerCase()} in 100 g against the app’s {active.reference} {active.unit} reference. This is a single nutrient score, not a health grade.</p>
           <p aria-live="polite" className="sr-only">{rows.length} foods found</p>
           {rows.length === 0 ? <p className="rounded-2xl border border-green-950/15 bg-white p-5 text-sm text-slate-700">No foods match. Try a different name or select All.</p> :
             <ul className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -137,6 +144,7 @@ export function Produce() {
                       </div>
                       <span className="rounded bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-900">One nutrient only</span>
                     </div>
+                    {fit && <p className="mb-3 text-xs leading-5 text-slate-700">{number.format(fit.amount)} {active.unit} ÷ {fit.reference} {active.unit} × 100 {fit.amount > fit.reference ? '→ capped at 100' : '≈ ' + fit.score}</p>}
                     <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-600">Per 100 g</p>
                     <dl className="mb-3 grid grid-cols-2 gap-1 rounded-lg border border-gray-100 bg-slate-50 p-1.5 min-[500px]:grid-cols-4">
                       {nutritionFor(food).map(({label,unit,value})=><div className="min-w-0 text-center" key={label}>

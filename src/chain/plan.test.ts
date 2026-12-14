@@ -7,6 +7,7 @@ import {
   needs,
   menuScore,
   weekScore,
+  fruitSnacks,
   scaleWeek,
   startWeek,
   weeklySummary,
@@ -133,4 +134,11 @@ test('campus what-if scales all 28 services without changing published counts', 
   expect(scaleWeek(list, 4000, 100, 5)?.planned).toBe(4200);
   expect(scaleWeek(list, 4000, 101, 0)).toBeNull();
   expect(list[0]!.counts.planned).toBe(1092);
+});
+test('daily guava is reversible on the sample rotation and preserves changed portions', () => {
+  const snacks = fruitSnacks(d.services, 'guava');
+  expect(snacks.filter((s) => s.dish === 'Guava')).toHaveLength(7);
+  expect(fruitSnacks(snacks, 'mixed')).toEqual(d.services);
+  snacks[2] = { ...snacks[2], parts: [{ item: 7, g: 120 }] };
+  expect(fruitSnacks(snacks, 'mixed')[2]).toBe(snacks[2]);
 });

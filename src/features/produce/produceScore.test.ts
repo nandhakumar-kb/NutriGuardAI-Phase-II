@@ -45,3 +45,11 @@ describe('produce goal fit', () => {
     expect(getProduceFit(orange, 'vitaminC')?.score).toBe(53);
   });
 });
+
+it('explains apple and guava on the same raw 100 g fibre basis', () => {
+  const apple = produceFoods.find(f => f.id === 171688)!;
+  const guava = produceFoods.find(f => f.id === 173044)!;
+  expect(getProduceFit(apple, 'fibre')).toEqual({amount: 2.4, reference: 6, score: 40});
+  expect(getProduceFit(guava, 'fibre')?.score).toBe(90);
+  expect(getProduceFit(guava, 'vitaminC')?.score).toBe(100);
+});

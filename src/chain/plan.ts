@@ -416,3 +416,28 @@ export function scaleWeek(
     list.reduce((sum, a) => sum + a![side].cost * planned, 0);
   return { expected, planned, before: total('before'), after: total('after') };
 }
+
+// The sample catalogue uses banana at index 6 and guava at 7.
+// Keep custom recipes, attendance, targets and serving sizes intact.
+export function fruitSnacks(services: Service[], mode: 'guava' | 'mixed') {
+  return services.map((s, i) => {
+    const part = s.parts[0];
+    if (
+      i % 4 !== 2 ||
+      s.swap ||
+      s.parts.length !== 1 ||
+      part.g !== 100 ||
+      !(
+        (s.dish === 'Banana' && part.item === 6) ||
+        (s.dish === 'Guava' && part.item === 7)
+      )
+    )
+      return s;
+    const guava = mode === 'guava' || Math.floor(i / 4) % 2 === 1;
+    return {
+      ...s,
+      dish: guava ? 'Guava' : 'Banana',
+      parts: [{ item: guava ? 7 : 6, g: 100 }],
+    };
+  });
+}
