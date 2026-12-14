@@ -231,3 +231,12 @@
     gap: 6px;
   }
 }
+.campus .cp-proof a {
+  color: #085945;
+  text-decoration: underline;
+}
+.campus .cp-proof details {
+  width: 100%;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}

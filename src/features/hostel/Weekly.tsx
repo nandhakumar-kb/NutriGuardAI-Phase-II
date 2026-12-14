@@ -1,3 +1,4 @@
+import {ScoreGuide} from './ScoreGuide';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { balance, batches, blank, compare, gross, issues, labels, review, start, valid } from './week';
@@ -357,7 +358,7 @@ function Workspace({ demo, toggle }: { demo: boolean; toggle: () => void }) {
                   }
                   alert={r.after.protein < r.before.protein}
                 />
-                <Stat name="Proposed fit" value={r.after.score.toFixed(1) + '/100'} />
+                <Stat name="Protein & fibre" value={r.after.nutrition.toFixed(1) + '/100'} />
               </div>
               <p>Per plate, except weekly cost. Stock at replacement price.</p>
               <table aria-label="Menu comparison">
@@ -378,7 +379,8 @@ function Workspace({ demo, toggle }: { demo: boolean; toggle: () => void }) {
                       ['kcal', 'kcal'],
                       ['protein', 'Protein g'],
                       ['fibre', 'Fibre g'],
-                      ['score', 'Fit / 100'],
+                      ['nutrition', 'Protein & fibre %'],
+                      ['budgetFit', 'Budget fit %'],
                     ] as const
                   ).map(([k, title]) => {
                     const delta = r.after[k] - r.before[k];
@@ -410,15 +412,10 @@ function Workspace({ demo, toggle }: { demo: boolean; toggle: () => void }) {
               )}
               <details>
                 <summary>How we score lunch</summary>
-                <p>
-                  Lunch fit averages daily points. Cost earns 40 × target / cost, protein and fibre each
-                  earn 30 × grams / goal. Cap each ratio at 1. Zero cost earns 40. Separate from Phase I
-                  food scores.
-                </p>
-                <p>
-                  Try one equal-weight swap per day. Highest fit wins, then lowest cost. Check variety
-                  and acceptability yourself.
-                </p>
+                <ScoreGuide />
+                <p>Weekly values average seven lunches. For equal-weight swaps only,
+                  ranking uses 60% protein and fibre fit and 40% budget fit, then lower cost.
+                  Review variety and acceptability.</p>
               </details>
               {!changes && (
                 <aside>No swap improves fit within these rules. The current menu stays selected.</aside>

@@ -1,6 +1,8 @@
+import { ScoreGuide, plateSource } from '../features/hostel/ScoreGuide';
 import { useState, type ReactNode } from 'react';
 import {
   calculate,
+  coverage,
   inputs,
   items,
   prices,
@@ -25,7 +27,7 @@ const topics = [
   'Weekly menu',
   'Recipe quantities',
   'Fruit score',
-  'Menu score',
+  'Nutrition & budget',
   'Alternative menu',
   'Weekly budget',
   'Daily nutrition',
@@ -130,7 +132,11 @@ function Range({
   );
 }
 export default function Campus() {
-  const [page, go] = useState(0),
+  const [page, go] = useState(() =>
+      new URLSearchParams(window.location.search).get('view') === 'scores'
+        ? 4
+        : 0,
+    ),
     [day, pickDay] = useState(0),
     [week, setWeek] = useState(0),
     [meal, setMeal] = useState(1);
@@ -161,7 +167,11 @@ export default function Campus() {
   const sum = (list: Row[], f: (r: Row) => number) =>
     list.reduce((acc, row) => acc + f(row), 0);
   const total = (list: Row[]) => sum(list, (x) => x.cost) * n;
-  const score = (list: Row[]) => sum(list, (x) => x.points.total) / list.length;
+  const left = coverage(a),
+    right = coverage(b);
+  const pct = (n: number | null) =>
+    n == null ? 'Missing' : n.toFixed(2) + '%';
+  const pair = (x: number | null, y: number | null) => pct(x) + ' → ' + pct(y);
   const one = a[day * 4 + meal],
     portion = one.recipe[crop] ?? 0;
   const gross = (list: Row[]) =>
@@ -189,7 +199,7 @@ export default function Campus() {
     days[day] + ' at the mess',
     'What goes into one plate?',
     'Why does apple score 40?',
-    'How well does the menu fit?',
+    'Nutrition and budget, side by side',
     'Which dishes can we change?',
     'What does the week cost?',
     days[day] + ' per diner',
@@ -204,7 +214,7 @@ export default function Campus() {
     'Menu names come from the supplied table. Choose the Sunday rotation below. Listed choices do not imply everyone eats both options.',
     'Raw edible grams per diner are recipe assumptions. Finished weights and water differ. See all ingredient inputs below.',
     'The app compares one nutrient per 100 g. The 6 g reference is a project setting. A score of 40 does not mean an apple is unhealthy.',
-    'The weekly score weights services equally here because headcounts match. It measures budget, protein and fibre only.',
+    'Fruit and vegetables are compared by weight. Price affects budget fit only. Open the calculations below to check the inputs.',
     'These are proposed recipe changes. Each must cost less at equal modelled weight and maintain protein and fibre. Check allergies and kitchen feasibility.',
     'Ingredient estimates exclude labour, fuel, transport, overhead and unlisted ingredients. A 30-day projection repeats the selected week’s average.',
     'Estimated nutrients for all four services combined. Recipe assumptions cannot establish whether a diet meets individual needs.',
@@ -298,27 +308,23 @@ export default function Campus() {
       </p>
     </>,
     <>
-      <Bar
-        label="Menu as supplied"
-        value={score(a)}
-        max={100}
-        unit="/100"
-        alt
+      <b>Current → Proposed · Week {week + 1}</b>
+      <Line
+        a="Fruit + vegetable coverage"
+        b={pair(left.produce, right.produce)}
       />
-      <Bar label="Proposed menu" value={score(b)} max={100} unit="/100" />
-      {(['cost', 'protein', 'fibre'] as const).map((k, i) => (
-        <Line
-          key={k}
-          a={['Budget', 'Protein', 'Fibre'][i]}
-          b={
-            fmt(sum(a, (x) => x.points[k]) / 28) +
-            ' → ' +
-            fmt(sum(b, (x) => x.points[k]) / 28) +
-            ' of ' +
-            (i ? 30 : 40)
-          }
-        />
-      ))}
+      <Line a="Fruit" b={pair(left.fruitPct, right.fruitPct)} />
+      <Line a="Vegetables" b={pair(left.vegPct, right.vegPct)} />
+      <Line a="Protein & fibre fit" b={pair(left.nutrition, right.nutrition)} />
+      <Line a="Budget fit" b={pair(left.budget, right.budget)} />
+      <Line
+        a="Weekly ingredients"
+        b={money(total(a)) + ' → ' + money(total(b))}
+      />
+      <p>Overall health grade unavailable. Estimates use sample recipes.</p>
+      <a className="underline" href={plateSource}>
+        ICMR-NIN reference plate, p. 3
+      </a>
     </>,
     <>
       {Object.keys(changes).map((k) => {
@@ -379,8 +385,8 @@ export default function Campus() {
         />
       ))}
       <Line
-        a="Daily score"
-        b={fmt(score(current)) + ' → ' + fmt(score(proposal))}
+        a="Daily protein & fibre fit"
+        b={pair(coverage(current).nutrition, coverage(proposal).nutrition)}
       />
     </>,
     <>
@@ -546,6 +552,100 @@ export default function Campus() {
                   (week + 1)}
         </footer>
       </section>
+      {page === 4 && (
+        <details className="cp-proof">
+          <summary>Check each calculation and source</summary>
+          <p>
+            Reference per day for a 2,000 kcal example from{' '}
+            <a href={plateSource}>ICMR-NIN, page 3</a> — 100 g fruit and 400 g
+            vegetables excluding potatoes. We count mushrooms with vegetables.
+            We sum listed edible raw weights only. Actual intake is unknown.
+          </p>
+          <Line
+            a="Fruit grams ÷ 700 × 100"
+            b={left.fruit + ' → ' + right.fruit + ' g'}
+          />
+          <Line
+            a="Vegetable grams ÷ 2,800 × 100"
+            b={left.veg + ' → ' + right.veg + ' g'}
+          />
+          <Line
+            a="Combined grams ÷ 3,500 × 100"
+            b={left.fruit + left.veg + ' → ' + (right.fruit + right.veg) + ' g'}
+          />
+          <ScoreGuide />
+          <Line a="Mean protein fit" b={pair(left.protein, right.protein)} />
+          <Line a="Mean fibre fit" b={pair(left.fibre, right.fibre)} />
+          <p>
+            Average all 28 services equally because counts match. Weekly cost
+            sums unrounded per-plate costs × {fmt(n)} portions per service.
+            Prices and targets are examples. The menu lists Maggi but the exact
+            pack and seasoning are unknown. No sodium score is inferred.
+          </p>
+          <a href="https://github.com/nandhakumar-kb/NutriGuardAI-Phase-II/blob/main/src/campus/model.ts">
+            Recipe weights and coverage code
+          </a>
+          {days.map((d, i) => (
+            <details key={d}>
+              <summary>{d} · current → proposed</summary>
+              {[a, b].map((list, j) => {
+                const slice = list.slice(i * 4, i * 4 + 4),
+                  result = coverage(slice);
+                return (
+                  <div key={j}>
+                    <h3>
+                      {j ? 'Proposed' : 'Current'} · {result.fruit} g fruit +{' '}
+                      {result.veg} g vegetables
+                    </h3>
+                    {slice.map((r, k) => (
+                      <div key={k}>
+                        <b>
+                          {meals[k]} · {r.title}
+                        </b>
+                        <p>
+                          {Object.entries(r.recipe)
+                            .map(([name, g]) => name + ' ' + g + ' g')
+                            .join(', ')}
+                        </p>
+                        <Line
+                          a="Protein"
+                          b={
+                            fmt(r.protein) +
+                            ' / ' +
+                            goals[k][1] +
+                            ' g · ' +
+                            pct(r.points.protein)
+                          }
+                        />
+                        <Line
+                          a="Fibre"
+                          b={
+                            fmt(r.fibre) +
+                            ' / ' +
+                            goals[k][2] +
+                            ' g · ' +
+                            pct(r.points.fibre)
+                          }
+                        />
+                        <Line
+                          a="Budget"
+                          b={
+                            money(r.cost) +
+                            ' / ₹' +
+                            goals[k][0] +
+                            ' · ' +
+                            pct(r.points.cost)
+                          }
+                        />
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </details>
+          ))}
+        </details>
+      )}
       <details>
         <summary>Menu, sources and assumptions</summary>
         <p>
@@ -567,8 +667,6 @@ export default function Campus() {
           together. The scores cannot establish clinical suitability.
         </p>
         <p>
-          Budget points = 40 × min(1, budget / cost), with full points at zero
-          cost. Protein and fibre each contribute 30 × min(1, grams / target).
           Targets are examples. Current → proposed shows an equal
           ingredient-weight comparison. Snack changes use the chickpea rate and
           composition for roasted gram. Prices, yields and composition are

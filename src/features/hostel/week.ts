@@ -1,3 +1,4 @@
+import {targetScores} from './targets';
 // A single lunch basis. Prices are per purchased kg; nutrients per raw edible 100 g.
 export type Value = number | null;
 export type Crop = {
@@ -148,11 +149,11 @@ function plate(w: Week, g: number[]) {
   const cost = sum(g.map((n, i) => gross(w.crops[i], n) * w.crops[i].price!));
   const protein = total('protein'),
     fibre = total('fibre');
-  const score =
-    40 * (cost === 0 ? 1 : Math.min(1, w.budget! / cost)) +
-    30 * Math.min(1, protein / w.proteinGoal!) +
-    30 * Math.min(1, fibre / w.fibreGoal!);
-  return { g, weight: sum(g), cost, kcal: total('kcal'), protein, fibre, score };
+  const parts = targetScores(w, {cost, protein, fibre});
+  const nutrition = parts.nutrition!, budgetFit = parts.cost!;
+  // Preserve the existing internal swap ordering only.
+  const score = 0.4 * budgetFit + 0.6 * nutrition;
+  return { g, weight: sum(g), cost, kcal: total('kcal'), protein, fibre, score, nutrition, budgetFit };
 }
 export type Plate = ReturnType<typeof plate>;
 export function compare(w: Week) {
@@ -191,6 +192,8 @@ export function compare(w: Week) {
     );
   const summary = (a: Plate[]) => ({
     ...average(a),
+    nutrition: sum(a.map(p => p.nutrition)) / 7,
+    budgetFit: sum(a.map(p => p.budgetFit)) / 7,
     score: sum(a.map((p) => p.score)) / 7,
     weekly: sum(a.map((p) => p.cost)) * w.people!,
   });

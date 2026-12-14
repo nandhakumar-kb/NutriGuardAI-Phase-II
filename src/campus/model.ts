@@ -1,4 +1,4 @@
-import { scoreParts, type Service } from '../chain/plan';
+import { scoreParts } from '../chain/plan';
 // Menu names and service times transcribed from the user's weekly table.
 // Unit prices, preparation yields, recipes and nutrient coefficients are editable
 // classroom assumptions, not institutional records or a validated food dataset.
@@ -254,13 +254,10 @@ export function calculate(rotation: number, rate: Prices, alt = false) {
       grams += g;
     }
     const [budget, proteinGoal, fibreGoal] = goals[i % 4];
-    const points = scoreParts({ budget, proteinGoal, fibreGoal } as Service, {
-      cost,
-      kcal,
-      protein,
-      fibre,
-      grams,
-    })!;
+    const points = scoreParts(
+      { budget, proteinGoal, fibreGoal },
+      { cost, protein, fibre },
+    );
     return {
       title,
       recipe,
@@ -274,4 +271,49 @@ export function calculate(rotation: number, rate: Prices, alt = false) {
       points,
     };
   });
+}
+
+// Only count the produce represented in these classroom recipes.
+const vegetables: Item[] = [
+  'Tomato',
+  'Onion',
+  'Carrot',
+  'Beans',
+  'Cabbage',
+  'Spinach',
+  'Beetroot',
+  'Cauliflower',
+  'Mushroom',
+];
+const fruits: Item[] = ['Banana', 'Guava'];
+export function coverage(rows: ReturnType<typeof calculate>) {
+  if (!rows.length || rows.length % 4) throw new Error('Select complete days');
+  const days = rows.length / 4;
+  const grams = (keys: Item[]) =>
+    rows.reduce(
+      (s, r) => s + keys.reduce((g, k) => g + (r.recipe[k] ?? 0), 0),
+      0,
+    );
+  const fruit = grams(fruits),
+    veg = grams(vegetables);
+  function mean(key: keyof (typeof rows)[number]['points']) {
+    let sum = 0;
+    for (const row of rows) {
+      const n = row.points[key];
+      if (n == null) return null;
+      sum += n;
+    }
+    return sum / rows.length;
+  }
+  return {
+    fruit,
+    veg,
+    fruitPct: fruit / days,
+    vegPct: veg / (4 * days),
+    produce: (fruit + veg) / (5 * days),
+    nutrition: mean('nutrition'),
+    protein: mean('protein'),
+    fibre: mean('fibre'),
+    budget: mean('cost'),
+  };
 }

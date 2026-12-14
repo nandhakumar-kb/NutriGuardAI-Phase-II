@@ -98,62 +98,39 @@ export type Service = ForecastInput &
     proteinGoal: Value;
     fibreGoal: Value;
   };
-/** Same planning rubric as the lunch planner. Optional targets are specific to this service. */
-export function scoreParts(
-  service: Service,
-  dish: NonNullable<ReturnType<typeof plate>>,
-) {
-  const { budget, proteinGoal, fibreGoal } = service;
-  if (
-    !valid(budget, 0.01) ||
-    !valid(proteinGoal, 0.01) ||
-    !valid(fibreGoal, 0.01)
-  )
-    return null;
-  const cost = 40 * (dish.cost === 0 ? 1 : Math.min(1, budget / dish.cost));
-  const protein = 30 * Math.min(1, dish.protein / proteinGoal);
-  const fibre = 30 * Math.min(1, dish.fibre / fibreGoal);
-  return { cost, protein, fibre, total: cost + protein + fibre };
-}
-export function menuScore(
-  service: Service,
-  dish: NonNullable<ReturnType<typeof plate>>,
-) {
-  return scoreParts(service, dish)?.total ?? null;
-}
+export { targetScores as scoreParts } from '../features/hostel/targets';
+import { targetScores } from '../features/hostel/targets';
+
 export function weekScore(
   services: Service[],
   list: ReturnType<typeof analyse>[],
   side: 'before' | 'after',
 ) {
   if (services.length !== 28 || list.length !== services.length) return null;
+  const totals: ReturnType<typeof targetScores> = {
+    cost: 0,
+    protein: 0,
+    fibre: 0,
+    nutrition: 0,
+  };
+  const keys = ['cost', 'protein', 'fibre', 'nutrition'] as const;
   let count = 0,
-    total = 0,
-    cost = 0,
-    protein = 0,
-    fibre = 0,
     over = 0;
   for (const [i, a] of list.entries()) {
     if (!a || a.counts.overflow) return null;
-    const parts = scoreParts(services[i], a[side]);
-    if (!parts) return null;
+    const parts = targetScores(services[i], a[side]);
     const n = a.counts.planned;
     count += n;
-    total += parts.total * n;
-    cost += parts.cost * n;
-    protein += parts.protein * n;
-    fibre += parts.fibre * n;
-    if (a[side].cost > services[i].budget! + 1e-9) over++;
+    for (const k of keys) {
+      const value = parts[k],
+        prev = totals[k];
+      totals[k] = value == null || prev == null ? null : prev + value * n;
+    }
+    if (parts.cost != null && parts.cost < 100) over++;
   }
-  return count
-    ? {
-        total: total / count,
-        cost: cost / count,
-        protein: protein / count,
-        fibre: fibre / count,
-        over,
-      }
-    : null;
+  if (!count) return null;
+  for (const k of keys) if (totals[k] != null) totals[k] /= count;
+  return { ...totals, over: totals.cost == null ? null : over };
 }
 export type Draft = {
   monday: string;

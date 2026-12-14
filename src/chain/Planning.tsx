@@ -1,3 +1,4 @@
+import { ScoreGuide } from '../features/hostel/ScoreGuide';
 import { WeekView, Guide } from './Insights';
 import { useState } from 'react';
 import { latestPlan, rows, type Props } from './contract';
@@ -6,7 +7,7 @@ import {
   attendance,
   dateOf,
   meals,
-  menuScore,
+  scoreParts,
   needs,
   startWeek,
   fruitSnacks,
@@ -174,8 +175,8 @@ export default function Planning(props: Props) {
   const a = list[idx],
     counts = a?.counts;
   const summary = weeklySummary(list);
-  const scoreBefore = a && menuScore(s, a.before);
-  const scoreAfter = a && menuScore(s, a.after);
+  const scoreBefore = a && scoreParts(s, a.before);
+  const scoreAfter = a && scoreParts(s, a.after);
   const recipe = proposed && a ? { dish: a.suggestion, parts: a.parts } : s;
   const ingredients = counts ? needs(recipe, materials, counts.planned) : [];
   const change = (v: Partial<Service>) =>
@@ -231,7 +232,12 @@ export default function Planning(props: Props) {
       )}
       <section className="panel">
         <h2>Plan the week</h2>
-        <a href="/campus" className="underline">Explore a 4,000-student menu and prices →</a>
+        <a href="/campus" className="underline">
+          Explore a 4,000-student menu and prices →
+        </a>{' '}
+        <a href="/campus?view=scores" className="underline">
+          Compare nutrition and budget →
+        </a>
         <Guide />
         {demo &&
           materials[7]?.name === 'Guava' &&
@@ -240,8 +246,8 @@ export default function Planning(props: Props) {
               <summary>Fruit snack · try guava</summary>
               <p>
                 Guava scores 90 for fibre per 100 g in the produce catalogue.
-                Apple scores 40. The weekly score also considers cost and
-                protein.
+                Apple scores 40. The planner shows budget and nutrition
+                separately.
               </p>
               <p>
                 Switch the original single-fruit banana snacks to 100 g of
@@ -636,14 +642,8 @@ export default function Planning(props: Props) {
           restrictions manually.
         </p>
         <details>
-          <summary>Menu score · optional targets</summary>
-          <p>
-            Set group planning targets for this meal. Each component is capped
-            at full points. Budget earns 40 × budget ÷ cost, including all 40
-            points at zero cost. Protein and fibre each earn 30 × grams ÷
-            target. This is separate from Phase I packaged-food scoring. It does
-            not assess individual needs.
-          </p>
+          <summary>Budget and nutrition targets</summary>
+          <ScoreGuide />
           <div className="grid2">
             {field('Budget ₹ per plate', s.budget, (n) =>
               change({ budget: n }),
@@ -698,18 +698,22 @@ export default function Planning(props: Props) {
                       </tr>
                     ),
                   )}
-                  <tr>
-                    <th>Menu score / 100</th>
-                    <td>{fmt(scoreBefore)}</td>
-                    <td>{fmt(scoreAfter)}</td>
-                    <td>
-                      {fmt(
-                        scoreBefore === null || scoreAfter === null
-                          ? null
-                          : scoreAfter - scoreBefore,
-                      )}
-                    </td>
-                  </tr>
+                  {(['nutrition', 'cost'] as const).map((key) => {
+                    const l = scoreBefore?.[key] ?? null,
+                      r = scoreAfter?.[key] ?? null;
+                    return (
+                      <tr key={key}>
+                        <th>
+                          {key === 'nutrition'
+                            ? 'Protein & fibre %'
+                            : 'Budget fit %'}
+                        </th>
+                        <td>{fmt(l)}</td>
+                        <td>{fmt(r)}</td>
+                        <td>{fmt(l == null || r == null ? null : r - l)}</td>
+                      </tr>
+                    );
+                  })}
                   {summary && (
                     <>
                       <tr>

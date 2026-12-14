@@ -1,3 +1,4 @@
+import { ScoreGuide } from '../features/hostel/ScoreGuide';
 import { useState } from 'react';
 import {
   weekScore,
@@ -92,20 +93,28 @@ export function WeekView({ services, list, demo, source, asOf }: WeekProps) {
               <span>{rupees(summary[side].cost)} / serving</span>
               {score ? (
                 <>
-                  <h3>{score.total.toFixed(1)} / 100</h3>
-                  {(
-                    [
-                      ['Budget', score.cost, 40],
-                      ['Protein', score.protein, 30],
-                      ['Fibre', score.fibre, 30],
-                    ] as const
-                  ).map(([label, n, max]) => (
-                    <label key={label}>
-                      {label} {n.toFixed(1)} / {max}
-                      <progress max={max} value={n} />
-                    </label>
-                  ))}
-                  <span>{score.over} of 28 services over budget</span>
+                  {(['nutrition', 'protein', 'fibre', 'cost'] as const).map(
+                    (key, i) => {
+                      const n = score[key];
+                      return (
+                        <label key={key}>
+                          {
+                            [
+                              'Protein & fibre',
+                              'Protein',
+                              'Fibre',
+                              'Budget fit',
+                            ][i]
+                          }{' '}
+                          {n == null ? '· target missing' : n.toFixed(1) + '%'}
+                          {n != null && <progress max={100} value={n} />}
+                        </label>
+                      );
+                    },
+                  )}
+                  {score.over != null && (
+                    <span>{score.over} of 28 services over budget</span>
+                  )}
                 </>
               ) : (
                 <p>Set all 28 meal targets to score the week.</p>
@@ -123,12 +132,10 @@ export function WeekView({ services, list, demo, source, asOf }: WeekProps) {
       </p>
       <details>
         <summary>How to read these scores</summary>
+        <ScoreGuide />
         <p>
-          For each service, budget earns up to 40 points for staying under the
-          limit. Above it, multiply 40 by budget divided by cost. Protein and
-          fibre earn up to 30 each based on grams divided by target. We average
-          the scores by planned servings, including snacks. This measures fit to
-          group targets, not dietary adequacy.
+          Weekly percentages weight each service by planned portions, including
+          snacks.
         </p>
       </details>
       <label>

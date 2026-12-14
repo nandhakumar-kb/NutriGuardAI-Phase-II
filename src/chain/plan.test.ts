@@ -5,7 +5,7 @@ import {
   dateOf,
   forecast,
   needs,
-  menuScore,
+  scoreParts,
   weekScore,
   fruitSnacks,
   scaleWeek,
@@ -90,38 +90,39 @@ test('incomplete inputs block a total and excess demand remains visible', () => 
   ).toBeNull();
 });
 
-test('optional service targets preserve the hostel rubric and never impute missing goals', () => {
+test('target gaps stay separate and a known zero price is affordable', () => {
   const { before } = analyse(lunch, d.materials, none)!;
-  expect(menuScore({ ...lunch, budget: null }, before)).toBeNull();
-  expect(menuScore(lunch, { ...before, cost: 24, protein: 9, fibre: 4 })).toBe(
-    50,
-  );
-  expect(menuScore(lunch, { ...before, cost: 0, protein: 20, fibre: 9 })).toBe(
-    100,
-  );
+  const x = scoreParts({ ...lunch, budget: null }, before);
+  expect(x.cost).toBeNull();
+  expect(x.nutrition).toBe(scoreParts(lunch, before).nutrition);
+  expect(scoreParts(lunch, { cost: 24, protein: 9, fibre: 4 })).toEqual({
+    cost: 50,
+    protein: 50,
+    fibre: 50,
+    nutrition: 50,
+  });
+  expect(
+    scoreParts({ ...lunch, fibreGoal: null }, { ...before, cost: 0 }),
+  ).toMatchObject({ cost: 100, nutrition: null });
 });
-test('scores all services on identical bases and exposes meals above target', () => {
+test('weekly scores weight planned servings and isolate missing prices', () => {
   const list = d.services.map((s) => analyse(s, d.materials, none));
   const base = weekScore(d.services, list, 'before')!;
   const alt = weekScore(d.services, list, 'after')!;
-  expect(base.total).toBeCloseTo(92.5054, 4);
-  expect(alt.total).toBeCloseTo(93.5355, 4);
   expect(alt.over).toBe(7);
-  expect(alt.total).toBeCloseTo(alt.protein + alt.fibre + alt.cost);
+  expect(alt.nutrition).toBeCloseTo((alt.protein! + alt.fibre!) / 2);
   expect(
     weekScore(
       d.services.map((s) => ({ ...s, budget: null })),
       list,
       'after',
     ),
-  ).toBeNull();
+  ).toMatchObject({ cost: null, over: null, nutrition: alt.nutrition });
   expect(weekScore(d.services, list.slice(1), 'before')).toBeNull();
-});
-test('weights the weekly rating by planned portions', () => {
-  const list = d.services.map((s) => analyse(s, d.materials, none));
   list[0]!.counts.planned *= 2;
-  expect(weekScore(d.services, list, 'before')!.total).toBeCloseTo(
-    (28 * 92.5053831 + 90.7) / 29,
+  const first = scoreParts(d.services[0], list[0]!.before);
+  expect(weekScore(d.services, list, 'before')!.nutrition).toBeCloseTo(
+    (28 * base.nutrition! + first.nutrition!) / 29,
     5,
   );
 });
