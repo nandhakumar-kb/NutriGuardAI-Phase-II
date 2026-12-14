@@ -319,3 +319,29 @@
     animation: none !important;
   }
 }
+
+.chain .chainTotals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  background: linear-gradient(115deg, #e0f2e9, #edf3fc);
+  border: 1px solid #cfe3dc;
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.chainTotals strong {
+  display: block;
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+.chain .mode strong {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  .chain .chainTotals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

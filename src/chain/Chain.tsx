@@ -1,3 +1,4 @@
+import { services, readService, appendService, download } from './device';
 import { useState, useRef, type FormEvent } from 'react';
 import {
   ClipboardList,
@@ -12,6 +13,7 @@ import {
 import Planning from './Planning';
 import Market from './Market';
 import { Kitchen, Results } from './Kitchen';
+import { routes, rupees } from './market';
 import { advise, service } from './service';
 import { type Actor, type Entry, type Props, rows } from './contract';
 import './chain.css';
@@ -126,16 +128,7 @@ function Credentials({
 }
 function Trace({ events, room }: { events: Entry[]; room: string }) {
   function save() {
-    const a = document.createElement('a');
-    a.download = 'service-' + room + '.json';
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify({ room, events }, null, 2)], {
-        type: 'application/json',
-      }),
-    );
-    a.href = url;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    download('service-' + room, { room, events });
   }
   return (
     <section className="panel">
@@ -192,6 +185,22 @@ function Trace({ events, room }: { events: Entry[]; room: string }) {
   );
 }
 export default function Chain() {
+  const [device, setDevice] = useState(false);
+  const loopback = ['localhost', '127.0.0.1'].includes(location.hostname);
+  function openDevice(name: string, role: Actor['role'] = 'manager') {
+    const saved = readService(name);
+    setRemote({
+      setup: false,
+      rooms: services(),
+      users: [],
+      events: saved,
+      actor: { name: role, role },
+    });
+    setDevice(true);
+    setRoom(name);
+    transfer(undefined);
+    go(0);
+  }
   const [room, setRoom] = useState('Lunch1');
   const [remote, setRemote] = useState<Room | null>(null);
   const [demoEvents, replace] = useState<Entry[]>([]);
@@ -204,6 +213,14 @@ export default function Chain() {
     actor = remote?.actor ?? demoActor,
     events = remote?.events ?? demoEvents;
   const { p, review, ready, cooked, remaining } = service(events);
+  const invoices = routes(events).filter((r) => r.invoice !== null);
+  const confirmed = invoices.reduce(
+    (sum, r) => sum + Math.round((r.payment?.data.paid ?? 0) * 100),
+    0,
+  );
+  const due =
+    invoices.reduce((sum, r) => sum + Math.round(r.invoice! * 100), 0) -
+    confirmed;
   const step = !p ? 0 : review ? 4 : ready ? 2 : remaining && !cooked ? 1 : 3;
   function go(i: number) {
     show(i);
@@ -242,6 +259,15 @@ export default function Chain() {
             actor: actor.name,
           },
         ]);
+      } else if (device) {
+        const next = await appendService(room, events, {
+          kind,
+          data,
+          actor: actor.name,
+          id: crypto.randomUUID(),
+          at: new Date().toISOString(),
+        });
+        setRemote({ ...remote, events: next, rooms: services() });
       } else {
         await api('event', { room, version: events.length, kind, data });
         setRemote(await state());
@@ -257,11 +283,15 @@ export default function Chain() {
         go(0);
       }
     });
-  const props: Props = { events, demo, actor, post, carry };
+  const props: Props = { events, demo, actor, post, carry, device };
   const canStart = demo || remote?.actor;
   function switchRoom(name: string) {
     if (!name || (!demo && name === room)) return;
     void run(async () => {
+      if (device) {
+        openDevice(name);
+        return;
+      }
       if (!demo) setRemote(await state(name));
       else replace([]);
       transfer(
@@ -273,6 +303,16 @@ export default function Chain() {
       go(0);
     });
   }
+  const hints: Record<string, string> = {
+    manager: 'Plan meals, book farmer quotes and report external payments.',
+    farmer:
+      'List a lot, offer a price, accept processor orders and check payments.',
+    driver: 'Record the weight leaving the farm.',
+    store: 'Weigh accepted and rejected deliveries.',
+    processor: 'Quote for extra produce and receive your purchases.',
+    cook: 'Check supply, record batches and review waste.',
+    student: 'Record attendance before publication and rate a closed service.',
+  };
   return (
     <div className="chain">
       <div className="chainwrap">
@@ -295,10 +335,20 @@ export default function Chain() {
             {demo
               ? 'Example · unsaved'
               : remote.actor
-                ? actor.name + ' · ' + actor.role
+                ? device
+                  ? 'Device only'
+                  : actor.name + ' · ' + actor.role
                 : 'Local team'}
           </b>
-          {demo ? (
+          {demo && (
+            <button
+              className="primary"
+              onClick={() => run(async () => openDevice('Lunch1'))}
+            >
+              Use this device
+            </button>
+          )}
+          {demo && loopback && (
             <button
               onClick={() =>
                 run(async () => {
@@ -311,29 +361,79 @@ export default function Chain() {
             >
               <Users size={17} /> Team sign in
             </button>
-          ) : remote.actor ? (
+          )}
+          {device && (
             <>
               <strong>{room}</strong>
-              <button onClick={() => run(async () => setRemote(await state()))}>
+              <label>
+                Act as{' '}
+                <select
+                  value={actor.role}
+                  onChange={(e) => {
+                    const role = e.target.value as Actor['role'];
+                    setRemote({ ...remote!, actor: { name: role, role } });
+                    go(
+                      role === 'manager' || role === 'student'
+                        ? review
+                          ? 3
+                          : 0
+                        : role === 'cook'
+                          ? 2
+                          : 1,
+                    );
+                  }}
+                >
+                  {roles.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </select>
+              </label>
+              <button
+                onClick={() => run(async () => openDevice(room, actor.role))}
+              >
                 Refresh
               </button>
-              <button onClick={() => submit('logout', {})}>Sign out</button>
+              <button
+                onClick={() => {
+                  setDevice(false);
+                  setRemote(null);
+                  setRoom('Lunch1');
+                  transfer(undefined);
+                  go(0);
+                }}
+              >
+                Use demo
+              </button>
             </>
-          ) : (
-            <button
-              onClick={() => {
-                setRemote(null);
-                go(0);
-              }}
-            >
-              Use demo
-            </button>
           )}
+          {!demo &&
+            !device &&
+            (remote.actor ? (
+              <>
+                <strong>{room}</strong>
+                <button
+                  onClick={() => run(async () => setRemote(await state()))}
+                >
+                  Refresh
+                </button>
+                <button onClick={() => submit('logout', {})}>Sign out</button>
+              </>
+            ) : (
+              <button
+                onClick={() => {
+                  setRemote(null);
+                  go(0);
+                }}
+              >
+                Use demo
+              </button>
+            ))}
         </div>
         {error && (
           <div className="issue" role="alert">
             {error}{' '}
-            {remote?.actor &&
+            {!device &&
+              remote?.actor &&
               'Refresh to load the latest record. If your session expired, sign in again.'}
           </div>
         )}
@@ -345,12 +445,23 @@ export default function Chain() {
           />
         ) : (
           <>
+            {device && (
+              <p className="notice">
+                <strong>{hints[actor.role]}</strong>
+                <br />
+                Saved on this browser only. Roles are for walkthroughs. Anyone
+                using this browser can read or change records. Use aliases.
+                Export before clearing site data. Drafts are temporary.
+              </p>
+            )}
             {!demo && (
               <details className="panel">
-                <summary>Service rooms & team</summary>
+                <summary>
+                  {device ? 'Saved services' : 'Service rooms & team'}
+                </summary>
                 <p>
-                  One room per service. Refresh to see other members’ changes.
-                  Switching rooms discards unpublished edits.
+                  One room per service. Refresh to load new records. Switching
+                  rooms discards unpublished edits.
                 </p>
                 <div className="row">
                   {remote.rooms.map((n) => (
@@ -374,7 +485,7 @@ export default function Chain() {
                   </label>
                   <button>Open service</button>
                 </form>
-                {actor.role === 'manager' && (
+                {!device && actor.role === 'manager' && (
                   <>
                     <p>
                       {remote.users
@@ -385,6 +496,28 @@ export default function Chain() {
                   </>
                 )}
               </details>
+            )}
+            {p && (
+              <div className="chainTotals" aria-label="Service totals">
+                <div>
+                  Planned<strong>{p.servings} plates</strong>
+                </div>
+                <div>
+                  Cooked<strong>{cooked} plates</strong>
+                </div>
+                <div>
+                  Served
+                  <strong>
+                    {review ? review.served + ' plates' : 'Pending'}
+                  </strong>
+                </div>
+                <div>
+                  {demo ? 'Example balance' : 'Receipt balance'}
+                  <strong>
+                    {invoices.length ? rupees(due / 100) : 'No receipts'}
+                  </strong>
+                </div>
+              </div>
             )}
             <nav aria-label="Service stages">
               {pages.map((n, i) => {
@@ -418,7 +551,12 @@ export default function Chain() {
             </details>
             <fieldset
               disabled={busy}
-              key={JSON.stringify([demo, room, actor.name])}
+              key={JSON.stringify([
+                demo,
+                device,
+                room,
+                device ? null : actor.name,
+              ])}
             >
               <legend className="sr-only">Service workspace</legend>
               <div hidden={page !== 0}>
@@ -456,8 +594,10 @@ export default function Chain() {
               {rows(events, 'batch').length} batches · {cooked} cooked ·{' '}
               {events.length} records ·{' '}
               {demo
-                ? 'Fictional data. Team mode requires the local server.'
-                : 'Shared local installation. Keep personal data separate.'}
+                ? 'Fictional example. Use this device to start a separate saved service.'
+                : device
+                  ? 'Device records only. No external orders or transfers.'
+                  : 'Shared local installation. Keep personal data separate.'}
             </p>
           </>
         )}

@@ -1,6 +1,19 @@
 # Plant to plate · review guide
 
-[Build and start the local server](../local/README.md), then open [Supply](http://127.0.0.1:4190/chain). The example is fictional and runs in one tab. Reloading clears it. Static hosting supports this example only. The personal food workspace, the original hostel and farm planners and the separate Phase I scanner keep their own data.
+[Build and start the local server](../local/README.md), then open [Supply](http://127.0.0.1:4190/chain). The example is fictional and runs in one tab. Reloading clears it. Static hosting also offers the separate device workspace below. The personal food workspace, the original hostel and farm planners and the separate Phase I scanner keep their own data.
+
+## Browser workspace on Vercel
+
+Open [Supply](https://nutriguardagent.vercel.app/chain) and choose **Use this device**. This opens Lunch1 with blank inputs on first use. Create a distinct named service under **Saved services** for each meal. Reopen the same browser and origin to resume. Use **Trace → Export records** before clearing site data. Unpublished drafts are temporary. Anyone with browser access can inspect or edit these local records. Use aliases, avoid personal information and use a private device. The selector describes an activity, without proving identity. Each role has a single alias. Student responses represent one example student. Enter additional attendance as aggregate counts.
+
+1. Act as student to respond, then manager to publish. The manager’s plan fixes the delivery date and required quantities.
+2. Act as farmer to list a crop and quote. Return to manager and open Market to book. Download the order for an offline conversation. Switching to processor allows a separate offer for unreserved stock.
+3. Act as driver to dispatch and store to weigh a hostel receipt. Processor receipts are separate. A buyer can report a full payment already made externally. The farmer can acknowledge it after checking. The balance changes only after acknowledgement. There is no payment processor, transfer, authenticated signature or external order submission.
+4. Act as cook for batches and waste review. Add student feedback and inspect Trace. Refresh before editing a service changed in another tab.
+
+### Market data
+
+Market → Daily mandi prices offers the [e-NAM dashboard](https://www.enam.gov.in/web/dashboard/live_price), a direct optional [OGD India](https://www.data.gov.in/apis/9ef84268-d588-465a-a308-a864a43d0070) request for up to 100 matching observations, and CSV or JSON import. Queries require your own data.gov.in key and provider support for browser requests. The key travels in the provider URL. Use exported files if that is unsuitable. No key is bundled. A result may be historical. Check variety and grade before saving. The parser expects Commodity, Market, Arrival_Date and Modal_Price in rupees per quintal. It divides by 100 and rejects missing, invalid or future prices. Imported files have user-supplied provenance. A saved observation does not automatically change a recipe price or contract.
 
 ## Walk through one lunch
 
@@ -32,6 +45,7 @@ Operational checks assume one dispatch, receipt and settlement per order. Agree 
 Run the following commands after building. The browser checks require Python Playwright and Chromium. Set CHROMIUM to a custom executable if necessary. AXE_PATH can point to a local axe.min.js. QA_DIR can point to an existing directory for captures. Both scripts start isolated loopback servers.
 
     python local/test_chain.py
+    python scripts/device_flow.py
     python scripts/team_flow.py
     python scripts/chain_flow.py
     node --import tsx scripts/meal-study.mjs
