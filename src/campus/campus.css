@@ -1,0 +1,233 @@
+.campus {
+  font:
+    18px/1.42 system-ui,
+    sans-serif;
+  color: #123d32;
+  background: #f2f6f2;
+  padding: 20px;
+  min-height: 100vh;
+}
+.campus * {
+  box-sizing: border-box;
+}
+.campus :is(nav, section, details) {
+  max-width: 1200px;
+  margin: 0 auto 18px;
+}
+.campus :is(nav, header, .cp-select, .cp-line, .cp-bar > div:first-child) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.campus :is(select, button, input[type='number']) {
+  color: #0c4d40;
+  background: white;
+  border: 1px solid #b2cfc3;
+  padding: 9px 14px;
+  border-radius: 12px;
+  min-width: 0;
+  font: inherit;
+  max-width: 100%;
+  cursor: pointer;
+}
+.campus button {
+  background: #075b49;
+  color: #fff;
+  border: 0;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.campus .cp-story,
+.campus details {
+  background: white;
+  border-radius: 22px;
+  padding: 24px 36px;
+  border-top: 7px solid #11735a;
+  box-shadow: 0 8px 32px #0e493b0a;
+}
+.campus .cp-story header {
+  font-weight: 750;
+  font-size: 16px;
+  color: #11664e;
+  letter-spacing: 0.6px;
+}
+.campus .cp-story header span {
+  color: #a53247;
+  text-align: right;
+}
+.campus h1 {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -1.2px;
+  margin: 15px 0 20px;
+  color: #0a382f;
+}
+.campus .cp-grid {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 34px;
+  align-items: center;
+}
+.campus .cp-grid img {
+  border-radius: 17px;
+  object-fit: cover;
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+}
+.campus .cp-main {
+  font-size: 20px;
+  min-width: 0;
+}
+.campus .cp-line {
+  border-bottom: 1px solid #d2e3da;
+  padding: 11px 0;
+  align-items: baseline;
+}
+.campus .cp-line strong {
+  font-weight: 650;
+  flex: 1;
+}
+.campus .cp-line span {
+  flex: 1.35;
+  text-align: right;
+}
+.campus .cp-line span b,
+.campus .cp-range b {
+  color: #a33446;
+}
+.campus .cp-range {
+  display: block;
+  margin: 6px 0 13px;
+}
+.campus .cp-range b {
+  float: right;
+}
+.campus input[type='range'] {
+  display: block;
+  margin: 8px 0;
+  width: 100%;
+  accent-color: #087355;
+  cursor: pointer;
+}
+.campus .cp-bar {
+  margin: 15px 0;
+}
+.campus .cp-track {
+  margin-top: 8px;
+  background: #e9f0ee;
+  height: 18px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.campus .cp-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.campus .cp-select,
+.campus .cp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 10px 0;
+}
+.campus .cp-chips span {
+  padding: 8px 14px;
+  background: #f0f5f1;
+  border-radius: 9px;
+}
+.campus p {
+  margin: 12px 0;
+}
+.campus .cp-explain {
+  margin: 20px 0 12px;
+  padding: 14px 20px;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #e2f4eb, #f4f8ed);
+  color: #0d503e;
+  font-weight: 600;
+  font-size: 20px;
+}
+.campus .cp-story footer {
+  font-size: 15px;
+  color: #495f58;
+  background: none;
+  padding: 0;
+}
+.campus details {
+  font-size: 16px;
+  border: 0;
+}
+.campus summary {
+  font-weight: 750;
+  cursor: pointer;
+}
+.campus a {
+  text-decoration: underline;
+}
+.campus h2 {
+  font-size: 22px;
+  font-weight: bold;
+}
+.campus input[type='number'] {
+  width: 104px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cp-grid {
+    animation: cp-show 0.26s ease-out;
+  }
+  .cp-track i {
+    transition: width 0.35s ease;
+  }
+  @keyframes cp-show {
+    from {
+      transform: translateY(6px);
+      opacity: 0.3;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .campus {
+    padding: 8px;
+    font-size: 15px;
+  }
+  .campus .cp-story,
+  .campus details {
+    padding: 14px;
+  }
+  .campus .cp-grid {
+    display: block;
+  }
+  .campus .cp-grid img {
+    height: 170px;
+    aspect-ratio: auto;
+    margin-bottom: 12px;
+  }
+  .campus .cp-story header {
+    font-size: 12px;
+  }
+  .campus .cp-main,
+  .campus .cp-explain {
+    font-size: 16px;
+  }
+  .campus .cp-line {
+    gap: 6px;
+    overflow-wrap: anywhere;
+  }
+  .campus .cp-story footer {
+    font-size: 12px;
+  }
+  .campus :is(button, select) {
+    padding: 10px 8px;
+  }
+  .campus nav {
+    gap: 6px;
+  }
+}

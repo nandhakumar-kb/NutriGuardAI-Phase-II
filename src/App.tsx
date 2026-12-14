@@ -64,12 +64,13 @@ function OpenPhaseOneScan() {
   return <p className="mx-auto px-4 py-10">Opening the <a className="font-semibold underline" href={phaseOneScanUrl}>Phase I scanner</a>…</p>;
 }
 
+const Campus = lazyWithRetry(() => import('@/campus/Campus'));
 const Chain = lazyWithRetry(() => import('@/chain/Chain'));
 const Personal = lazyWithRetry(() => import('@/personal/Personal'));
 
 function SiteAssistant() {
   const { pathname } = useLocation();
-  return /^\/(personal|chain)\/*$/i.test(pathname) ? null : <Suspense fallback={null}><FloatingChef /></Suspense>;
+  return /^\/(personal|chain|campus)\/*$/i.test(pathname) ? null : <Suspense fallback={null}><FloatingChef /></Suspense>;
 }
 
 function App() {
@@ -84,6 +85,7 @@ function App() {
           <Suspense fallback={<div className="flex-1 flex items-center justify-center min-h-[50vh]"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>}>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/campus" element={<Campus />} />
               <Route path="/chain" element={<Chain />} />
               <Route path="/personal" element={<Personal />} />
               <Route path="/products" element={<Products />} />

@@ -231,6 +231,7 @@ export default function Planning(props: Props) {
       )}
       <section className="panel">
         <h2>Plan the week</h2>
+        <a href="/campus" className="underline">Explore a 4,000-student menu and prices →</a>
         <Guide />
         {demo &&
           materials[7]?.name === 'Guava' &&
