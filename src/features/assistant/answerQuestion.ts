@@ -1,3 +1,4 @@
+import { supplyAnswer } from './supplyAnswers';
 import { produceFoods } from '../produce/foodData';
 import { foodSource, getComparisonAmounts, getPortionAmount, type ProduceFood } from '../produce/produceScore';
 import { answerLabelQuestion, answerSources } from '../scan/labelAnswers';
@@ -18,7 +19,7 @@ export const assistantSuggestions = [
 
 const produceAction = { name: 'Open Fresh Produce', url: '/produce' };
 const scanAction = { name: 'Compare package labels', url: '/label-compare' };
-const shopAction = { name: 'Open Weekly Shop', url: '/weekly-shop' };
+const shopAction = { name: 'Open Weekly Shop', url: '/tools?tab=shop' };
 type Nutrient = 'fibre' | 'vitaminC' | 'carbohydrates' | 'totalSugars';
 type ProduceRequest = { foods: ProduceFood[]; nutrient: Nutrient; grams: number; lower: boolean };
 export type AssistantResponse = { answer: AssistantAnswer; produceContext: ProduceRequest | null };
@@ -114,6 +115,8 @@ export function answerAssistantQuestion(raw: string, previous: ProduceRequest | 
     });
   }
 
+  const supply = supplyAnswer(text);
+  if (supply) return reply(supply);
   if (/\b(?:added sugars?|(?:total sugars?|sugars?) and (?:total |added )?sugars?|(?:carbs?|carbohydrates?) and (?:total )?sugars?|carb vs sugar)\b/.test(text) &&
     (/\b(?:added sugars?|difference|same|what|versus|vs)\b/.test(text))) {
     return reply(sourceLabel('carbs'));

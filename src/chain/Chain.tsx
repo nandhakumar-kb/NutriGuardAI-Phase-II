@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from 'react-router-dom';
 import { services, readService, appendService, download } from './device';
 import { useState, useRef, type FormEvent } from 'react';
 import {
@@ -13,7 +14,7 @@ import {
 import Planning from './Planning';
 import Market from './Market';
 import { Kitchen, Results } from './Kitchen';
-import { routes, rupees } from './market';
+import { routes, rupees, supply, kg } from './market';
 import { advise, service } from './service';
 import { type Actor, type Entry, type Props, rows } from './contract';
 import './chain.css';
@@ -199,12 +200,17 @@ export default function Chain() {
     setDevice(true);
     setRoom(name);
     transfer(undefined);
-    go(0);
+    go(role === 'farmer' ? 1 : 0);
   }
   const [room, setRoom] = useState('Lunch1');
   const [remote, setRemote] = useState<Room | null>(null);
   const [demoEvents, replace] = useState<Entry[]>([]);
-  const [page, show] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(
+    0,
+    pages.findIndex((x) => x.toLowerCase() === params.get('stage')),
+  );
+
   const [carry, transfer] = useState<Props['carry']>();
   const [error, report] = useState('');
   const [busy, spin] = useState(false);
@@ -212,7 +218,7 @@ export default function Chain() {
   const demo = !remote,
     actor = remote?.actor ?? demoActor,
     events = remote?.events ?? demoEvents;
-  const { p, review, ready, cooked, remaining } = service(events);
+  const { p, items, review, ready, cooked, remaining } = service(events);
   const invoices = routes(events).filter((r) => r.invoice !== null);
   const confirmed = invoices.reduce(
     (sum, r) => sum + Math.round((r.payment?.data.paid ?? 0) * 100),
@@ -222,8 +228,54 @@ export default function Chain() {
     invoices.reduce((sum, r) => sum + Math.round(r.invoice! * 100), 0) -
     confirmed;
   const step = !p ? 0 : review ? 4 : ready ? 2 : remaining && !cooked ? 1 : 3;
+  const short = items.find((item) => item.balance < 0);
+  const focus = short && supply(events, short.crop);
+  const prompts = [
+    [
+      'Plan the menu',
+      'Choose the date and meal. Check portions, compare menus and publish one service.',
+      'meal',
+    ],
+    [
+      'Match crops to demand',
+      'Select a crop, list a lot and send a quote. Only confirmed quantities count as bookings.',
+      'tomato',
+    ],
+    [
+      'Cook in batches',
+      'Check accepted stock and batch limits before recording each batch.',
+      'basket',
+    ],
+    [
+      'Review the meal',
+      'Count servings and shortages. Weigh leftover food and plate waste separately.',
+      'meal',
+    ],
+    [
+      'Trace the service',
+      'Follow the meal from grower lots to accepted deliveries, batches and feedback.',
+      'basket',
+    ],
+  ];
+  const nextAction = !p
+    ? 'Publish a meal in Plan to calculate crop demand.'
+    : review
+      ? 'Service closed. Check the records in Trace.'
+      : short && focus
+        ? short.crop +
+          ' · ' +
+          kg(-short.balance) +
+          ' still needed. ' +
+          (focus.inTransit
+            ? 'Check the delivery.'
+            : focus.pending
+              ? 'Record dispatch before receipt.'
+              : 'Review offers or request a top-up.')
+        : ready
+          ? 'Accepted stock covers demand. Record the next batch.'
+          : 'Record actual servings and waste in Review.';
   function go(i: number) {
-    show(i);
+    setParams(i ? { stage: pages[i].toLowerCase() } : {});
     report('');
     window.scrollTo(0, 0);
   }
@@ -319,16 +371,12 @@ export default function Chain() {
         <div className="chainhero">
           <div>
             <small>
-              <Leaf size={16} /> NutriGuardAI · Plant to plate
+              <Leaf size={16} /> Supply · Step {page + 1} of 5
             </small>
-            <h1>{p ? p.menu : 'Plan a meal together'}</h1>
-            <p>
-              {p
-                ? `${p.date} · ${p.meal} · ${p.servings} planned`
-                : 'Follow one service from expected diners to grower payments and edible waste.'}
-            </p>
+            <h1>{prompts[page][0]}</h1>
+            <p>{prompts[page][1]}</p>
           </div>
-          <img src="/phase-ii/tomato.jpg" alt="Tomatoes" />
+          <img src={'/phase-ii/' + prompts[page][2] + '.jpg'} alt="" />
         </div>
         <div className="row mode">
           <b>
@@ -343,7 +391,11 @@ export default function Chain() {
           {demo && (
             <button
               className="primary"
-              onClick={() => run(async () => openDevice('Lunch1'))}
+              onClick={() =>
+                run(async () =>
+                  openDevice('Lunch1', page === 1 ? 'farmer' : 'manager'),
+                )
+              }
             >
               Use this device
             </button>
@@ -534,6 +586,26 @@ export default function Chain() {
                 );
               })}
             </nav>
+            <section className="service-guide" aria-label="Next action">
+              <div>
+                {p && (
+                  <small>
+                    {p.date} · {p.meal} · {p.menu}
+                  </small>
+                )}
+                <strong>{nextAction}</strong>
+              </div>
+              {page !== step && (
+                <button className="primary" onClick={() => go(step)}>
+                  Go to {pages[step]} →
+                </button>
+              )}
+            </section>
+            {page === 1 && (
+              <Link className="supply-extra" to="?tool=harvest">
+                Compare farm and processor returns →
+              </Link>
+            )}
             <details className="tools">
               <summary>Decision tools · {advise(events).at(-1)?.[1]}</summary>
               <p>
@@ -571,11 +643,6 @@ export default function Chain() {
                 <Trace events={events} room={demo ? 'demo' : room} />
               )}
             </fieldset>
-            {page !== step && (
-              <button className="primary next" onClick={() => go(step)}>
-                Go to {pages[step]} →
-              </button>
-            )}
             {demo && events.length > 0 && (
               <button
                 onClick={() => {

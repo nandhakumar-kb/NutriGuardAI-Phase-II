@@ -22,6 +22,6 @@ export function HostelNeedCard({servings, day, date, sample}:{servings:number;da
       <label>Usable stock, gross kg<input className={field} type="number" min="0" value={stock} onChange={e=>setStock(e.currentTarget.value)}/></label>
     </div>
     <p className="text-sm font-bold text-emerald-950" aria-live="polite">{!servings?'Set meal demand first.':needs===null?'Enter valid recipe grams, yield and stock to calculate the need.':'Still needed: '+new Intl.NumberFormat('en-IN',{maximumFractionDigits:2}).format(needs)+' kg gross purchase weight. ' + (!date?'Add the delivery date above.':'')}</p>
-    {request&&toNumber(stock)!==null&&<Link to="/farm/route" state={{request}} onClick={()=>{try{localStorage.setItem(handoffKey,JSON.stringify(request));}catch{/* Navigation state still works. */}}} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-950">Open this need in Farm Supply <ArrowUpRight size={16}/></Link>}
+    {request&&toNumber(stock)!==null&&<Link to="/workspace?tool=harvest&step=route" state={{request}} onClick={()=>{try{localStorage.setItem(handoffKey,JSON.stringify(request));}catch{/* Navigation state still works. */}}} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-950">Open this need in Farm Supply <ArrowUpRight size={16}/></Link>}
   </article>;
 }

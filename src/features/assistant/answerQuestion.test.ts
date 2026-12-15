@@ -49,7 +49,15 @@ describe('local Food Assistant', () => {
   it('educates about added sugars and directs other questions to the appropriate tool', () => {
     expect(answerAssistantQuestion(assistantSuggestions[1]).answer.text).toContain('part of total sugars');
     expect(answerAssistantQuestion(assistantSuggestions[2]).answer.action?.url).toBe('/label-compare');
-    expect(answerAssistantQuestion(assistantSuggestions[3]).answer.action?.url).toBe('/weekly-shop');
+    expect(answerAssistantQuestion(assistantSuggestions[3]).answer.action?.url).toBe('/tools?tab=shop');
     expect(answerAssistantQuestion('Tell me a joke').answer.text).toContain('don’t have a checked answer');
   });
+});
+
+it('answers sample costs and distinguishes accepted weight from booking',()=>{
+  expect(answerAssistantQuestion('How much does KPR lunch cost on Monday?').answer.text).toContain('₹14.33');
+  expect(answerAssistantQuestion('KPRIET Sunday lunch week 3').answer.text).toContain('₹47.33');
+  expect(answerAssistantQuestion('20 kg booked, 15 kg accepted').answer.text).toContain('5 kg short');
+  expect(answerAssistantQuestion('KPR score').answer.text).toContain('54.71%');
+  expect(answerAssistantQuestion('KPR menu for diabetes').answer.text).toContain('clinician');
 });

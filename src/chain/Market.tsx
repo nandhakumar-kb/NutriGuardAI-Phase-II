@@ -1,3 +1,4 @@
+import { service } from './service';
 import Mandi from './Mandi';
 import { download } from './device';
 import { useState, type FormEvent } from 'react';
@@ -771,17 +772,6 @@ export default function Market(props: Props) {
   const tomato = plan?.needs.find((n) => sameCrop(n.crop, 'Tomato'))?.crop;
   return (
     <div className="mk">
-      <div className="mk-hero">
-        <img alt="" src="/phase-ii/basket.jpg" />
-        <div>
-          <small>FARM TO KITCHEN</small>
-          <h2>Match the harvest</h2>
-          <p>
-            Book the crop, check the delivery and find a buyer for unreserved
-            produce.
-          </p>
-        </div>
-      </div>
       <section className="panel ng-view">
         <h3>Demand and supply</h3>
         <label>
@@ -804,157 +794,197 @@ export default function Market(props: Props) {
             ? 'Service date · ' + plan.date
             : 'Publish one meal for a dated balance. All dates shown.'}
         </p>
-        <div className="scroll ng-balance" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                {[
-                  'Crop',
-                  'Need',
-                  'Open lots (kg)',
-                  'Firm',
-                  'Top-up',
-                  'Accepted',
-                  'Kitchen balance',
-                ].map((h) => (
-                  <th key={h}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {crops
-                .filter((c) =>
-                  selected
-                    ? sameCrop(c, selected)
-                    : plan?.needs.some((n) => sameCrop(c, n.crop)) ||
-                      lots.some((l) => sameCrop(c, l.data.crop)),
-                )
-                .map((c) => {
-                  const b = cropBalance(events, c);
-                  return (
-                    <tr key={c}>
-                      <th>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            selectCrop(c);
-                            pick('');
-                          }}
-                        >
-                          {c}
-                        </button>
-                      </th>
-                      <td data-label="Need">
-                        {b.need === null ? 'No request' : kg(b.need)}
-                      </td>
-                      <td data-label="Open kg">{fmt(b.open)}</td>
-                      <td data-label="Firm">{kg(b.firm)}</td>
-                      <td data-label="Top-up">{kg(b.extra)}</td>
-                      <td data-label="Accepted">{kg(b.accepted)}</td>
-                      <td data-label="Balance">
-                        {b.delta === null
-                          ? '—'
-                          : b.delta === 0
-                            ? 'Covered'
-                            : kg(Math.abs(b.delta)) +
-                              (b.delta < 0 ? ' short' : ' excess')}
-                      </td>
-                    </tr>
-                  );
-                })}
-            </tbody>
-          </table>
-        </div>
-        {!selected && !lots.length && !plan && (
-          <p>Choose a vegetable above to start a listing.</p>
-        )}
-        {selected && (
-          <div aria-live="polite">
-            <div className="ng-hero">
-              <img
-                alt=""
-                src={
-                  [
-                    'tomato',
-                    'broccoli',
-                    'spinach',
-                    'carrot',
-                    'cucumber',
-                  ].includes(selected.toLowerCase())
-                    ? '/phase-ii/vegetables/' + selected.toLowerCase() + '.webp'
-                    : '/phase-ii/basket.jpg'
-                }
-              />
-              <div>
-                <small>{selected} · reported plantings</small>
-                <h3>
-                  {stats.growers
-                    ? stats.growers +
-                      (stats.growers === 1 ? ' grower ID' : ' grower IDs')
-                    : 'No grower reports'}
-                </h3>
-                <span>
-                  Lots without planting details: {stats.missing}. Local records
-                  only.
-                </span>
-              </div>
-            </div>
-            {stats.need !== null && stats.need > 0 && (
-              <label>
-                Delivery coverage · {kg(stats.accepted)} of {kg(stats.need)}
-                <progress
-                  value={Math.min(stats.accepted, stats.need)}
-                  max={stats.need}
-                />
-              </label>
-            )}
-            {stats.bookings.map((b) => (
-              <div className="ng-meal" key={b.id}>
-                <strong>
-                  {b.farm} · fixed {rupees(b.rate)}/kg
-                </strong>
-                <span>{kg(b.quantity)} booked</span>
-                <span>
-                  {b.invoice === null
-                    ? 'Awaiting receipt'
-                    : 'Accepted value ' + rupees(b.invoice)}
-                </span>
-              </div>
-            ))}
-            <a href="#farm-options">
-              {farm ? 'List or inspect ' + selected : 'View supplier options'}
-            </a>
+        {plan && (
+          <div className="supply-cards">
+            {service(events)
+              .items.filter((n) => !selected || sameCrop(n.crop, selected))
+              .map((n) => {
+                const status = supply(events, n.crop);
+                return (
+                  <article key={n.crop}>
+                    <h3>{n.crop}</h3>
+                    <span>
+                      Need {kg(n.kg)} · Booked {kg(status.booked)} · Top-up{' '}
+                      {kg(status.extra)}
+                    </span>
+                    <progress
+                      aria-label={n.crop + ' accepted'}
+                      max={Math.max(0.001, n.kg)}
+                      value={Math.min(n.kg, n.accepted)}
+                    />
+                    <div>Accepted {kg(n.accepted)}</div>
+                    <b
+                      className={
+                        n.balance < 0 ? 'text-rose-800' : 'text-emerald-800'
+                      }
+                    >
+                      {n.balance < 0
+                        ? kg(-n.balance) + ' short'
+                        : n.balance > 0
+                          ? kg(n.balance) + ' extra'
+                          : 'Covered'}
+                    </b>
+                  </article>
+                );
+              })}
           </div>
         )}
-        <details className="ng-help">
-          <summary>How to read the balance</summary>
-          <dl>
-            <dt>Need and open lots</dt>
-            <dd>
-              Need is raw kg after yield and stock. Open kg is saleable produce
-              still unreserved for the meal date. Processor bookings also reduce
-              open kg.
-            </dd>
-            <dt>Plantings</dt>
-            <dd>
-              Counts distinct grower codes with planting dates on matching lots.
-              Use one anonymous code per farmer. No regional survey or planting
-              forecast.
-            </dd>
-            <dt>Booking and price</dt>
-            <dd>
-              Compare farm location, collection dates and asking price below.
-              Production plus freight is the farmer’s cost per kg. A quote
-              reserves nothing. Confirming a booking records the quoted rate for
-              its firm and additional kg. It cannot enforce a price or transfer
-              money.
-            </dd>
-            <dt>Balance</dt>
-            <dd>
-              Accepted hostel deliveries minus need. Dispatched, rejected and
-              processor quantities cannot feed this kitchen.
-            </dd>
-          </dl>
+        <details open={!plan || undefined}>
+          <summary>Full crop balance and grower reports</summary>
+          <div className="scroll ng-balance" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    'Crop',
+                    'Need',
+                    'Open lots (kg)',
+                    'Booked',
+                    'Top-up',
+                    'Accepted',
+                    'Kitchen balance',
+                  ].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {crops
+                  .filter((c) =>
+                    selected
+                      ? sameCrop(c, selected)
+                      : plan?.needs.some((n) => sameCrop(c, n.crop)) ||
+                        lots.some((l) => sameCrop(c, l.data.crop)),
+                  )
+                  .map((c) => {
+                    const b = cropBalance(events, c);
+                    return (
+                      <tr key={c}>
+                        <th>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              selectCrop(c);
+                              pick('');
+                            }}
+                          >
+                            {c}
+                          </button>
+                        </th>
+                        <td data-label="Need">
+                          {b.need === null ? 'No request' : kg(b.need)}
+                        </td>
+                        <td data-label="Open kg">{fmt(b.open)}</td>
+                        <td data-label="Booked">{kg(b.firm)}</td>
+                        <td data-label="Top-up">{kg(b.extra)}</td>
+                        <td data-label="Accepted">{kg(b.accepted)}</td>
+                        <td data-label="Balance">
+                          {b.delta === null
+                            ? '—'
+                            : b.delta === 0
+                              ? 'Covered'
+                              : kg(Math.abs(b.delta)) +
+                                (b.delta < 0 ? ' short' : ' excess')}
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+          {!selected && !lots.length && !plan && (
+            <p>Choose a vegetable above to start a listing.</p>
+          )}
+          {selected && (
+            <div aria-live="polite">
+              <div className="ng-hero">
+                <img
+                  alt=""
+                  src={
+                    [
+                      'tomato',
+                      'broccoli',
+                      'spinach',
+                      'carrot',
+                      'cucumber',
+                    ].includes(selected.toLowerCase())
+                      ? '/phase-ii/vegetables/' +
+                        selected.toLowerCase() +
+                        '.webp'
+                      : '/phase-ii/basket.jpg'
+                  }
+                />
+                <div>
+                  <small>{selected} · reported plantings</small>
+                  <h3>
+                    {stats.growers
+                      ? stats.growers +
+                        (stats.growers === 1 ? ' grower ID' : ' grower IDs')
+                      : 'No grower reports'}
+                  </h3>
+                  <span>
+                    Lots without planting details: {stats.missing}. Local
+                    records only.
+                  </span>
+                </div>
+              </div>
+              {stats.need !== null && stats.need > 0 && (
+                <label>
+                  Delivery coverage · {kg(stats.accepted)} of {kg(stats.need)}
+                  <progress
+                    value={Math.min(stats.accepted, stats.need)}
+                    max={stats.need}
+                  />
+                </label>
+              )}
+              {stats.bookings.map((b) => (
+                <div className="ng-meal" key={b.id}>
+                  <strong>
+                    {b.farm} · fixed {rupees(b.rate)}/kg
+                  </strong>
+                  <span>{kg(b.quantity)} booked</span>
+                  <span>
+                    {b.invoice === null
+                      ? 'Awaiting receipt'
+                      : 'Accepted value ' + rupees(b.invoice)}
+                  </span>
+                </div>
+              ))}
+              <a href="#farm-options">
+                {farm ? 'List or inspect ' + selected : 'View supplier options'}
+              </a>
+            </div>
+          )}
+          <details className="ng-help">
+            <summary>How to read the balance</summary>
+            <dl>
+              <dt>Need and open lots</dt>
+              <dd>
+                Need is raw kg after yield and stock. Open kg is saleable
+                produce still unreserved for the meal date. Processor bookings
+                also reduce open kg.
+              </dd>
+              <dt>Plantings</dt>
+              <dd>
+                Counts distinct grower codes with planting dates on matching
+                lots. Use one anonymous code per farmer. No regional survey or
+                planting forecast.
+              </dd>
+              <dt>Booking and price</dt>
+              <dd>
+                Compare farm location, collection dates and asking price below.
+                Production plus freight is the farmer’s cost per kg. A quote
+                reserves nothing. Confirming a booking records the quoted rate
+                for its firm and additional kg. It cannot enforce a price or
+                transfer money.
+              </dd>
+              <dt>Balance</dt>
+              <dd>
+                Accepted hostel deliveries minus need. Dispatched, rejected and
+                processor quantities cannot feed this kitchen.
+              </dd>
+            </dl>
+          </details>
         </details>
       </section>
       <Mandi {...props} />

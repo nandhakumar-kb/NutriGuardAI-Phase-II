@@ -1,6 +1,6 @@
 import {Weekly} from './Weekly'
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CalendarDays, ChefHat, ClipboardList, CookingPot, Lock, Sprout, Users } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { HostelNeedCard } from '../farm/HostelNeedCard';
@@ -108,7 +108,7 @@ function SaveBeforeLunch({planning, ready, save, archive, download}: {
 }
 
 export function Hostel() {
-  const {step} = useParams();
+  const step=useSearchParams()[0].get('step');
   const {state:navState} = useLocation();
   const offer = (navState as {offer?:ReturnedOffer}|null)?.offer;
   const active = steps.findIndex(s=>s.id===(step??'demand'));
@@ -119,7 +119,7 @@ export function Hostel() {
     catch { setCannotSave(true); }
   },[drafts]);
   if (step === "week") return <Weekly />;
-  if (active < 0) return <Navigate to="/hostel" replace/>;
+  if (active < 0) return <Navigate to="/workspace?tool=lunch" replace/>;
   const current = drafts[drafts.mode];
   const planning = current.plans[current.day];
   const day = days[planning.day];
@@ -159,7 +159,7 @@ export function Hostel() {
         <div className="p-5 sm:p-8">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[0.72rem] font-bold tracking-wide"><ChefHat size={15} aria-hidden="true"/> NUTRIGUARD CAMPUS</p>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">Hostel mess planner</h1>
-          <Link className="mt-3 inline-block rounded-xl bg-white px-4 py-3 font-bold text-emerald-950" to="/hostel/week">Compare weekly lunches →</Link>
+          <Link className="mt-3 inline-block rounded-xl bg-white px-4 py-3 font-bold text-emerald-950" to="/workspace?tool=lunch&step=week">Compare weekly lunches →</Link>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-emerald-50 sm:text-base">Plan a lunch service, from student demand and local supply to the last plate.</p>
           <div className="mt-4 flex flex-wrap gap-2" aria-label="Choose a workspace">
             <button className={drafts.mode==='sample'?primary:quiet} type="button" aria-pressed={drafts.mode==='sample'} onClick={()=>setDrafts(p=>({...p,mode:'sample'}))}>Sample hostel</button>
@@ -171,7 +171,7 @@ export function Hostel() {
       </header>
 
       <nav aria-label="Hostel workflow" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {steps.map(({id,title,icon:Icon},index)=><Link key={id} to={'/hostel/'+id} aria-current={active===index?'step':undefined}
+        {steps.map(({id,title,icon:Icon},index)=><Link key={id} to={'/workspace?tool=lunch&step='+id} aria-current={active===index?'step':undefined}
           className={'flex min-h-12 min-w-0 items-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-bold focus-visible:outline-2 focus-visible:outline-emerald-700 sm:text-sm '+(active===index?'border-emerald-800 bg-emerald-800 text-white':'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-50')}>
           <Icon className="shrink-0" size={16} aria-hidden="true"/>{index+1}. {title}
         </Link>)}
@@ -282,7 +282,7 @@ export function Hostel() {
 
         {active===4 && <Section title="Review the meal, not just the forecast" intro={planning.sample?'Sample service results are filled in so you can see the whole workflow. They are not trial evidence.':'Record actual counts, edible discards, ingredient spend and optional taste feedback.'}>
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-950">
-            {planning.snapshot ? <><b>{dateText(planning.snapshot.date)}</b><span>Saved forecast: {fmt(planning.snapshot.diners,' diners')}</span></> : <><b>No saved forecast</b><Link to="/hostel/demand" className="min-h-11 content-center font-semibold underline">Go to Save before lunch</Link></>}
+            {planning.snapshot ? <><b>{dateText(planning.snapshot.date)}</b><span>Saved forecast: {fmt(planning.snapshot.diners,' diners')}</span></> : <><b>No saved forecast</b><Link to="/workspace?tool=lunch&step=demand" className="min-h-11 content-center font-semibold underline">Go to Save before lunch</Link></>}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <NumberInput label="Meals actually served" value={planning.review.served} onChange={n=>set({review:{...planning.review,served:n}})} integer/>
@@ -312,8 +312,8 @@ export function Hostel() {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        {active>0?<Link to={'/hostel/'+steps[active-1].id} className={quiet}><ArrowLeft size={16} aria-hidden="true"/> Back</Link>:<span/>}
-        {active<steps.length-1?<Link to={'/hostel/'+steps[active+1].id} className={primary}>Next: {steps[active+1].title} <ArrowRight size={16} aria-hidden="true"/></Link>:<Link to="/hostel" className={primary}>Back to meal demand</Link>}
+        {active>0?<Link to={'/workspace?tool=lunch&step='+steps[active-1].id} className={quiet}><ArrowLeft size={16} aria-hidden="true"/> Back</Link>:<span/>}
+        {active<steps.length-1?<Link to={'/workspace?tool=lunch&step='+steps[active+1].id} className={primary}>Next: {steps[active+1].title} <ArrowRight size={16} aria-hidden="true"/></Link>:<Link to="/workspace?tool=lunch" className={primary}>Back to meal demand</Link>}
       </div>
     </div>
   </div>;

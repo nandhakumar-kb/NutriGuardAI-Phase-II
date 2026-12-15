@@ -1,5 +1,5 @@
 import {useEffect,useState,type ReactNode} from 'react';
-import {Link, Navigate, useLocation, useParams} from 'react-router-dom';
+import {Link, Navigate, useLocation, useSearchParams} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,Boxes,ClipboardCheck,Sprout,Truck} from 'lucide-react';
 import {Helmet} from 'react-helmet-async';
 import {allocate,blankFarm,handoffKey,receiptStats,sampleFarm,toNumber,type Commodity,type FarmDraft,type HostelNeed,type Offer,type Receipt,type ReturnedOffer} from './farmModel';
@@ -73,7 +73,7 @@ function ReceiptCard({label,receipt,save}:{label:string;receipt:Receipt;save:(x:
   </article>;
 }
 export function Farm(){
-  const {step}=useParams();
+  const step=useSearchParams()[0].get('step');
   const active=stages.findIndex(x=>x.key===(step??'lot'));
   const {state}=useLocation();
   const [w,setW]=useState(initial);
@@ -82,7 +82,7 @@ export function Farm(){
   const inState=(state as {request?:HostelNeed}|null)?.request;
   const need=isNeed(inState)?inState:previousNeed;
   useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(w));}catch{setWarning(true);}},[w]);
-  if(active<0)return <Navigate to="/farm" replace/>;
+  if(active<0)return <Navigate to="/workspace?tool=harvest" replace/>;
   const d=w[w.mode][w.crop], result=allocate(d);
   const set=(p:Partial<FarmDraft>)=>setW(v=>({...v,[v.mode]:{...v[v.mode],[v.crop]:{...v[v.mode][v.crop],...p}}}));
   const setMode=(mode:Mode)=>setW(v=>({...v,mode}));
@@ -109,7 +109,7 @@ export function Farm(){
         <div className="relative h-24 overflow-hidden sm:h-full sm:min-h-0"><img src="/phase-ii/vegetables/tomato.webp" alt="Fresh red tomatoes" className="absolute inset-0 h-full w-full object-cover object-[center_56%]" width={540} height={240}/></div>
       </header>
       <nav aria-label="Farm supply stages" className="grid grid-cols-3 gap-2">
-        {stages.map(({key,title,icon:Icon},i)=><Link key={key} to={'/farm/'+key} state={need?{request:need}:undefined} aria-current={i===active?'step':undefined} className={'flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center text-xs font-bold sm:flex-row sm:text-sm '+(i===active?'border-emerald-800 bg-emerald-800 text-white':'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50')}><Icon size={18} aria-hidden="true"/>{title}</Link>)}
+        {stages.map(({key,title,icon:Icon},i)=><Link key={key} to={'/workspace?tool=harvest&step='+key} state={need?{request:need}:undefined} aria-current={i===active?'step':undefined} className={'flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border p-2 text-center text-xs font-bold sm:flex-row sm:text-sm '+(i===active?'border-emerald-800 bg-emerald-800 text-white':'border-emerald-100 bg-white text-emerald-950 hover:bg-emerald-50')}><Icon size={18} aria-hidden="true"/>{title}</Link>)}
       </nav>
       <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-emerald-100 bg-white p-3">
         <label className="min-w-36 text-sm font-bold text-emerald-950">Crop<select className={field} value={w.crop} onChange={e=>setCrop(e.currentTarget.value as Commodity)}><option>Tomato</option><option>Small onion</option></select></label>
@@ -122,7 +122,7 @@ export function Farm(){
           <PictureCard image="/phase-ii/basket.jpg" title="Can go to buyers" value={kg(d.eligible)} note="Only produce that meets buyer requirements." />
           <PictureCard image="/phase-ii/tomato.jpg" title="Local market quote" value={d.marketPrice===null?'Not entered':rs(d.marketPrice)+' / kg'} note="A comparison price, not a confirmed sale." tone="gold"/>
         </div>
-        <Link to="/farm/route" state={need?{request:need}:undefined} className={primary}>See where the crop can go <ArrowRight size={16} aria-hidden="true"/></Link>
+        <Link to="/workspace?tool=harvest&step=route" state={need?{request:need}:undefined} className={primary}>See where the crop can go <ArrowRight size={16} aria-hidden="true"/></Link>
       </Section>
       <Section title="Enter or change farm details" desc="Use a dated quote for the same crop and quality grade.">
         <div className={group}>
@@ -171,7 +171,7 @@ export function Farm(){
             <p className="px-1 py-2 text-xs text-slate-700">{result.vsQuote===null?'Enter all costs and quotes to compare.':'Difference: '+rs(result.vsQuote)+'.'} Estimates only. The local quote is not a guaranteed sale, and growing costs are not included.</p>
           </div>
           <Metric label="What the hostel would pay, including delivery" value={rs(result.hostelDelivered)} note={result.hostelDelivered!==null?rs(result.hostelDelivered/result.hostel.kg)+" per kg before delivery checks.":"Calculated when the price and delivery costs are entered."}/>
-          {returnOffer&&<Link to="/hostel/purchase" state={{offer:returnOffer}} className={secondary}>Review this offer in Hostel <ArrowRight size={16} aria-hidden="true"/></Link>}
+          {returnOffer&&<Link to="/workspace?tool=lunch&step=purchase" state={{offer:returnOffer}} className={secondary}>Review this offer in Hostel <ArrowRight size={16} aria-hidden="true"/></Link>}
         </>}
       </Section>
       <Details title="Enter or change buyer offers"><Section title="1. Hostel order" desc="Enter the booked amount first. Add an optional extra amount only if the hostel needs it.">
@@ -192,11 +192,11 @@ export function Farm(){
         <div className="max-w-xs"><NumberField label="This lot’s actual edible food discarded (kg)" value={d.discarded} set={discarded=>set({discarded})}/></div>
         {d.harvest!==null&&d.discarded!==null&&d.discarded>d.harvest&&<Notice>Discarded weight cannot exceed the harvested lot. Check the entry.</Notice>}
         <p className="text-sm text-slate-700">Do not double-count rejected, retained or rerouted stock as discarded. Reconcile with the signed delivery and actual payments before reporting savings.</p>
-        <Link to="/hostel/review" className={secondary}><Boxes size={17} aria-hidden="true"/> Compare with meal service results</Link>
+        <Link to="/workspace?tool=lunch&step=review" className={secondary}><Boxes size={17} aria-hidden="true"/> Compare with meal service results</Link>
       </Section>}
       <div className="flex flex-wrap justify-between gap-3">
-        {active>0?<Link to={'/farm/'+stages[active-1].key} state={need?{request:need}:undefined} className={secondary}><ArrowLeft size={16} aria-hidden="true"/> Back</Link>:<Link to="/hostel/purchase" className={secondary}><ArrowLeft size={16} aria-hidden="true"/> Hostel purchase plan</Link>}
-        {active<stages.length-1&&<Link to={'/farm/'+stages[active+1].key} state={need?{request:need}:undefined} className={primary}>Next: {stages[active+1].title} <ArrowRight size={16} aria-hidden="true"/></Link>}
+        {active>0?<Link to={'/workspace?tool=harvest&step='+stages[active-1].key} state={need?{request:need}:undefined} className={secondary}><ArrowLeft size={16} aria-hidden="true"/> Back</Link>:<Link to="/workspace?tool=lunch&step=purchase" className={secondary}><ArrowLeft size={16} aria-hidden="true"/> Hostel purchase plan</Link>}
+        {active<stages.length-1&&<Link to={'/workspace?tool=harvest&step='+stages[active+1].key} state={need?{request:need}:undefined} className={primary}>Next: {stages[active+1].title} <ArrowRight size={16} aria-hidden="true"/></Link>}
       </div>
     </div>
   </div>;

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { labelFields, type LabelComparisonSnapshot } from '@/features/scan/labelReview';
 import { PackagedComparison } from '@/features/scan/components/PackagedComparison';
 import { FoodLog } from '@/features/scan/components/FoodLog';
@@ -40,10 +39,9 @@ export function Demo() {
     }
   }
   return <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-    <Helmet><title>Review I demo | NutriGuardAI</title></Helmet>
     <header className="rounded-3xl bg-emerald-950 p-5 text-white sm:p-8">
       <p className="text-xs font-bold uppercase tracking-widest text-emerald-200">Phase II · Review I</p>
-      <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">Try the label check</h1>
+      <h2 className="mt-2 text-3xl font-extrabold sm:text-4xl">Try the label check</h2>
       <p className="mt-3 max-w-prose text-sm leading-relaxed text-emerald-50">Check fictional package A, try its cropped version, then check B. Compare both at 30 g and log those portions. It uses the same label checks as Scan; no camera, account or API key is needed.</p>
     </header>
     <section className="mt-5 rounded-3xl border border-emerald-200 bg-white p-4 sm:p-6" aria-labelledby="practice-heading">
@@ -82,7 +80,7 @@ export function Demo() {
       <h2 className="text-lg font-bold text-emerald-950">Continue the demo</h2>
       <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-emerald-900 underline">
         <Link to="/label-compare">Check a real package</Link><Link to="/produce">Compare fresh produce</Link>
-        <Link to="/assistant">Ask a question</Link><Link to="/weekly-shop">Plan a weekly shop</Link>
+        <Link to="/?chef=1">Ask a question</Link><Link to="/tools?tab=shop">Plan a weekly shop</Link>
       </div>
     </section>
   </div>;

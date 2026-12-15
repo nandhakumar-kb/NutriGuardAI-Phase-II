@@ -1,3 +1,4 @@
+import { ChefExpression } from '../features/assistant/ChefExpression';
 import { useState, useEffect } from 'react'
 import {
   Heart,
@@ -967,11 +968,7 @@ export default function Personal() {
               {page === 'Agent' && (
                 <section className="p-panel">
                   <div className="p-row">
-                    <img
-                      className="p-food"
-                      src="/phase-ii/chef/listening.webp"
-                      alt=""
-                    />
+                    <ChefExpression state="listening" />
                     <h1>NutriGuard Agent</h1>
                   </div>
                   <p>

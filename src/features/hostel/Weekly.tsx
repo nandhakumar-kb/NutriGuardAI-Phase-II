@@ -180,7 +180,7 @@ function Workspace({ demo, toggle }: { demo: boolean; toggle: () => void }) {
   return (
     <div className="week">
       <div className="bar">
-        <Link to="/hostel">← Daily planner</Link>
+        <Link to="/workspace?tool=lunch">← Daily planner</Link>
         <button onClick={toggle}>{demo ? 'My local week' : 'Sample week'}</button>
       </div>
       <div key={stage} className="chapter">

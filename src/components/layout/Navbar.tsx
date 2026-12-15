@@ -3,8 +3,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { ScanLine } from 'lucide-react';
 
 const links = [
-  ['Home','/'], ['My food','/personal'], ['Foods','/produce'], ['Plan','/weekly-shop'],
-  ['Log','/food-log'], ['Supply','/chain'],
+  ['Home','/'], ['Supply','/workspace'], ['Foods','/produce'], ['Help','/help'],
 ];
 
 export function Navbar() {
