@@ -29,7 +29,7 @@ export function Scan() {
   return (
     <div className="min-h-screen bg-white py-8 sm:py-12">
       <Helmet>
-        <title>Compare Package Labels | {projectTitle}</title>
+        <title>{('Compare Package Labels') + ' | ' + projectTitle}</title>
       </Helmet>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <FoodNavigation />

@@ -48,7 +48,7 @@ export function Products() {
 
   return (
     <div className="min-h-screen bg-emerald-50/35 pb-14">
-      <Helmet><title>Packaged food catalogue | {projectTitle}</title></Helmet>
+      <Helmet><title>{('Packaged food catalogue') + ' | ' + projectTitle}</title></Helmet>
       <div className="border-b border-emerald-100 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
           <FoodNavigation />

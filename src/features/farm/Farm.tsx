@@ -97,7 +97,7 @@ export function Farm(){
   const receiptWeights=[d.receipts.hostel.sent,d.receipts.processor.sent];
   const totalSent=receiptWeights.reduce<number>((sum,x)=>sum+(x??0),0);
   return <div className="bg-linear-to-b from-rose-50 via-white to-emerald-50 pb-12">
-    <Helmet><title>{stages[active].title} | {projectTitle}</title><meta name="description" content="Match fresh produce with hostel demand and processor offers."/></Helmet>
+    <Helmet><title>{(stages[active].title) + ' | ' + projectTitle}</title><meta name="description" content="Match fresh produce with hostel demand and processor offers."/></Helmet>
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 sm:px-6">
       <header className="grid items-center overflow-hidden rounded-3xl border border-emerald-200 bg-linear-to-br from-white to-emerald-100 text-emerald-950 sm:grid-cols-[1.75fr_1fr]">
         <div className="space-y-2 p-4 sm:p-7">
