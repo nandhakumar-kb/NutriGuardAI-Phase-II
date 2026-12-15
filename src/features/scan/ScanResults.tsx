@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -165,7 +166,7 @@ export function ScanResults({ activeId }: { activeId: number | 'custom' }) {
   return (
     <div className="bg-gray-50/50 min-h-screen pb-24">
       <Helmet>
-        <title>{product?.name ? `${product.name} - NutriGuard Score` : 'Scan Results'}</title>
+        <title>{product?.name ? `${product.name} - NutriGuard Score` : 'Scan Results'} | {projectTitle}</title>
         <meta name="description" content={`Nutritional analysis and age-aware score for ${product?.name || 'product'}.`} />
       </Helmet>
       <div className="max-w-7xl mx-auto px-4 pt-6 sm:px-6">

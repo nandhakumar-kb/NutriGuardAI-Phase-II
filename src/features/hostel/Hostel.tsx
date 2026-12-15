@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import {Weekly} from './Weekly'
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -152,7 +153,7 @@ export function Hostel() {
     a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   return <div className="bg-linear-to-b from-emerald-50/80 via-white to-rose-50/50">
-    <Helmet><title>{steps[active].title} | NutriGuard Hostel</title><meta name="description" content="Plan meals from hostel demand to ingredient orders, cooking batches and service results."/></Helmet>
+    <Helmet><title>{steps[active].title} | {projectTitle}</title><meta name="description" content="Plan meals from hostel demand to ingredient orders, cooking batches and service results."/></Helmet>
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-5 sm:px-6 sm:pt-8 lg:px-8">
       <Link to="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-emerald-900 underline-offset-4 hover:underline focus-visible:outline-2"><ArrowLeft size={16} aria-hidden="true"/> NutriGuard home</Link>
       <header className="mt-2 grid overflow-hidden rounded-3xl border border-emerald-200 bg-linear-to-br from-emerald-950 via-emerald-900 to-[#293e37] text-white shadow-sm lg:grid-cols-[1.6fr_1fr]">

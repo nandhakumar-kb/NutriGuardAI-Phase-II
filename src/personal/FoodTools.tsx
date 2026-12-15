@@ -278,7 +278,7 @@ export function DownloadBasket({
     <button
       onClick={() => {
         const content = [
-          'NutriGuardAI • Planned quantity as eaten',
+          'Farmeasy • Planned quantity as eaten',
           'Review cooked-to-raw conversion and availability before buying.',
           '',
           ...basket.map(

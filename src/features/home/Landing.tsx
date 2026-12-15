@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sprout, CookingPot } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
@@ -23,7 +24,7 @@ export function Landing() {
   return (
     <section className="flex-1 bg-gradient-to-br from-emerald-50 via-stone-50 to-rose-50 px-4 py-8 sm:py-14">
       <Helmet>
-        <title>Farm to hostel | NutriGuard AI</title>
+        <title>{projectTitle}</title>
       </Helmet>
       <div className="mx-auto max-w-4xl text-emerald-950">
         <p className="font-bold uppercase tracking-widest text-xs text-emerald-800">

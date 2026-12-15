@@ -1,4 +1,4 @@
-# NutriGuardAI Phase II: Review I demo
+# Farmeasy Phase II: Review I demo
 
 The review build answers three everyday questions: Can I trust this label? What can I cook? What will I need to buy? It is a demonstration of the software, not a completed field or healthcare study.
 

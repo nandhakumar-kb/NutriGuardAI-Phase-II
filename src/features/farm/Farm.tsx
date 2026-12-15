@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Link, Navigate, useLocation, useSearchParams} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,Boxes,ClipboardCheck,Sprout,Truck} from 'lucide-react';
@@ -96,11 +97,11 @@ export function Farm(){
   const receiptWeights=[d.receipts.hostel.sent,d.receipts.processor.sent];
   const totalSent=receiptWeights.reduce<number>((sum,x)=>sum+(x??0),0);
   return <div className="bg-linear-to-b from-rose-50 via-white to-emerald-50 pb-12">
-    <Helmet><title>{stages[active].title} | NutriGuard Farm Supply</title><meta name="description" content="Match fresh produce with hostel demand and processor offers."/></Helmet>
+    <Helmet><title>{stages[active].title} | {projectTitle}</title><meta name="description" content="Match fresh produce with hostel demand and processor offers."/></Helmet>
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 pt-5 sm:px-6">
       <header className="grid items-center overflow-hidden rounded-3xl border border-emerald-200 bg-linear-to-br from-white to-emerald-100 text-emerald-950 sm:grid-cols-[1.75fr_1fr]">
         <div className="space-y-2 p-4 sm:p-7">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-800">NutriGuard Phase II · Farm Supply</p>
+          <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-800">Farmeasy Phase II · Farm Supply</p>
           <h1 className="max-w-xl text-3xl font-black tracking-tight sm:text-4xl">Where should this harvest go?</h1>
           <p className="max-w-lg text-sm text-slate-700 sm:text-base">Fill a hostel order first. Give safe surplus a second buyer.</p>
           <div className="flex flex-wrap gap-2 pt-1"><button type="button" onClick={()=>setMode('sample')} aria-pressed={w.mode==='sample'} className={w.mode==='sample'?primary:secondary}>Try the sample</button><button type="button" onClick={()=>setMode('draft')} aria-pressed={w.mode==='draft'} className={w.mode==='draft'?primary:secondary}>My farm lot</button></div>

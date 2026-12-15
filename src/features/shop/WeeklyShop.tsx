@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import { useEffect, useMemo, useState } from 'react';
 import { ChefExpression } from '../assistant/ChefExpression';
 import { ArrowRight, ArrowUpRight, CalendarDays, ClipboardList, ShoppingBasket, Sparkles, Utensils } from 'lucide-react';
@@ -118,7 +119,7 @@ export function WeeklyShop() {
     setChefMode(null); setApplied(''); setPeople(1); setFactor(1); setWeightGoal('none'); setPreference('veg'); setFruit('standard'); setStore(0); setDay(0); setCopied('');
   }
   return <div className="min-h-screen bg-white">
-    <Helmet><title>Weekly shop | NutriGuardAI</title></Helmet>
+    <Helmet><title>Weekly shop | {projectTitle}</title></Helmet>
     <div className="mx-auto grid max-w-6xl gap-5 px-4 pb-24 pt-6 sm:px-6 sm:pt-10">
       <header className="grid overflow-hidden rounded-3xl border border-emerald-100 bg-linear-to-br from-emerald-50 via-white to-rose-50 sm:grid-cols-[1.4fr_1fr]">
         <div className="p-5 sm:p-8">

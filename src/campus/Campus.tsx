@@ -522,7 +522,7 @@ export default function Campus() {
       </nav>
       <section className="cp-story" key={page}>
         <header>
-          <b>NUTRIGUARD AI　/　PHASE II</b>
+          <b>Farmeasy　/　PHASE II</b>
           <span>
             {String(page + 1).padStart(2, '0')} / 13　 {topics[page]}
           </span>
@@ -686,7 +686,7 @@ export default function Campus() {
           <a href="https://fdc.nal.usda.gov/food-details/173044/nutrients">
             guava
           </a>
-          . Photos from the NutriGuardAI project. See Market in the main app for
+          . Photos from the Farmeasy project. See Market in the main app for
           local grower records. The last four examples are independent practice
           cases.
         </p>

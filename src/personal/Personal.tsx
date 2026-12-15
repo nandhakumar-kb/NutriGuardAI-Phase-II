@@ -337,7 +337,7 @@ export default function Personal() {
                         )}
                       </p>
                       <button onClick={() => go('Agent')}>
-                        Ask NutriGuard <ArrowRight />
+                        Ask Farmeasy <ArrowRight />
                       </button>
                     </div>
                     <button className="p-summary" onClick={() => go('Plan')}>
@@ -969,7 +969,7 @@ export default function Personal() {
                 <section className="p-panel">
                   <div className="p-row">
                     <ChefExpression state="listening" />
-                    <h1>NutriGuard Agent</h1>
+                    <h1>Farmeasy Agent</h1>
                   </div>
                   <p>
                     Local rule-based assistant · English / தமிழ். Ask about

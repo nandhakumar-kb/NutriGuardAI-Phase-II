@@ -1,4 +1,4 @@
-# NutriGuardAI Phase II — label evidence benchmark
+# Farmeasy Phase II — label evidence benchmark
 
 ## Run the development check
 

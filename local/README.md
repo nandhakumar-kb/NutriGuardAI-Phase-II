@@ -1,4 +1,4 @@
-# NutriGuardAI v6 • private review build
+# Farmeasy v6 • private review build
 
 Use Node 24, npm and Python 3.12 with SQLite JSON support. From the repository root run the following commands. No keys, model download, database account or paid service are required.
 
