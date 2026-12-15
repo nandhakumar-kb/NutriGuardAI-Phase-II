@@ -9,7 +9,6 @@ const roles = [
     to: '/workspace',
     icon: CookingPot,
     image: 'meal',
-    text: 'Compare menus, calculate crop needs and check deliveries before cooking.',
   },
   {
     name: 'Farmer',
@@ -17,7 +16,6 @@ const roles = [
     to: '/workspace?stage=market',
     icon: Sprout,
     image: 'tomato',
-    text: 'Check what the kitchen needs, list a crop and follow a quote through delivery.',
   },
 ];
 
@@ -35,11 +33,9 @@ export function Landing() {
           Choose your role
         </h1>
         <p className="mt-3 text-slate-700">
-          Explore a sample service or save records on this device. No orders or
-          payments are sent.
-        </p>
+          Demo · No live orders or payments</p>
         <div className="mt-7 grid gap-5 sm:grid-cols-2">
-          {roles.map(({ name, action, to, icon: Icon, image, text }, i) => (
+          {roles.map(({ name, action, to, icon: Icon, image }, i) => (
             <Link
               key={to}
               to={to}
@@ -60,7 +56,6 @@ export function Landing() {
                   <Icon aria-hidden="true" />
                   {name}
                 </h2>
-                <p className="my-3 flex-1 text-slate-700">{text}</p>
                 <span
                   className={
                     'mt-2 flex justify-between rounded-xl px-4 py-3 font-bold text-white ' +

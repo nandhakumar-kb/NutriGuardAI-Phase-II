@@ -49,7 +49,7 @@ describe('local Food Assistant', () => {
   it('educates about added sugars and directs other questions to the appropriate tool', () => {
     expect(answerAssistantQuestion(assistantSuggestions[1]).answer.text).toContain('part of total sugars');
     expect(answerAssistantQuestion(assistantSuggestions[2]).answer.action?.url).toBe('/label-compare');
-    expect(answerAssistantQuestion(assistantSuggestions[3]).answer.action?.url).toBe('/tools?tab=shop');
+    expect(answerAssistantQuestion(assistantSuggestions[3]).answer.action?.url).toBe('/workspace');
     expect(answerAssistantQuestion('Tell me a joke').answer.text).toContain('don’t have a checked answer');
   });
 });

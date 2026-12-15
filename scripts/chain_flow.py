@@ -43,6 +43,7 @@ def run(browser, base, width):
 
     try:
         check('plan')
+        view.get_by_text('Week, dates and sources',exact=True).click()
         with page.expect_download() as report:
             click('Export week')
         draft = json.loads(report.value.path().read_text())
@@ -94,6 +95,7 @@ def run(browser, base, width):
         page.reload()
         # Reload keeps the Trace URL while clearing the unsaved sample.
         click('Plan')
+        view.get_by_text('Recipe, prices and stock',exact=True).click()
         tomato = view.locator(".cplan summary").filter(has_text="Tomato").first.locator("..")
         tomato.locator("summary").first.click()
         tomato.get_by_label("Stock kg").fill("16.4")

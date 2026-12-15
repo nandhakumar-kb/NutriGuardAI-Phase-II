@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { services, readService, appendService, download } from './device';
 import { useState, useRef, type FormEvent } from 'react';
 import {
@@ -231,36 +231,16 @@ export default function Chain() {
   const short = items.find((item) => item.balance < 0);
   const focus = short && supply(events, short.crop);
   const prompts = [
-    [
-      'Plan the menu',
-      'Choose the date and meal. Check portions, compare menus and publish one service.',
-      'meal',
-    ],
-    [
-      'Match crops to demand',
-      'Select a crop, list a lot and send a quote. Only confirmed quantities count as bookings.',
-      'tomato',
-    ],
-    [
-      'Cook in batches',
-      'Check accepted stock and batch limits before recording each batch.',
-      'basket',
-    ],
-    [
-      'Review the meal',
-      'Count servings and shortages. Weigh leftover food and plate waste separately.',
-      'meal',
-    ],
-    [
-      'Trace the service',
-      'Follow the meal from grower lots to accepted deliveries, batches and feedback.',
-      'basket',
-    ],
+    ['Plan a meal', 'meal'],
+    ['Match crops to demand', 'tomato'],
+    ['Cook in batches', 'basket'],
+    ['Review the meal', 'meal'],
+    ['Service history', 'basket'],
   ];
   const nextAction = !p
-    ? 'Publish a meal in Plan to calculate crop demand.'
+    ? 'No meal published'
     : review
-      ? 'Service closed. Check the records in Trace.'
+      ? 'Service closed'
       : short && focus
         ? short.crop +
           ' · ' +
@@ -272,8 +252,8 @@ export default function Chain() {
               ? 'Record dispatch before receipt.'
               : 'Review offers or request a top-up.')
         : ready
-          ? 'Accepted stock covers demand. Record the next batch.'
-          : 'Record actual servings and waste in Review.';
+          ? 'Ready to cook'
+          : 'Log servings and waste';
   function go(i: number) {
     setParams(i ? { stage: pages[i].toLowerCase() } : {});
     report('');
@@ -355,16 +335,6 @@ export default function Chain() {
       go(0);
     });
   }
-  const hints: Record<string, string> = {
-    manager: 'Plan meals, book farmer quotes and report external payments.',
-    farmer:
-      'List a lot, offer a price, accept processor orders and check payments.',
-    driver: 'Record the weight leaving the farm.',
-    store: 'Weigh accepted and rejected deliveries.',
-    processor: 'Quote for extra produce and receive your purchases.',
-    cook: 'Check supply, record batches and review waste.',
-    student: 'Record attendance before publication and rate a closed service.',
-  };
   return (
     <div className="chain">
       <div className="chainwrap">
@@ -374,9 +344,8 @@ export default function Chain() {
               <Leaf size={16} /> Supply · Step {page + 1} of 5
             </small>
             <h1>{prompts[page][0]}</h1>
-            <p>{prompts[page][1]}</p>
           </div>
-          <img src={'/phase-ii/' + prompts[page][2] + '.jpg'} alt="" />
+          <img src={'/phase-ii/' + prompts[page][1] + '.jpg'} alt="" />
         </div>
         <div className="row mode">
           <b>
@@ -390,7 +359,7 @@ export default function Chain() {
           </b>
           {demo && (
             <button
-              className="primary"
+              className="device-start"
               onClick={() =>
                 run(async () =>
                   openDevice('Lunch1', page === 1 ? 'farmer' : 'manager'),
@@ -499,11 +468,7 @@ export default function Chain() {
           <>
             {device && (
               <p className="notice">
-                <strong>{hints[actor.role]}</strong>
-                <br />
-                Saved on this browser only. Roles are for walkthroughs. Anyone
-                using this browser can read or change records. Use aliases.
-                Export before clearing site data. Drafts are temporary.
+                Local demo · Shared browser access · Drafts unsaved
               </p>
             )}
             {!demo && (
@@ -586,41 +551,23 @@ export default function Chain() {
                 );
               })}
             </nav>
-            <section className="service-guide" aria-label="Next action">
-              <div>
-                {p && (
-                  <small>
-                    {p.date} · {p.meal} · {p.menu}
-                  </small>
+            {(p || page !== step) && (
+              <section className="service-guide" aria-label="Next action">
+                <div>
+                  {p && (
+                    <small>
+                      {p.date} · {p.meal} · {p.menu}
+                    </small>
+                  )}
+                  <strong>{nextAction}</strong>
+                </div>
+                {page !== step && (
+                  <button className="primary" onClick={() => go(step)}>
+                    Go to {pages[step]} →
+                  </button>
                 )}
-                <strong>{nextAction}</strong>
-              </div>
-              {page !== step && (
-                <button className="primary" onClick={() => go(step)}>
-                  Go to {pages[step]} →
-                </button>
-              )}
-            </section>
-            {page === 1 && (
-              <Link className="supply-extra" to="?tool=harvest">
-                Compare farm and processor returns →
-              </Link>
+              </section>
             )}
-            <details className="tools">
-              <summary>Decision tools · {advise(events).at(-1)?.[1]}</summary>
-              <p>
-                Local rules read this service. No external messages, payments or
-                orders are sent.
-              </p>
-              <dl>
-                {advise(events).map(([tool, value]) => (
-                  <div key={tool}>
-                    <dt>{tool}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
             <fieldset
               disabled={busy}
               key={JSON.stringify([
@@ -642,7 +589,18 @@ export default function Chain() {
               {page === 4 && (
                 <Trace events={events} room={demo ? 'demo' : room} />
               )}
-            </fieldset>
+            </fieldset>{' '}
+            <details className="tools">
+              <summary>How it works</summary>
+              <dl>
+                {advise(events).map(([tool, value]) => (
+                  <div key={tool}>
+                    <dt>{tool}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
             {demo && events.length > 0 && (
               <button
                 onClick={() => {
@@ -661,7 +619,7 @@ export default function Chain() {
               {rows(events, 'batch').length} batches · {cooked} cooked ·{' '}
               {events.length} records ·{' '}
               {demo
-                ? 'Fictional example. Use this device to start a separate saved service.'
+                ? 'Demo · No live orders or payments'
                 : device
                   ? 'Device records only. No external orders or transfers.'
                   : 'Shared local installation. Keep personal data separate.'}

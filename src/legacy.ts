@@ -1,8 +1,9 @@
-// Preserve bookmarks, including campus view, archived tool steps and handoff state.
+// Preserve bookmarks, including campus view, legacy planner links and handoff state.
 const redirects = new Map([
-  ['personal', '/tools'],
-  ['food-log', '/tools?tab=log'],
-  ['weekly-shop', '/tools?tab=shop'],
+  ['tools', '/produce'],
+  ['personal', '/produce'],
+  ['food-log', '/label-compare'],
+  ['weekly-shop', '/workspace'],
   ['assistant', '/?chef=1'],
   ['demo', '/label-compare?practice=1'],
   ['hostel', '/workspace'],
@@ -19,11 +20,7 @@ export function legacyTarget(path: string, search: string, hash: string) {
   const key = parts[0].toLowerCase();
   let dest = redirects.get(key);
   if (parts.length === 2 && (key === 'hostel' || key === 'farm')) {
-    dest =
-      '/workspace?tool=' +
-      (key === 'hostel' ? 'lunch' : 'harvest') +
-      '&step=' +
-      encodeURIComponent(parts[1]);
+    dest = redirects.get(key);
   } else if (parts.length !== 1) return null;
   if (!dest) return null;
   const url = new URL(dest, 'https://example.invalid');

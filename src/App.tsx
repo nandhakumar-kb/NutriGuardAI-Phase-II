@@ -54,29 +54,9 @@ const Scan = lazyWithRetry(() =>
 const HowItWorks = lazyWithRetry(() =>
   import('@/pages').then((module) => ({ default: module.HowItWorks })),
 );
-const WeeklyShop = lazyWithRetry(() =>
-  import('@/features/shop/WeeklyShop').then((module) => ({
-    default: module.WeeklyShop,
-  })),
-);
 const FloatingChef = lazyWithRetry(() =>
   import('@/pages/Assistant').then((module) => ({
     default: module.FloatingChef,
-  })),
-);
-
-const Farm = lazyWithRetry(() =>
-  import('@/features/farm/Farm').then((module) => ({ default: module.Farm })),
-);
-const Hostel = lazyWithRetry(() =>
-  import('@/features/hostel/Hostel').then((module) => ({
-    default: module.Hostel,
-  })),
-);
-
-const FoodLogPage = lazyWithRetry(() =>
-  import('@/features/scan/FoodLogPage').then((module) => ({
-    default: module.FoodLogPage,
   })),
 );
 
@@ -121,8 +101,6 @@ function OpenPhaseOneScan() {
 
 const Campus = lazyWithRetry(() => import('@/campus/Campus'));
 const Chain = lazyWithRetry(() => import('@/chain/Chain'));
-const Personal = lazyWithRetry(() => import('@/personal/Personal'));
-
 function LegacyLink() {
   const { pathname, search, hash, state } = useLocation();
   const target = legacyTarget(pathname, search, hash);
@@ -140,14 +118,7 @@ function Workspace() {
   const { search } = useLocation();
   const q = new URLSearchParams(search);
   const tool = q.get('tool');
-  const panel =
-    tool === 'kpr' ? (
-      <Campus key={q.get('view')} />
-    ) : tool === 'lunch' ? (
-      <Hostel />
-    ) : tool === 'harvest' ? (
-      <Farm />
-    ) : null;
+  const panel = tool === 'kpr' ? <Campus key={q.get('view')} /> : null;
   return (
     <>
       <div hidden={!!panel}>
@@ -156,55 +127,13 @@ function Workspace() {
       {panel && (
         <div>
           <div className="bg-emerald-950 px-4 py-4 text-center text-sm text-white">
-            <Link
-              className="font-bold underline"
-              to={tool === 'harvest' ? '/workspace?stage=market' : '/workspace'}
-            >
+            <Link className="font-bold underline" to="/workspace">
               ← Return to Supply
             </Link>
-            <span className="ml-3">
-              Separate calculator · Changes stay outside your service.
-            </span>
+            <span className="ml-3">KPRIET sample</span>
           </div>
           <Suspense fallback={<p>Opening calculator…</p>}>{panel}</Suspense>
         </div>
-      )}
-    </>
-  );
-}
-
-function PersonalTools() {
-  const tab = new URLSearchParams(useLocation().search).get('tab');
-  return (
-    <>
-      <nav
-        aria-label="Personal tools"
-        className="flex flex-wrap justify-center gap-3 p-4 text-sm font-bold text-emerald-900"
-      >
-        {[
-          ['My food', 'food'],
-          ['Food log', 'log'],
-          ['Shopping list', 'shop'],
-        ].map(([title, id]) => (
-          <Link
-            className={
-              (tab || 'food') === id
-                ? 'rounded-lg bg-emerald-900 px-4 py-3 text-white'
-                : 'px-4 py-3 underline'
-            }
-            to={'?tab=' + id}
-            key={id}
-          >
-            {title}
-          </Link>
-        ))}
-      </nav>
-      {tab === 'log' ? (
-        <FoodLogPage />
-      ) : tab === 'shop' ? (
-        <WeeklyShop />
-      ) : (
-        <Personal />
       )}
     </>
   );
@@ -234,7 +163,7 @@ function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/workspace" element={<Workspace />} />
-              <Route path="/tools" element={<PersonalTools />} />
+
               <Route path="/help" element={<HowItWorks />} />
               <Route path="/products" element={<Products />} />
               <Route path="/produce" element={<Produce />} />
