@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { ScoreGuide } from '../features/hostel/ScoreGuide';
 import { WeekView, Guide } from './Insights';
 import { useState } from 'react';
@@ -232,12 +233,18 @@ export default function Planning(props: Props) {
       )}
       <section className="panel">
         <h2>Plan the week</h2>
-        <a href="/campus" className="underline">
-          Explore a 4,000-student menu and prices →
-        </a>{' '}
-        <a href="/campus?view=scores" className="underline">
-          Compare nutrition and budget →
-        </a>
+        <details className="ng-help">
+          <summary>Menu examples and lunch calculators</summary>
+          <p>
+            These tools use separate records. They leave the service unchanged.
+          </p>
+          <div className="flex flex-wrap gap-4 underline">
+            <Link to="?tool=kpr">KPRIET menu</Link>
+            <Link to="?tool=kpr&view=scores">Nutrition and budget</Link>
+            <Link to="?tool=lunch&step=week">Compare lunches</Link>
+            <Link to="?tool=lunch">Daily forecast</Link>
+          </div>
+        </details>
         <Guide />
         {demo &&
           materials[7]?.name === 'Guava' &&

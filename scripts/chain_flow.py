@@ -16,7 +16,7 @@ def run(browser, base, width):
     page.on('dialog', lambda dialog: dialog.accept())
     if os.getenv('AXE_PATH'):
         page.add_init_script(path=os.environ['AXE_PATH'])
-    page.goto(base + '/chain')
+    page.goto(base + '/workspace')
     view = page.locator('.chain')
     view.wait_for()
 
@@ -92,6 +92,8 @@ def run(browser, base, width):
         print('PASS', width, len(records), 'events, linked receipts, batch limits, closure, feedback')
         # Reproduce the separate 20 kg booking / 15 kg receipt vignette.
         page.reload()
+        # Reload keeps the Trace URL while clearing the unsaved sample.
+        click('Plan')
         tomato = view.locator(".cplan summary").filter(has_text="Tomato").first.locator("..")
         tomato.locator("summary").first.click()
         tomato.get_by_label("Stock kg").fill("16.4")

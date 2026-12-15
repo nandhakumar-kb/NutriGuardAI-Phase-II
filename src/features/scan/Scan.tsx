@@ -1,13 +1,15 @@
 import { lazy, Suspense } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useAppStore } from '@/store/useAppStore';
 import { FoodNavigation } from '@/features/produce/FoodNavigation';
 import { UploadBox } from './components/UploadBox';
 
+const Demo = lazy(() => import('../demo/Demo').then(({Demo})=>({default:Demo})));
 const ScanResults = lazy(() => import('./ScanResults').then(({ ScanResults }) => ({ default: ScanResults })));
 
 export function Scan() {
+  const practice = new URLSearchParams(useLocation().search).get('practice') === '1';
   const { id } = useParams();
   const navigate = useNavigate();
   const hasReviewedLabel = useAppStore((state) => Boolean(state.dynamicProduct));
@@ -37,6 +39,10 @@ export function Scan() {
           <Link to="?chef=1" className="mt-3 inline-flex min-h-10 items-center font-semibold text-rose-800 underline underline-offset-4">Need help reading a label?</Link>
           {id && <p className="mt-3 text-sm font-medium text-slate-600">{id === 'custom' ? 'This review isn’t saved after you reload. Start a new label review below.' : 'This catalogue product could not be found.'}</p>}
         </header>
+        <details open={practice} className="my-4 rounded-xl border border-emerald-200 p-4">
+          <summary className="cursor-pointer font-bold text-emerald-900">Practise with a sample label</summary>
+          <Demo />
+        </details>
         <UploadBox onUploadSuccess={() => navigate('/product/custom')} />
       </div>
     </div>

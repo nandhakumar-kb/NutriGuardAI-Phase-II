@@ -345,3 +345,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.chain .service-guide {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:#fff;border:1px solid #cae0d6;border-left:5px solid #087351;
+  padding:15px 18px;border-radius:14px;margin:12px 0;overflow-wrap:anywhere;
+}
+.chain .service-guide small {color:#547065;margin-bottom:4px}
+.chain .supply-extra {display:inline-block;margin:6px 0 16px;font-weight:700;text-decoration:underline}
+.chain .supply-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;margin:16px 0}
+.chain .supply-cards article {background:#f4f9f5;border:1px solid #d2e6db;border-radius:14px;padding:16px;overflow-wrap:anywhere}
+.chain .supply-cards span {font-size:.9rem;color:#466055}
+.chain .supply-cards progress {width:100%;display:block;accent-color:#087351;margin:9px 0}
+.chain .supply-cards h3 {margin:0 0 6px}
+.chainwrap {padding-bottom:100px}
