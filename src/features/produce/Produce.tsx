@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Leaf, Search } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
@@ -84,7 +85,7 @@ export function Produce() {
 
   return (
     <div className="min-h-screen bg-white pb-14">
-      <Helmet><title>Compare Fresh Produce | NutriGuardAI</title></Helmet>
+      <Helmet><title>{('Compare Fresh Produce') + ' | ' + projectTitle}</title></Helmet>
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-10">
         <FoodNavigation />
         <header className="relative grid items-center gap-2 overflow-hidden rounded-2xl border border-rose-100 border-l-4 border-l-rose-700 bg-linear-to-r from-rose-50 to-white px-5 py-4 text-slate-950 sm:px-7 md:grid-cols-[1.4fr_1fr]">

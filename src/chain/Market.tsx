@@ -775,7 +775,7 @@ export default function Market(props: Props) {
       <section className="panel ng-view">
         <h3>Demand and supply</h3>
         <label>
-          Choose a crop to order or list
+          Crop
           <select
             value={selected}
             onChange={(e) => {
@@ -789,11 +789,7 @@ export default function Market(props: Props) {
             ))}
           </select>
         </label>
-        <p>
-          {plan
-            ? 'Service date · ' + plan.date
-            : 'Publish one meal for a dated balance. All dates shown.'}
-        </p>
+        <p>{plan ? 'Service date · ' + plan.date : 'All dates'}</p>
         {plan && (
           <div className="supply-cards">
             {service(events)
@@ -829,8 +825,8 @@ export default function Market(props: Props) {
               })}
           </div>
         )}
-        <details open={!plan || undefined}>
-          <summary>Full crop balance and grower reports</summary>
+        <details>
+          <summary>Crop balance and growers</summary>
           <div className="scroll ng-balance" tabIndex={0}>
             <table>
               <thead>
@@ -997,10 +993,7 @@ export default function Market(props: Props) {
       {plan && (
         <section className="panel">
           <h3>Delivery check · {plan.date}</h3>
-          <p>
-            Net need already accounts for stock. Only accepted hostel deliveries
-            can cover the gap.
-          </p>
+          <small>Accepted weight only · Stock deducted</small>{' '}
           {plan.needs.map((n) => {
             const s = supply(events, n.crop);
             const delta = rounded(s.booked + s.extra - n.kg);
@@ -1066,10 +1059,7 @@ export default function Market(props: Props) {
           <summary>
             {lots.length ? 'List another crop' : 'Your farm lot'}
           </summary>
-          <p>
-            Enter only saleable produce. Use the same crop name as the meal
-            request. All prices are per kg.
-          </p>
+          <small>Saleable crop · ₹/kg</small>{' '}
           <form
             className="mk-form"
             onSubmit={submit(async (f) => {

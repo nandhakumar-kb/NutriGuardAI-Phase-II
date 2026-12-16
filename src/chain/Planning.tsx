@@ -225,429 +225,454 @@ export default function Planning(props: Props) {
   }
   return (
     <div className="cplan">
-      {demo && (
-        <details className="panel">
-          <summary>Try a student response</summary>
-          <Student {...props} />
-        </details>
-      )}
       <section className="panel">
-        <h2>Plan the week</h2>
-        <details className="ng-help">
-          <summary>Menu examples and lunch calculators</summary>
-          <p>
-            These tools use separate records. They leave the service unchanged.
-          </p>
-          <div className="flex flex-wrap gap-4 underline">
-            <Link to="?tool=kpr">KPRIET menu</Link>
-            <Link to="?tool=kpr&view=scores">Nutrition and budget</Link>
-            <Link to="?tool=lunch&step=week">Compare lunches</Link>
-            <Link to="?tool=lunch">Daily forecast</Link>
-          </div>
-        </details>
-        <Guide />
-        {demo &&
-          materials[7]?.name === 'Guava' &&
-          materials[6]?.name === 'Banana' && (
-            <details className="ng-help">
-              <summary>Fruit snack · try guava</summary>
-              <p>
-                Guava scores 90 for fibre per 100 g in the produce catalogue.
-                Apple scores 40. The planner shows budget and nutrition
-                separately.
-              </p>
-              <p>
-                Switch the original single-fruit banana snacks to 100 g of
-                guava. Check the cost before publishing. Other meals stay
-                unchanged.
-              </p>
-              <div className="row">
-                {(['guava', 'mixed'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() =>
-                      update({
-                        ...draft,
-                        services: fruitSnacks(services, mode),
-                      })
-                    }
-                  >
-                    {mode === 'guava'
-                      ? 'Use guava every day'
-                      : 'Restore fruit rotation'}
-                  </button>
-                ))}
-              </div>
+        <div className="meal-pick">
+          <label>
+            Day
+            <select
+              value={Math.floor(idx / 4)}
+              onChange={(e) => focus(Number(e.target.value) * 4 + (idx % 4))}
+            >
+              {weekdays.map((day, i) => (
+                <option key={day} value={i}>
+                  {day}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Meal
+            <select
+              value={idx % 4}
+              onChange={(e) =>
+                focus(Math.floor(idx / 4) * 4 + Number(e.target.value))
+              }
+            >
+              {meals.map((m, i) => (
+                <option key={m} value={i}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <h2>{s.dish || 'Add dish'}</h2>
+        <small>
+          {date || 'Choose Monday'} ·{' '}
+          {counts ? fmt(counts.planned) + ' plates' : 'Check attendance'}
+        </small>
+        <details className="fold">
+          <summary>Week, dates and sources</summary>
+          <Link className="underline" to="?tool=kpr">
+            KPRIET sample menu
+          </Link>
+          {demo && (
+            <details>
+              <summary>Student response</summary>
+              <Student {...props} />
             </details>
           )}
-        <WeekView
-          services={services}
-          list={list}
-          demo={demo}
-          source={draft.source}
-          asOf={draft.asOf}
-        />
-        <div className="row">
+          <Guide />
+          {demo &&
+            materials[7]?.name === 'Guava' &&
+            materials[6]?.name === 'Banana' && (
+              <details className="ng-help">
+                <summary>Fruit snack · try guava</summary>
+                <p>
+                  Guava scores 90 for fibre per 100 g in the produce catalogue.
+                  Apple scores 40. The planner shows budget and nutrition
+                  separately.
+                </p>
+                <p>
+                  Switch the original single-fruit banana snacks to 100 g of
+                  guava. Check the cost before publishing. Other meals stay
+                  unchanged.
+                </p>
+                <div className="row">
+                  {(['guava', 'mixed'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() =>
+                        update({
+                          ...draft,
+                          services: fruitSnacks(services, mode),
+                        })
+                      }
+                    >
+                      {mode === 'guava'
+                        ? 'Use guava every day'
+                        : 'Restore fruit rotation'}
+                    </button>
+                  ))}
+                </div>
+              </details>
+            )}
+          <WeekView
+            services={services}
+            list={list}
+            demo={demo}
+            source={draft.source}
+            asOf={draft.asOf}
+          />
+          <div className="row">
+            <button
+              onClick={() => {
+                const records = services.map((slot, i) => ({
+                  day: dateOf(monday, i),
+                  meal: meals[i % 4],
+                  recipe: slot,
+                  attendance: { yes: responses[i].yes, no: responses[i].no },
+                  comparison: list[i],
+                }));
+                const href = URL.createObjectURL(
+                  new Blob(
+                    [
+                      JSON.stringify(
+                        {
+                          demo,
+                          monday,
+                          asOf: draft.asOf,
+                          source: draft.source,
+                          materials,
+                          records,
+                          summary,
+                        },
+                        null,
+                        2,
+                      ),
+                    ],
+                    { type: 'application/json' },
+                  ),
+                );
+                const a = document.createElement('a');
+                a.href = href;
+                a.download = 'menu-' + (monday || 'draft') + '.json';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(href), 1000);
+              }}
+            >
+              Export week
+            </button>
+          </div>
+          <div className="grid2">
+            <label>
+              Week starting Monday
+              <input
+                type="date"
+                value={monday}
+                onChange={(e) => update({ ...draft, monday: e.target.value })}
+              />
+            </label>
+            <label>
+              Inputs dated
+              <input
+                type="date"
+                value={draft.asOf}
+                onChange={(e) => update({ ...draft, asOf: e.target.value })}
+              />
+            </label>
+          </div>
+          <label>
+            Source of prices, recipes and nutrients
+            <input
+              value={draft.source}
+              maxLength={88}
+              onChange={(e) => update({ ...draft, source: e.target.value })}
+            />
+          </label>
+          {!date && <p>Choose a Monday to date the services.</p>}
+          <div className="scroll" tabIndex={0}>
+            <table className="calendar">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  {meals.map((m) => (
+                    <th key={m}>{m}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {weekdays.map((day, i) => (
+                  <tr key={day}>
+                    <th>{day}</th>
+                    {meals.map((m, j) => {
+                      const k = i * 4 + j,
+                        slot = services[k];
+                      return (
+                        <td key={m}>
+                          <button
+                            aria-pressed={k === idx}
+                            onClick={() => focus(k)}
+                          >
+                            {slot.dish || 'Add meal'}
+                            <small>
+                              {list[k]?.counts.overflow
+                                ? 'Over capacity'
+                                : list[k]
+                                  ? fmt(list[k]!.counts.planned) + ' plates'
+                                  : 'Incomplete'}
+                            </small>
+                            <span className="sr-only">
+                              {day} {m}
+                            </span>
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <button
-            onClick={() =>
-              document.getElementById('compare-service')?.scrollIntoView()
-            }
+            onClick={() => {
+              if (
+                confirm(
+                  'Replace the other six ' +
+                    meal.toLowerCase() +
+                    ' services with this recipe and its attendance settings?',
+                )
+              )
+                update({
+                  ...draft,
+                  services: services.map((slot, k) =>
+                    k % 4 === idx % 4 ? s : slot,
+                  ),
+                });
+            }}
           >
-            Jump to comparison ↓
+            Repeat {meal.toLowerCase()} for 7 days
           </button>
           <button
             onClick={() => {
-              const records = services.map((slot, i) => ({
-                day: dateOf(monday, i),
-                meal: meals[i % 4],
-                recipe: slot,
-                attendance: { yes: responses[i].yes, no: responses[i].no },
-                comparison: list[i],
-              }));
-              const href = URL.createObjectURL(
-                new Blob(
-                  [
-                    JSON.stringify(
-                      {
-                        demo,
-                        monday,
-                        asOf: draft.asOf,
-                        source: draft.source,
-                        materials,
-                        records,
-                        summary,
-                      },
-                      null,
-                      2,
-                    ),
-                  ],
-                  { type: 'application/json' },
-                ),
-              );
-              const a = document.createElement('a');
-              a.href = href;
-              a.download = 'menu-' + (monday || 'draft') + '.json';
-              a.click();
-              setTimeout(() => URL.revokeObjectURL(href), 1000);
+              if (
+                confirm(
+                  'Replace the other 27 slots with this recipe and its attendance settings?',
+                )
+              )
+                update({ ...draft, services: services.map(() => s) });
             }}
           >
-            Export week
+            Copy this service to all slots
           </button>
-        </div>
-        <p>
-          Pick a service to edit or publish. Only that service is shared. Other
-          edits stay on this screen.
-        </p>
-        <div className="grid2">
-          <label>
-            Week starting Monday
-            <input
-              type="date"
-              value={monday}
-              onChange={(e) => update({ ...draft, monday: e.target.value })}
-            />
-          </label>
-          <label>
-            Inputs dated
-            <input
-              type="date"
-              value={draft.asOf}
-              onChange={(e) => update({ ...draft, asOf: e.target.value })}
-            />
-          </label>
-        </div>
-        <label>
-          Source of prices, recipes and nutrients
-          <input
-            value={draft.source}
-            maxLength={88}
-            onChange={(e) => update({ ...draft, source: e.target.value })}
-          />
-        </label>
-        {!date && <p>Choose a Monday to date the services.</p>}
-        <div className="scroll" tabIndex={0}>
-          <table className="calendar">
-            <thead>
-              <tr>
-                <th>Day</th>
-                {meals.map((m) => (
-                  <th key={m}>{m}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {weekdays.map((day, i) => (
-                <tr key={day}>
-                  <th>{day}</th>
-                  {meals.map((m, j) => {
-                    const k = i * 4 + j,
-                      slot = services[k];
-                    return (
-                      <td key={m}>
-                        <button
-                          aria-pressed={k === idx}
-                          onClick={() => focus(k)}
-                        >
-                          {slot.dish || 'Add meal'}
-                          <small>
-                            {list[k]?.counts.overflow
-                              ? 'Over capacity'
-                              : list[k]
-                                ? fmt(list[k]!.counts.planned) + ' plates'
-                                : 'Incomplete'}
-                          </small>
-                          <span className="sr-only">
-                            {day} {m}
-                          </span>
-                        </button>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <button
-          onClick={() => {
-            if (
-              confirm(
-                'Replace the other six ' +
-                  meal.toLowerCase() +
-                  ' services with this recipe and its attendance settings?',
-              )
-            )
-              update({
-                ...draft,
-                services: services.map((slot, k) =>
-                  k % 4 === idx % 4 ? s : slot,
-                ),
-              });
-          }}
-        >
-          Repeat {meal.toLowerCase()} for 7 days
-        </button>
-        <button
-          onClick={() => {
-            if (
-              confirm(
-                'Replace the other 27 slots with this recipe and its attendance settings?',
-              )
-            )
-              update({ ...draft, services: services.map(() => s) });
-          }}
-        >
-          Copy this service to all slots
-        </button>
-      </section>
-      <section className="panel">
-        <h2>
-          {date || weekdays[Math.floor(idx / 4)]} · {meal}
-        </h2>
-        <p>
-          {responses[idx].yes} confirmed · {responses[idx].no} away by vote. Add
-          only counts outside these votes.
-        </p>
-        {props.carry?.meal === meal && (
-          <div className="notice">
-            <p>
-              Prior demand · {props.carry.demand} for {props.carry.menu}.
-              Confirm this is a comparable service before replacing the oldest
-              count.
-            </p>
-            <button
-              onClick={() =>
-                change({
-                  previous: [...s.previous.slice(1), props.carry!.demand],
-                })
-              }
-            >
-              Use prior count and recalculate
-            </button>
-          </div>
-        )}
-        {responses[idx].preferences.length > 0 && (
-          <p>Dish requests · {responses[idx].preferences.join(', ')}</p>
-        )}
-        <div className="grid2">
-          {field('Extra confirmations', s.confirmed, (n) =>
-            change({ confirmed: n }),
-          )}
-          {field('Additional leave', s.away, (n) => change({ away: n }))}
-          {field('Event guests', s.guests, (n) => change({ guests: n }))}
-          {field('Buffer %', s.buffer, (n) => change({ buffer: n }), 100)}
-          {field('Service capacity', s.capacity, (n) =>
-            change({ capacity: n }),
-          )}
-          {field('Batch size', s.batch, (n) => change({ batch: n }))}
-        </div>
-        <details>
-          <summary>Past attendance · comparable services</summary>
-          <p>
-            Use similar weekdays or holidays. Leave unavailable readings blank.
-          </p>
-          <div className="grid2">
-            {s.previous.map((v, i) => (
-              <div key={i}>
-                {field('Past count ' + (i + 1), v, (n) =>
-                  change({
-                    previous: s.previous.map((u, j) => (i === j ? n : u)),
-                  }),
-                )}
-              </div>
-            ))}
-          </div>
         </details>
-        <p>
-          Use the higher of confirmed attendance and historical median less
-          leave. Add guests, then buffer and round up.
-        </p>
-        {counts && (
-          <p className="notice">
-            {fmt(counts.forecast)} expected → {fmt(counts.planned)} planned{' '}
-            {counts.overflow > 0
-              ? ' · exceeds capacity by ' + counts.overflow
-              : ''}
-          </p>
-        )}
-      </section>
-      <section className="panel">
-        <h2>Recipe and stock</h2>
-        <label>
-          Dish
-          <input
-            maxLength={65}
-            value={s.dish}
-            onChange={(e) => change({ dish: e.target.value })}
-          />
-        </label>
-        <p>
-          Enter raw edible grams per plate. Edit shared crop data below. Stock
-          applies to this service only.
-        </p>
-        {s.parts.map((part, i) => {
-          const edit = (p: Partial<typeof part>) =>
-            change({
-              parts: s.parts.map((x, j) => (i === j ? { ...part, ...p } : x)),
-            });
-          return (
-            <div className="ingredient" key={i}>
-              <label>
-                Ingredient {i + 1}
-                <select
-                  value={part.item}
-                  onChange={(e) => edit({ item: Number(e.target.value) })}
-                >
-                  {materials.map((m, j) => (
-                    <option key={j} value={j}>
-                      {m.name || 'Crop ' + (j + 1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {field('Grams per plate', part.g, (n) => edit({ g: n }), 5000)}
+        <details className="fold">
+          <summary>Attendance and batch size</summary>
+          <small>
+            {responses[idx].yes} confirmed · {responses[idx].no} away
+          </small>
+          {props.carry?.meal === meal && (
+            <div className="notice">
+              <p>
+                Prior demand · {props.carry.demand} for {props.carry.menu}.
+                Confirm this is a comparable service before replacing the oldest
+                count.
+              </p>
               <button
-                disabled={s.parts.length === 1}
-                aria-label={'Remove ingredient ' + (i + 1)}
                 onClick={() =>
-                  change({ parts: s.parts.filter((_, j) => j !== i) })
+                  change({
+                    previous: [...s.previous.slice(1), props.carry!.demand],
+                  })
                 }
               >
-                Remove
+                Use prior count and recalculate
               </button>
             </div>
-          );
-        })}
-        <button
-          disabled={materials.length <= s.parts.length}
-          onClick={() =>
-            change({
-              parts: [
-                ...s.parts,
-                {
-                  item: materials.findIndex(
-                    (_, j) => !s.parts.some((x) => x.item === j),
-                  ),
-                  g: null,
-                },
-              ],
-            })
-          }
-        >
-          Add ingredient
-        </button>
-        <h3>Shared crop data</h3>
-        <p>Prices per purchased kg. Nutrients per 100 g raw edible portion.</p>
-        {materials.map((m, i) => (
-          <details key={i} open={!demo && i === 0 ? true : undefined}>
-            <summary>
-              {m.name || 'Crop ' + (i + 1)} · {rupees(m.price)} / kg
-            </summary>
+          )}
+          {responses[idx].preferences.length > 0 && (
+            <p>Dish requests · {responses[idx].preferences.join(', ')}</p>
+          )}
+          <div className="grid2">
+            {field('Extra confirmations', s.confirmed, (n) =>
+              change({ confirmed: n }),
+            )}
+            {field('Additional leave', s.away, (n) => change({ away: n }))}
+            {field('Event guests', s.guests, (n) => change({ guests: n }))}
+            {field('Buffer %', s.buffer, (n) => change({ buffer: n }), 100)}
+            {field('Service capacity', s.capacity, (n) =>
+              change({ capacity: n }),
+            )}
+            {field('Batch size', s.batch, (n) => change({ batch: n }))}
+          </div>
+          <details>
+            <summary>Past attendance · comparable services</summary>
+            <p>
+              Use similar weekdays or holidays. Leave unavailable readings
+              blank.
+            </p>
             <div className="grid2">
-              <label>
-                Crop name
-                <input
-                  maxLength={40}
-                  value={m.name}
-                  onChange={(e) => setMaterial(i, { name: e.target.value })}
-                />
-              </label>
-              {field('₹ per kg', m.price, (n) => setMaterial(i, { price: n }))}
-              {field('Stock kg', m.stock, (n) => setMaterial(i, { stock: n }))}
-              {field(
-                'Yield %',
-                m.yieldPct,
-                (n) => setMaterial(i, { yieldPct: n }),
-                100,
-              )}
-              {field('Energy kcal', m.kcal, (n) => setMaterial(i, { kcal: n }))}
-              {field('Protein g', m.protein, (n) =>
-                setMaterial(i, { protein: n }),
-              )}
-              {field('Fibre g', m.fibre, (n) => setMaterial(i, { fibre: n }))}
+              {s.previous.map((v, i) => (
+                <div key={i}>
+                  {field('Past count ' + (i + 1), v, (n) =>
+                    change({
+                      previous: s.previous.map((u, j) => (i === j ? n : u)),
+                    }),
+                  )}
+                </div>
+              ))}
             </div>
           </details>
-        ))}
-        <button
-          disabled={materials.length >= 30}
-          onClick={() =>
-            update({
-              ...draft,
-              materials: [
-                ...materials,
-                {
-                  name: '',
-                  price: null,
-                  yieldPct: null,
-                  stock: null,
-                  kcal: null,
-                  protein: null,
-                  fibre: null,
-                },
-              ],
-            })
-          }
-        >
-          New crop
-        </button>
-        {duplicate && <p>Use a distinct name for each crop.</p>}
-        <label>
-          Approved swaps for ingredient 1
-          <input
-            placeholder="Crop names, separated by commas"
-            value={s.swap}
-            onChange={(e) => change({ swap: e.target.value })}
-          />
-        </label>
+          <small>
+            Forecast = max(confirmed, median − leave) + guests, then buffer
+          </small>{' '}
+          {counts && (
+            <p className="notice">
+              {fmt(counts.forecast)} expected → {fmt(counts.planned)} planned{' '}
+              {counts.overflow > 0
+                ? ' · exceeds capacity by ' + counts.overflow
+                : ''}
+            </p>
+          )}
+        </details>
+        <details className="fold">
+          <summary>Recipe, prices and stock</summary>
+          <label>
+            Dish
+            <input
+              maxLength={65}
+              value={s.dish}
+              onChange={(e) => change({ dish: e.target.value })}
+            />
+          </label>
+          <small>Raw edible g / plate · Stock for this meal</small>{' '}
+          {s.parts.map((part, i) => {
+            const edit = (p: Partial<typeof part>) =>
+              change({
+                parts: s.parts.map((x, j) => (i === j ? { ...part, ...p } : x)),
+              });
+            return (
+              <div className="ingredient" key={i}>
+                <label>
+                  Ingredient {i + 1}
+                  <select
+                    value={part.item}
+                    onChange={(e) => edit({ item: Number(e.target.value) })}
+                  >
+                    {materials.map((m, j) => (
+                      <option key={j} value={j}>
+                        {m.name || 'Crop ' + (j + 1)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {field('Grams per plate', part.g, (n) => edit({ g: n }), 5000)}
+                <button
+                  disabled={s.parts.length === 1}
+                  aria-label={'Remove ingredient ' + (i + 1)}
+                  onClick={() =>
+                    change({ parts: s.parts.filter((_, j) => j !== i) })
+                  }
+                >
+                  Remove
+                </button>
+              </div>
+            );
+          })}
+          <button
+            disabled={materials.length <= s.parts.length}
+            onClick={() =>
+              change({
+                parts: [
+                  ...s.parts,
+                  {
+                    item: materials.findIndex(
+                      (_, j) => !s.parts.some((x) => x.item === j),
+                    ),
+                    g: null,
+                  },
+                ],
+              })
+            }
+          >
+            Add ingredient
+          </button>
+          <h3>Shared crop data</h3>
+          <p>
+            Prices per purchased kg. Nutrients per 100 g raw edible portion.
+          </p>
+          {materials.map((m, i) => (
+            <details key={i} open={!demo && i === 0 ? true : undefined}>
+              <summary>
+                {m.name || 'Crop ' + (i + 1)} · {rupees(m.price)} / kg
+              </summary>
+              <div className="grid2">
+                <label>
+                  Crop name
+                  <input
+                    maxLength={40}
+                    value={m.name}
+                    onChange={(e) => setMaterial(i, { name: e.target.value })}
+                  />
+                </label>
+                {field('₹ per kg', m.price, (n) =>
+                  setMaterial(i, { price: n }),
+                )}
+                {field('Stock kg', m.stock, (n) =>
+                  setMaterial(i, { stock: n }),
+                )}
+                {field(
+                  'Yield %',
+                  m.yieldPct,
+                  (n) => setMaterial(i, { yieldPct: n }),
+                  100,
+                )}
+                {field('Energy kcal', m.kcal, (n) =>
+                  setMaterial(i, { kcal: n }),
+                )}
+                {field('Protein g', m.protein, (n) =>
+                  setMaterial(i, { protein: n }),
+                )}
+                {field('Fibre g', m.fibre, (n) => setMaterial(i, { fibre: n }))}
+              </div>
+            </details>
+          ))}
+          <button
+            disabled={materials.length >= 30}
+            onClick={() =>
+              update({
+                ...draft,
+                materials: [
+                  ...materials,
+                  {
+                    name: '',
+                    price: null,
+                    yieldPct: null,
+                    stock: null,
+                    kcal: null,
+                    protein: null,
+                    fibre: null,
+                  },
+                ],
+              })
+            }
+          >
+            New crop
+          </button>
+          {duplicate && <p>Use a distinct name for each crop.</p>}
+          <label>
+            Approved swaps for ingredient 1
+            <input
+              placeholder="Crop names, separated by commas"
+              value={s.swap}
+              onChange={(e) => change({ swap: e.target.value })}
+            />
+          </label>
+        </details>
       </section>
       <section className="panel">
         <h2 id="compare-service">Compare menus</h2>
-        <p>
-          Try one equal-weight swap per service from the approved names. Choose
-          the cheapest option with no drop in protein or fibre. Check dietary
-          restrictions manually.
-        </p>
+        <details>
+          <summary>Swap rules and costs</summary>
+          <ul>
+            <li>Lowest cost · Equal weight</li>
+            <li>Same or higher protein and fibre</li>
+            <li>Check dietary restrictions</li>
+            <li>Same portions, prices and yields</li>
+            <li>Ingredients before stock · No labour or fuel</li>
+            <li>Changes before rounding</li>
+          </ul>
+        </details>{' '}
         <details>
           <summary>Budget and nutrition targets</summary>
           <ScoreGuide />
@@ -773,11 +798,6 @@ export default function Planning(props: Props) {
                 </tbody>
               </table>
             </div>
-            <p>
-              Changes use unrounded values. Costs use full ingredient value
-              before stock, excluding labour and fuel. Both menus use the same
-              planned servings, prices and yields.
-            </p>
             {summary && (
               <details>
                 <summary>Suggested changes this week</summary>
@@ -809,15 +829,17 @@ export default function Planning(props: Props) {
                 <option value="true">Proposed</option>
               </select>
             </label>
-            <h3>Net requirement · {meal}</h3>
-            {ingredients.map((n) => (
-              <p key={n.crop}>
-                <strong>
-                  {n.crop} · {fmt(n.kg)} kg
-                </strong>{' '}
-                after {fmt(n.stock)} kg stock at {n.yieldPct}% yield
-              </p>
-            ))}
+            <details>
+              <summary>Crop needs · {meal}</summary>
+              {ingredients.map((n) => (
+                <p key={n.crop}>
+                  <strong>
+                    {n.crop} · {fmt(n.kg)} kg
+                  </strong>{' '}
+                  after {fmt(n.stock)} kg stock at {n.yieldPct}% yield
+                </p>
+              ))}
+            </details>
           </>
         ) : (
           <p>

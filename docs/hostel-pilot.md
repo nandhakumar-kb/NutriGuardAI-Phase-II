@@ -1,4 +1,4 @@
-# NutriGuard Campus: hostel pilot and paper protocol
+# Farmeasy Campus: hostel pilot and paper protocol
 
 ## The decision
 For the next lunch service, tell a mess manager how many meals to prepare first, what stock and supplier commitments already cover the menu, and when to release the reserve. After service, record what actually happened. Never trade a lower waste number for an increase in people left unserved or a poorer menu.

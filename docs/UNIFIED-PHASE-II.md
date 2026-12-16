@@ -1,4 +1,4 @@
-# NutriGuardAI: one app, two phases of development
+# Farmeasy: one app, two phases of development
 
 Phase II is an extension of the original NutriGuard app, not a separate chatbot product. The original routes remain addressable: Home, Products, Scan, Product Detail, About, Method, and FAQs. The Foods view connects fresh produce, the existing packaged-product catalogue, and label review. Chef Leaf is the assistant inside NutriGuardAI and also explains the current weekly plan without asking users to re-enter it.
 

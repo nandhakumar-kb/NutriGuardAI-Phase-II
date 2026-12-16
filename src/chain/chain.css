@@ -358,3 +358,13 @@
 .chain .supply-cards progress {width:100%;display:block;accent-color:#087351;margin:9px 0}
 .chain .supply-cards h3 {margin:0 0 6px}
 .chainwrap {padding-bottom:100px}
+.chain .chainwrap {max-width:940px;padding-top:14px}
+.chain .chainhero > div {padding:18px}
+.chain .chainhero img {max-height:112px}
+.chain .chainhero h1 {font-size:clamp(1.45rem,4vw,2rem);margin-bottom:0}
+.chain .mode {margin:8px 0}
+.chain .meal-pick {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.chain .fold {border-top:1px solid #d5e4dd;padding:0;margin:10px 0 0}
+.chain .fold>summary {padding:12px 0;color:#096747;cursor:pointer;font-weight:700}
+.chain .fold[open]>summary {margin-bottom:10px}
+.chain .cplan .primary {width:100%;margin-top:14px}

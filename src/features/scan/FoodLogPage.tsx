@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Apple, ArrowRight, PackageCheck, PlayCircle } from 'lucide-react';
@@ -28,7 +29,7 @@ export function FoodLogPage() {
     setPortion('');
   }
   return <div className="mx-auto w-full max-w-6xl px-4 pb-28 pt-7 sm:px-8">
-    <Helmet><title>Food log | NutriGuardAI</title></Helmet>
+    <Helmet><title>{('Food log') + ' | ' + projectTitle}</title></Helmet>
     <header className="grid gap-4 overflow-hidden rounded-3xl border border-emerald-100 bg-linear-to-r from-emerald-50 to-white p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
       <div><p className="mb-2 text-xs font-extrabold uppercase tracking-widest text-emerald-800">FOOD DIARY</p><h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">What did you eat?</h1>
       <p className="mt-2 text-sm text-slate-700">Choose a food, enter how much you ate, and see your totals.</p>

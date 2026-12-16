@@ -1,4 +1,4 @@
-# NutriGuardAI · Phase II
+# Farmeasy: A Plant-to-Plate Decision Support System for Agricultural Supply–Demand Matching
 
 One app extending the Phase I packaged-food scoring project. Search products, review a label, compare equal portions, or use Chef Leaf to plan meals and shop against a weekly budget.
 

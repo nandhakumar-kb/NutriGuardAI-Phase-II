@@ -1,3 +1,4 @@
+import { projectTitle } from '@/project';
 import { useState, useMemo } from 'react';
 import { SearchBar, ProductCard } from './components';
 import { LayoutGrid } from 'lucide-react';
@@ -47,11 +48,11 @@ export function Products() {
 
   return (
     <div className="min-h-screen bg-emerald-50/35 pb-14">
-      <Helmet><title>Packaged food catalogue | NutriGuardAI</title></Helmet>
+      <Helmet><title>{('Packaged food catalogue') + ' | ' + projectTitle}</title></Helmet>
       <div className="border-b border-emerald-100 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
           <FoodNavigation />
-          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">NutriGuardAI · Phase II</p>
+          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-800">Farmeasy · Phase II</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-emerald-950 sm:text-5xl">Packaged food catalogue</h1>
           <p className="mb-5 mt-3 max-w-2xl leading-relaxed text-slate-700">Search the reference catalogue. For a product in your hand, <Link to="/label-compare" className="font-semibold text-rose-800 underline underline-offset-4">check its current label</Link>, since ingredients can change.</p>
           {/* Middle Row: Search & Filters */}

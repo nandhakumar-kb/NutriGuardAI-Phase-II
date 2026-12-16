@@ -17,8 +17,8 @@ export function Navbar() {
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="url(#nutriguard-header-shield)" />
           <path d="M12 16.5c-2-2-3-4.5-3-7 0-.5.1-1 .2-1.5 1.5 0 3 .5 3.8 1.5.8-1 2.3-1.5 3.8-1.5.1.5.2 1 .2 1.5 0 3-1.6 5.5-5 7z" fill="#fff" />
         </svg>
-        <span><span className="block whitespace-nowrap text-base font-extrabold leading-none tracking-tight text-gray-900 sm:text-[22px]">NutriGuard <span className="text-green-700">AI</span></span>
-          <span className="mt-1 block whitespace-nowrap text-[9px] font-medium leading-tight text-gray-600 sm:text-[11px]">Smarter Choices, Better Health</span></span>
+        <span><span className="block whitespace-nowrap text-base font-extrabold leading-none tracking-tight text-gray-900 sm:text-[22px]">Farm<span className="text-green-700">easy</span></span>
+          <span className="mt-1 block whitespace-nowrap text-[9px] font-medium leading-tight text-gray-600 sm:text-[11px]">Plant to plate</span></span>
       </Link>
       <nav aria-label="Main navigation" className="col-span-2 col-start-1 row-start-2 flex min-w-0 flex-wrap justify-between border-t border-gray-100 md:col-span-1 md:col-start-2 md:row-start-1 md:justify-center md:gap-x-3 md:border-0 lg:gap-x-7">
         {links.map(([label,path])=><NavLink key={path} end={path==='/'} to={path} className={({isActive})=>'relative inline-flex min-h-11 items-center px-1 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-green-800 md:min-h-[72px] '+(isActive?'text-green-800 after:absolute after:bottom-0 after:inset-x-1 after:h-0.5 after:bg-green-600':'text-gray-700 hover:text-green-800')}>{label}</NavLink>)}

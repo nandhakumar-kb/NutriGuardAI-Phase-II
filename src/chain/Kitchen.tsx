@@ -13,10 +13,7 @@ export function Kitchen({ actor, events, post, demo }: Props) {
         {p.date} · {p.meal}
       </small>
       <h2>{p.menu}</h2>
-      <p>
-        Stock has already been deducted. Only accepted, in-date deliveries count
-        toward the remaining need.
-      </p>
+      <small>Stock deducted · Accepted, in-date deliveries only</small>{' '}
       <div className="scroll" tabIndex={0}>
         <table>
           <caption>Delivery check · kg</caption>
@@ -123,11 +120,10 @@ export function Results({ actor, events, post, demo }: Props) {
     return (
       <section className="panel">
         <h2>Close the service</h2>
-        <p>
-          {cooked} cooked · {p.servings} planned. Weigh edible discard
-          separately from food retained or redistributed. Enter zero only when
-          observed. Closing stops further cooking.
-        </p>
+        <small>
+          {cooked} cooked · {p.servings} planned
+        </small>
+        <small>Measured waste only · Closing ends cooking</small>{' '}
         {demo || actor.role === 'cook' ? (
           <form
             onSubmit={(e) => {
@@ -233,10 +229,7 @@ export function Results({ actor, events, post, demo }: Props) {
           </tbody>
         </table>
       </div>
-      <p>
-        This is a demand scenario for farmer discussions. Confirm future
-        attendance and actual stock before ordering.
-      </p>
+      <small>Estimate · Confirm attendance and stock</small>{' '}
       {(demo || actor.role === 'student') && (
         <form
           className="grid2"

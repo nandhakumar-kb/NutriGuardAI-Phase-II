@@ -2,14 +2,15 @@ import { expect, test } from 'vitest';
 import { legacyTarget } from './legacy';
 
 test.each([
+  ['/tools', '/produce'],
   ['/chain', '/workspace'],
   ['/hostel', '/workspace'],
   ['/farm', '/workspace?stage=market'],
-  ['/hostel/week', '/workspace?tool=lunch&step=week'],
-  ['/farm/route', '/workspace?tool=harvest&step=route'],
-  ['/personal', '/tools'],
-  ['/weekly-shop', '/tools?tab=shop'],
-  ['/food-log', '/tools?tab=log'],
+  ['/hostel/week', '/workspace'],
+  ['/farm/route', '/workspace?stage=market'],
+  ['/personal', '/produce'],
+  ['/weekly-shop', '/workspace'],
+  ['/food-log', '/label-compare'],
   ['/demo', '/label-compare?practice=1'],
   ['/assistant', '/?chef=1'],
   ['/about', '/#about'],

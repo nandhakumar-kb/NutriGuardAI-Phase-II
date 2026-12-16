@@ -1,4 +1,4 @@
-# NutriGuardAI Phase II: real-label study kit
+# Farmeasy Phase II: real-label study kit
 
 **Status: collection protocol and analysis runner ready; no physical photos have been evaluated.** The bundled example is invented. The separate Node regression still checks the actual implementation against 17 deliberately constructed cases.
 

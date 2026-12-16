@@ -20,9 +20,9 @@ export default defineConfig({
         enabled: false
       },
       manifest: {
-        name: 'NutriGuard',
-        short_name: 'NutriGuard',
-        description: 'Advanced Nutritional Scoring Engine',
+        name: 'Farmeasy: A Plant-to-Plate Decision Support System for Agricultural Supply–Demand Matching',
+        short_name: 'Farmeasy',
+        description: 'Plant-to-Plate Decision Support for Agricultural Supply–Demand Matching',
         theme_color: '#103d32',
         icons: [
           {

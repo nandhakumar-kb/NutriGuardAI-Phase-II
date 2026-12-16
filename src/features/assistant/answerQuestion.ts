@@ -19,7 +19,7 @@ export const assistantSuggestions = [
 
 const produceAction = { name: 'Open Fresh Produce', url: '/produce' };
 const scanAction = { name: 'Compare package labels', url: '/label-compare' };
-const shopAction = { name: 'Open Weekly Shop', url: '/tools?tab=shop' };
+const shopAction = { name: 'Plan meals', url: '/workspace' };
 type Nutrient = 'fibre' | 'vitaminC' | 'carbohydrates' | 'totalSugars';
 type ProduceRequest = { foods: ProduceFood[]; nutrient: Nutrient; grams: number; lower: boolean };
 export type AssistantResponse = { answer: AssistantAnswer; produceContext: ProduceRequest | null };
@@ -129,7 +129,7 @@ export function answerAssistantQuestion(raw: string, previous: ProduceRequest | 
   }
   if (/\b(?:cook|recipe|meal(?:s| plan)?|grocery|groceries|pantry|shop(?:ping)?|budget|price|order|cheaper|affordable|breakfast|lunch|dinner|snack)\b/.test(text)) {
     return reply({
-      text: 'Use Weekly Shop for breakfast, lunch, snack and dinner ideas. It groups the ingredients into one grocery list and compares totals from the prices you enter. I don’t fetch live prices, place orders, or recommend a medical diet.',
+      text: 'Choose a day and meal in Supply. Enter portions and prices to compare menus.',
       action: shopAction,
     });
   }
@@ -167,5 +167,5 @@ export function answerAssistantQuestion(raw: string, previous: ProduceRequest | 
       sources: [answerSources.fssai], action: scanAction,
     });
   }
-  return reply({ text: 'I don’t have a checked answer to that question. Try asking about a food label, comparing the fibre in orange and pear, or planning your weekly shop. I won’t guess about products or prices.' });
+  return reply({ text: 'I don’t have a checked answer to that question. Try asking about a food label, comparing the fibre in orange and pear, or planning weekly meals. I won’t guess about products or prices.' });
 }
